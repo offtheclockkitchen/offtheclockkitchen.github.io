@@ -441,7 +441,7 @@ window.applyTheme=function(name,style,mode){
   <section data-v="kitchen">
     <div class="ftabs" role="tablist"><button role="tab" data-go="meals" class="" aria-selected="false">Plan</button><button role="tab" data-go="recipes" class="" aria-selected="false">Recipes</button><button role="tab" data-go="kitchen" class="on" aria-selected="true">Kitchen</button><button role="tab" data-go="shop" class="" aria-selected="false">Shopping</button></div>
     <p class="msg" id="kitMsg" role="status"></p>
-    <div class="box" id="kitOffer"><h3>Want help using what you have?</h3><p>Start with a ready-made kitchen of common foods, then take off what you don't have. Or skip it. Your dinners get planned either way.</p><button class="btn full" id="kitReady">Start with a ready-made kitchen</button><button class="btn2 full" id="kitOwn" style="margin-top:10px">I'll add my own</button><div style="text-align:center;margin-top:6px"><button class="lnk" id="kitNo">No thanks</button></div></div>
+    <div class="box" id="kitOffer"><h3>Want help using what you have?</h3><p>Start with a ready-made kitchen of common foods, then take off what you don't have. Or skip it. Your dinners get planned either way.</p><button class="btn full" id="kitReady">Start with a ready-made kitchen</button><button class="btn2 full" data-paste="kitchen" style="margin-top:10px">Paste a list I have</button><button class="btn2 full" id="kitOwn" style="margin-top:10px">Tap what I have</button><div style="text-align:center;margin-top:6px"><button class="lnk" id="kitNo">No thanks</button></div></div>
     <div id="kitMain"><div class="acts" style="flex-wrap:nowrap"><button class="btn" style="flex:1" data-go="make">What can I make?</button><button class="btn2" data-kitadd="kitchen">+ Add</button></div>
     <div id="kitUseBox"><h2>Use first</h2><p class="sub">Fresh food, soonest on top.</p><div class="card" id="lUse"></div></div></div>
     <div class="hrow"><h2 data-c="lFreezer">Freezer<i></i></h2><button class="btn2" data-kitadd="freezer">+ Add</button></div>
@@ -456,6 +456,7 @@ window.applyTheme=function(name,style,mode){
     <button class="back" data-go="kitchen">‹ Kitchen</button>
     <h2>What do you have?</h2>
     <p class="sub" id="klSub"></p>
+    <button class="btn2 full" data-paste="kitchen" style="margin-bottom:12px">Paste a list instead</button>
     <form class="add" id="fKl"><input type="text" id="klText" placeholder="Add something not listed" aria-label="Add something not listed" maxlength="80" autocomplete="off"><button class="btn2">Add</button></form>
     <div id="klBody"></div>
     <div class="pickbar"><button class="btn" id="klSave" style="flex:1">Save</button></div>
@@ -976,7 +977,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.15 (Dec 28)':'Test version 0.17 (Dec 28)';
+const VER=PERSONAL?'Version 5.16 (Dec 28)':'Test version 0.18 (Dec 28)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2216,9 +2217,9 @@ wdPicker('rtDays');wdPicker('cDays');
 $('rSeasons').innerHTML=SEASONS.map(([k,l])=>`<button type="button" class="chip" data-season="${k}">${l}</button>`).join('');
 $('rSeasons').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.classList.toggle('on')});
 // house supplies, so paper towels never land with the food
-const HOUSE=[['Pet',/\b(dog|cat|puppy|kitten|pet)\b.*\b(food|treats?|litter|toys?|pads?)\b|\blitter\b/],['Laundry',/detergent|fabric softener|dryer sheet|bleach|stain remover|laundry/],
- ['Bathroom',/toilet|tissue|kleenex|shampoo|conditioner|body wash|hand soap|bar soap|toothpaste|toothbrush|floss|deodorant|razor|lotion|cotton|q.?tips?|tampon|\bpads\b|band.?aid/],
- ['Kitchen',/paper (towel|plate|cup)|napkin|(trash|garbage|storage|sandwich|freezer|ziploc|zip.?top) bag|dish|sponge|\bfoil\b|plastic wrap|parchment|cleaner|wipes|\bsoap\b|batter(y|ies)$|light ?bulb|candle|air freshener|coffee filter/]];
+const HOUSE=[['Pet',/\b(dog|cat|puppy|kitten|pet)\b.*\b(food|treats?|litter|toys?|pads?)\b|\blitter\b/],['Laundry',/detergent|\btide\b|laundry pods|fabric softener|dryer sheet|bleach|stain remover|laundry/],
+ ['Bathroom',/toilet|tissue|kleenex|shampoo|conditioner|body wash|hand soap|bar soap|toothpaste|toothbrush|tooth brush|mouthwash|contact (lens|solution)|^contacts$|hair ?spray|cologne|perfume|sunscreen|floss|deodorant|razor|lotion|cotton|q.?tips?|tampon|^pads$|(maxi|period|sanitary|makeup) pads|band.?aid/],
+ ['Kitchen',/paper (towel|plate|cup)|napkin|(trash|garbage|storage|sandwich|freezer|ziplock?|zip.?top|vacuum.?seal(er)?) bag|swiffer|\bmop\b|wd.?40|plastic (cup|fork|spoon|knives)|paper bowl|dish|sponge|\bfoil\b|plastic wrap|parchment|cleaner|wipes|\bsoap\b|batter(y|ies)$|light ?bulb|candle|air freshener|coffee filter/]];
 const houseSec=t=>(HOUSE.find(([,re])=>re.test(String(t).toLowerCase()))||[])[0]||'';
 const secName=s=>s==='Kitchen'?'Kitchen supplies':s;
 $('iSec').innerHTML=SECS.map(s=>`<option value="${s}">${secName(s)}</option>`).join('');
@@ -2395,7 +2396,7 @@ document.addEventListener('click',e=>{
   else if(d.hday)toggleDay(d.hday,d.d);
   else if(d.thaw){const x=items.get(d.thaw);if(x&&x.done){if(x.mv){if(x.mv.was)items.set(x.mv.was.id,x.mv.was);if(x.mv.prev)items.set(x.mv.id,x.mv.prev);else items.delete(x.mv.id)}del(d.thaw)}
     else{const th=thawFor(viewDay).find(y=>y.id===d.thaw),f=th&&th.fk&&foods().find(y=>y.frozen&&y.lbs&&foodOpts(th.item).some(o=>o.key===y.key));let mv; // thawed meat moves to the fridge side of Kitchen
-      if(f){const n=f.lb!=null&&th.lb&&th.lb<f.lb-.05?th.lb:null;if(n)items.set(f.id,{...f,lb:f.lb-n});else items.delete(f.id);mv={...kitAdd(f.name,{frozen:false,lb:n||f.lb||0}),was:f}}
+      if(f){const n=f.lb!=null&&th.lb&&th.lb<f.lb-.05?th.lb:null;if(n)items.set(f.id,{...f,lb:f.lb-n});else items.delete(f.id);mv={...kitAdd(f.name,{f,frozen:false,lb:n||f.lb||0}),was:f}}
       put({id:d.thaw,kind:'thaw',done:true,date:TODAY(),...(mv?{mv}:{})})}}
   else if(d.thawx){const th=thawFor(viewDay).find(y=>y.id===d.thawx);if(th){put({id:th.id,kind:'thaw',off:true,item:th.item,date:TODAY()});flash('Reminder removed.')}}
   else if(d.mdel){setMeal(d.mdel,d.slotk,'');renderMeals();flash('Removed. It stays empty until you add something or tap Fill my plan.')}
@@ -2672,6 +2673,106 @@ $('bWipe').addEventListener('click',()=>{
 });
 
 /* ================= things shared or opened into the app ================= */
+// a list of things at home: shows it first, then adds what's new and updates what's there. House names must match exactly,
+// so "Small bags" and "Large bags" stay two items, and opening the same file twice changes nothing.
+// food: name is what you call it, as = what recipes call it ('' = nothing else), at = fridge, freezer or pantry
+const FOOD_AT=[['fridge','Fridge'],['freezer','Freezer'],['pantry','Pantry']];
+function readFood(x){const name=String(x&&x.name||'').replace(/\s+/g,' ').trim().slice(0,60);if(!name)return null;
+  const b=x.as===''?ownFood(parseIng(name),''):foodOf(String(x.as||name).slice(0,60)),at=FOOD_AT.some(a=>a[0]===x.at)?x.at:'pantry',own=b.name.toLowerCase()!==name.toLowerCase();
+  const f={...b,...(own?{name,own}:{}),g:F_GROUPS.some(a=>a[0]===x.g)?x.g:b.g},frozen=at==='freezer',lb=f.lbs&&+x.lb>0?Math.min(50,+x.lb):0;
+  return{f,at,frozen,lb,got:/^\d{4}-\d\d-\d\d$/.test(x.got||'')?x.got:'',id:'fd_'+(own?name.toLowerCase():f.key).replace(/[^a-z0-9]+/g,'-').slice(0,50)+(frozen?'_f':f.lbs?'_'+(x.got||'0'):'')}}
+function openHouse(L,M){const N=(v,lo,d)=>Number.isFinite(+v)&&v!==null&&v!==''?Math.max(lo,Math.min(99,Math.round(+v))):d,seen=new Map(),fd=new Map();
+  L.slice(0,300).forEach(x=>{const name=String(x&&x.name||'').replace(/\s+/g,' ').trim().slice(0,80);if(name)seen.set(name.toLowerCase(),{name,sec:SECS.includes(x.sec)&&x.sec!=='Grocery'?x.sec:houseSec(name)||'Kitchen',have:N(x.have,0,1),par:N(x.par,1,1)})});
+  M.slice(0,400).forEach(x=>{const f=readFood(x);if(f)fd.set(f.id,f)});
+  const A=[...seen.values()],B=[...fd.values()];if(B.length&&!A.length)show('kitchen');else{show('home');setTab('home:inv')}
+  if(!A.length&&!B.length){flash('There were no items in that file.');return}ks={t:'house',L:A,M:B};renderKs()}
+const houseOld=x=>all('inv').find(v=>v.name.trim().toLowerCase()===x.name.toLowerCase());
+function addHouse(L,M){let n=0,u=0;L.forEach(x=>{const old=houseOld(x);if(old){if(old.have!==x.have||old.par!==x.par||old.sec!==x.sec){items.set(old.id,{...old,sec:x.sec,have:x.have,par:x.par});u++}}else{const id=uid('i')+n;items.set(id,{id,kind:'inv',...x,created:Date.now()+n});n++}});
+  M.forEach(x=>{const old=items.get(x.id);if(old){if(x.lb&&old.lb!==x.lb&&x.f.lbs){items.set(x.id,{...old,lb:x.lb||null});u++}return}kitAdd(x.f.name,{f:x.f,frozen:x.frozen,lb:x.lb,got:x.got});n++});
+  if(M.length&&!kitOn())setKit({on:true,hide:false});
+  saveLocal();render();renderKitchen();return n||u?[n?`${plural(n,'item')} added`:'',u?`${u} updated`:''].filter(Boolean).join(', ')+'.':'Everything was already there.'}
+/* ----- Paste a list: sorted right here on the phone, always shown before anything is saved ----- */
+const L_PLACE=[['freezer',/^(deep |chest )?freezer$|^frozen( foods?| stuff| items?)?$/],['fridge',/^(re)?frid?ge(rator)?$|^refrigerated$/],['pantry',/^(pantry|cupboards?|cabinets?|shelf|shelves|dry goods|pantry (items|staples))$/],
+  ['Bathroom',/^bath ?rooms?( closet)?$|^toiletries$/],['Laundry',/^laundry( area| room)?$/],['Pet',/^pets?( stuff| supplies)?$/],['House',/^(house ?hold|house|home|cleaning|paper goods)( items| supplies| stuff| inventory)?$/],['any',/^(kitchen|food|groceries|grocery list|inventory|what i have|things i have|my list)( inventory| list| items| stuff)?$/]];
+const placeOf=t=>(L_PLACE.find(([,re])=>re.test(t))||[])[0]||'';
+const L_CAT=/^(pastas?|rice|grains?|cans?|canned|jars?|jarred|broths?|condiments?|oils?|vinegars?|sauces?|dressings?|baking|snacks?|toppings?|spices?|seasonings?|dairy|cheeses?|eggs?|meats?|proteins?|seafood|fish|deli|produce|vegetables?|veggies|fruits?|drinks?|beverages?|breads?|breakfast|other|misc|miscellaneous|goods|dry|items?|foods?|stuff|supplies)$/,
+  L_PURE=/^(grains?|cans|canned|jars|jarred|condiments?|baking|snacks|toppings?|spices|seasonings|dairy|meats|proteins?|seafood|produce|vegetables|veggies|fruits?|drinks|beverages|breads|other|misc|miscellaneous|goods)$/;
+const L_WORD={one:1,two:2,three:3,four:4,five:5,six:6,seven:7,eight:8,nine:9,ten:10,eleven:11,twelve:12,a:1,an:1};
+const L_UNIT=/^(gallons?|gal|half.gallons?|cartons?|packs?|pks?|ct|count|loa(f|ves)|rolls?|dozens?|tubs?|cases?|blocks?|trays?|sleeves?|cups?|tbsps?|tsps?|pounds?|lbs?|ounces?|oz|fl|cans?|jars?|packages?|pkgs?|packets?|bags?|boxe?s?|slices?|bunch(es)?|heads?|sticks?|quarts?|qts?|pints?|grams?|g|kg|ml|liters?|containers?|envelopes?|bottles?|pieces?)\.?$/i;
+const L_AT=[['freezer',/\bfrozen\b|ice cream|popsicle|\bfries\b|tater tots|nuggets|hot pockets?|pizza rolls|fish sticks/],['fridge',/\b(milk|creamer|juice|cheese|yogurt|dip|biscuits|hummus|guac\w*|lunchables?|jello|beers?|sodas?|coke|pepsi|sprite|gatorade|7.?up|dr\.? pepper|energy drinks?|protein shakes?|deli|sausages?|hot ?dogs?|leftovers?|tofu|salad kit|kimchi)\b/],
+  ['pantry',/\b(sauce|dressing|mayo|vinegar|oil|soup|beans?|broth|mix|cereal|oat(s|meal)|crackers?|chips|nuts?|pistachios|cashews?|almonds|popcorn|cookies|candy|pretzels|snacks?|sugar|syrup|flour|baking|cornstarch|extract|spices?|seasoning|powder|salt|pepper|ramen|orzo|shells|quinoa|couscous|noodles?|rice.a.roni|croutons|jam|jelly|coffee|tea|wine|cooking spray|granola|raisins|pickles|olives|gravy|peppers|onions|chipotles?|pimentos?|\w*chips)\b/]];
+const L_KEEP=/half (and|&) half|(mac\w*|pork|peas|salt|red beans|franks|rice|surf) (and|&|n) (cheese|beans|carrots|pepper|rice)/i;
+const listFood=t=>FOODS.includes(foodOf(t))||!!houseSec(t);
+// commas split a line, but not "1,000" and not inside (brackets)
+function commaSplit(t){const out=[];let d=0,c='';for(let i=0;i<t.length;i++){const ch=t[i];if(ch==='(')d++;else if(ch===')')d=Math.max(0,d-1);if((ch===','&&!(/\d/.test(t[i-1]||'')&&/\d/.test(t[i+1]||''))||ch===';')&&!d){out.push(c);c=''}else c+=ch}out.push(c);return out}
+// one thing from the list: its name without the amount, how many, and the line it came from
+function listItem(t){let x=t.replace(/^[\s•*·▪◦●○☐☑✓✔□➢>–—-]+/,'').replace(/^\[[ x]?\]\s*/i,'').replace(/^\d+[.)]\s+/,'').replace(/^(and|plus|also|then|some|the|about|approx\w*|around|maybe|like|&)\s+/i,'').replace(/^(and|some|the|about|around|maybe)\s+/i,'').trim();
+  x=x.replace(/[.!]+$/,'').replace(/^(\d+)\s*x\s+/i,'$1 ').replace(/(\d)\s?-?(oz|lbs?|pk|ct|pack)\b/gi,'$1 $2').replace(/^half (a |an )?(?=\w+ )(?!and)/i,'1/2 ').replace(/^a (couple|few)( of)?\s+/i,(m,w)=>/couple/i.test(w)?'2 ':'3 ');
+  const w=x.match(/^([a-z]+)\s+/i);if(w&&L_WORD[w[1].toLowerCase()])x=L_WORD[w[1].toLowerCase()]+' '+x.slice(w[0].length);
+  let line=x,name=x.replace(/\([^)]*\)/g,' ').trim(),n=0,can=false,unit='';
+  for(let i=0;i<3;i++){const q=numAt(name+' ');if(!q)break;const rest=name.slice(q.len),u=rest.match(/^([A-Za-z.]+|half.gallons?)(\s+|$)/);if(!rest.trim())break;name=rest;
+    let weight=false;if(u&&L_UNIT.test(u[1])&&rest.slice(u[0].length).trim()){unit=u[1];weight=/^(oz|ounce|lb|pound|g|gram|kg|ml|fl|cup|tb|tsp|pint|quart|qt|gal|half|liter)/i.test(unit);if(/^cans?$/i.test(unit))can=true;name=rest.slice(u[0].length)}if(!n&&!weight)n=q.q}
+  const lead=name.match(/^([A-Za-z]+)\s+(?:of\s+)?(?=\S)/);if(lead&&(can||n||/^cans?$/i.test(lead[1]))&&/^(cans?|jars?|bags?|box(es)?|packs?|bottles?)$/i.test(lead[1])){if(/^cans?$/i.test(lead[1]))can=true;name=name.slice(lead[0].length)}
+  name=name.replace(/^(cans?|jars?|bags?|box(es)?|packs?|packages?|bottles?|cartons?|loaf|bunch|head) of\s+/i,(m,a)=>{if(/^can/i.test(a))can=true;return''}).replace(/^of\s+/i,'');
+  // "chicken breast - 3 lbs", "ground beef 2 lb", "eggs x2"
+  const tail=name.match(/\s*(?:\s[-–—:x×]|:|\s)\s*(?:about\s+)?((?:\d+\s+)?\d+(?:[.\/]\d+)?)\s*([a-z.]+)?$/i);
+  if(tail&&tail.index>1&&(tail[2]?L_UNIT.test(tail[2]):/[-–—:x×]\s*\d/i.test(tail[0]))){name=name.slice(0,tail.index);const q=numAt(tail[1]+' ');line=tail[1]+' '+(tail[2]||'')+' '+name;if(!n&&q&&!/^(oz|ounce|lb|pound|g|cup|gal)/i.test(tail[2]||''))n=q.q}
+  name=name.replace(/\s+/g,' ').replace(/[\s,:;–—-]+$/,'').replace(/^half ?(&|n) ?half/i,'half and half').trim();if(name.length>4&&name===name.toUpperCase())name=name.toLowerCase();
+  if(!/[a-z]/i.test(name)||!name.replace(DESC,'').trim())return null;name=(name[0].toUpperCase()+name.slice(1)).slice(0,60);return{name,n,can,line}}
+function sortItem(o,at){let {name,n,can,line}=o;const low=name.toLowerCase(),sec=['Bathroom','Laundry','Pet'].includes(at)?at:'';let hs=sec||(at==='House'?houseSec(name)||'Kitchen':houseSec(name));
+  const fz=at==='freezer'||/^frozen\b/i.test(name);if(!sec&&at!=='House'&&hs&&fz&&!/bag|foil|paper/i.test(low))hs='';
+  if(hs)return{name,to:'house',sec:hs,have:n?Math.max(1,Math.min(99,Math.round(n))):0};
+  const meal=at==='freezer'&&!!recipeByName(name);if(meal)return{name:recipeByName(name).name,to:'freezer',meal:true,n:Math.max(1,Math.min(20,Math.round(n)||1))};
+  const as=fz&&/chicken (strip|tender|finger|fr(y|ies)|patt(y|ie))/i.test(name)?'':can&&!/^canned/i.test(name)&&FOODS.includes(foodOf('canned '+name))?'canned '+name:undefined,f=as===''?null:foodOf(as||name),known=!!f&&FOODS.includes(f);
+  if(known){const a=parseIng(f.name).key;if(a===parseIng(name).key||a==='canned '+parseIng(name).key)name=f.name}
+  let to=['freezer','fridge','pantry'].includes(at)?at:'',ask=false;if(!to){const hit=(L_AT.find(([,re])=>re.test(low))||[])[0];to=fz?'freezer':known?(f.g==='pantry'?'pantry':'fridge'):hit||'pantry';ask=!known&&!hit&&!fz}
+  const g=known?f.g:/cheese|cream(?!\w)|\bmilk|yogurt/.test(low)&&!/ice cream|sauce|mix/.test(low)?'dairy':/sausage|chicken|beef|turkey|pork|fish|steak/.test(low)&&!/broth|gravy|soup|jerky|sauce|stock/.test(low)?'meat':/noodle|soup|beans?\b|rice|pasta|shells?|orzo|ramen|mix|flour|baking|starch|gravy|broth/.test(low)?'pantry':'other';
+  const x=known&&f.lbs?lbOf(line,f):0,lb=x?Math.max(.5,Math.round(x*2)/2):0;return{name,as,to,g,ask,lb,est:!!lb&&!/\b(lbs?|pounds?|oz|ounces?)\b/i.test(line)}}
+function readList(text){const out=[];let at='',prevBlank=true;
+  const lines=String(text).slice(0,20000).replace(/\r/g,'').replace(/[“”]/g,'"').replace(/’/g,"'").replace(/(\w+)\.\s+(?=[A-Z])/g,(m,w)=>/^(dr|st|mr|mrs|ms|\d+)$/i.test(w)?m:w+'\n').split('\n');
+  const put=(t,p)=>{for(let c of commaSplit(t)){c=c.trim();if(!c)continue;
+      const a=c.split(/\s+(?:and|&)\s+/i),parts=a.length>1&&!L_KEEP.test(c)&&!OWN.test(c.toLowerCase())&&a.every((y,j)=>{const i=listItem(y);return i&&(listFood(i.name)||(j>0&&/^(a|an|some|\d+|one|two|three|four|five|six)\s/i.test(y)))})?a:[c];
+      for(const y of parts){const i=listItem(y);if(i&&out.length<300)out.push({...sortItem(i,p),words:i.name.split(' ').length})}}};
+  for(const raw of lines){let t=raw.trim();if(!t){prevBlank=true;continue}
+    const bare=t.replace(/^[#*_\s=-]+|[#*_\s=-]+$/g,''),h=bare.replace(/:$/,'').toLowerCase().replace(/^(in )?(the |my |our )/,'').trim(),colon=/:$/.test(bare),blank=prevBlank;prevBlank=false;
+    const pl=placeOf(h);if(pl){at=pl==='any'?'':pl;continue}
+    const W=h.split(/[\s,&\/]+|\band\b/).filter(x=>x&&x!=='and');if(W.length&&W.every(w=>L_CAT.test(w))&&(W.length===1||colon||/[,&\/]|\band\b|\b(goods|items|foods?|stuff|supplies)$/.test(h))&&(colon||W.some(w=>L_PURE.test(w))||(blank&&W.length>1)))continue;
+    if(colon&&W.length<5&&!listFood(h))continue;
+    const m=t.match(/^[#*\s]*([A-Za-z ]{3,24})\s*(?::|\s[-–—])\s*(.+)$/);if(m){const p=placeOf(m[1].trim().toLowerCase().replace(/^(in )?(the |my |our )/,''));if(p){at='';put(m[2],p==='any'?'':p);continue}
+      if(m[1].trim().toLowerCase().split(/\s+/).every(w=>L_CAT.test(w)&&L_PURE.test(w))){put(m[2],at);continue}}
+    // spoken: "in the fridge I have milk and eggs", "chicken and peas in the freezer"
+    const lead=x=>x.replace(/^[\s,]*(?:(?:so|ok|okay|um|uh|well|also|and|then|plus)\b[\s,]*)*/i,'').replace(/^(?:are|is|has|i|we|i've|we've|there's|there)\b(?:\s+(?:are|is|also|have|has|got))*[\s,:]*/i,'');
+    const P=t.split(/[\s,]*\b(?:and |then )?in (?:the|my|our) ((?:deep )?freezer|fridge|refrigerator|pantry|cupboards?|cabinets?|kitchen|bathroom|laundry room)\b/i);
+    if(P.length>1){const fw=!lead(P[0]).trim()||/^\s*(:|,?\s*(are|is|has|i|we|i've|we've|there's|there)\b)/i.test(P[2]),pp=x=>{const y=placeOf(x.toLowerCase());return y==='any'?'':y};
+      if(fw)for(let i=1;i<P.length;i+=2)put(lead(P[i+1]),pp(P[i]));else{for(let i=0;i+1<P.length;i+=2)put(lead(P[i]),pp(P[i+1]));put(lead(P[P.length-1]),at)}continue}
+    put(lead(t)||t,at)}
+  // the same thing twice becomes one
+  const by=new Map();for(const r of out){const k=(r.meal?'m:':'')+r.to+'|'+r.name.toLowerCase(),e=by.get(k);if(!e)by.set(k,r);else{if(r.lb)e.lb=(e.lb||0)+r.lb;if(r.have)e.have=Math.min(99,(e.have||0)+r.have)}}
+  return [...by.values()]}
+let pasteKeep='';
+function openPaste(from){ks={t:'paste',from,text:pasteKeep,err:''};renderKs()}
+function sortSheet(){const G=[['fridge','Fridge'],['freezer','Freezer'],['pantry','Pantry'],['house','House inventory']],R=ks.R,row=(r,i)=>{const f=r.to!=='house'&&!r.meal?readFood({...r,at:r.to}).f:null,on=ks.i===i,need=f&&f.lbs&&!r.lb;
+    const meta=r.to==='house'?`have ${r.have||1}`:r.meal?plural(r.n,'dinner'):f.lbs&&r.lb?(r.est?'about ':'')+lbTxt(r.lb):'';
+    return `<div style="border-bottom:1px solid var(--line)"><button class="rowbtn" data-ks="row:${i}" aria-expanded="${on}" style="display:flex;width:100%;min-height:46px;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:16px;overflow-wrap:anywhere">${esc(r.name)}</span>${need?'<span class="pill amb" style="margin:0;flex:none">How much?</span>':`<span class="meta" style="flex:none">${esc(meta)}</span>`}</button>
+    ${on?`<div style="padding:0 0 12px">${f&&f.lbs?`<div class="ksr" style="margin:0"><span>How much?</span>${stepper(r.lb||null,'rlb')}</div>`:''}${r.to==='house'?`<div class="ksr" style="margin:0"><span>How many?</span><span class="stp"><button type="button" data-ks="rhave-" aria-label="One less">−</button><b>${r.have||1}</b><button type="button" data-ks="rhave+" aria-label="One more">+</button></span></div>`:''}<div class="lbl" style="margin:4px 0 6px">Where does it go?</div><div class="chips">${G.map(([k,l])=>`<button class="chip ${r.to===k?'on':''}" data-ks="rto:${k}" aria-pressed="${r.to===k}">${k==='house'?'House':l}</button>`).join('')}</div><button class="btn2 full" data-ks="rdel">Take it off the list</button></div>`:''}</div>`};
+  const sec=(l,A,sub)=>A.length?`<div class="secH" style="border:0;padding-top:14px">${l} (${A.length})</div>${sub?`<p class="meta" style="margin:0 0 4px">${sub}</p>`:''}${A.map(([r,i])=>row(r,i)).join('')}`:'',E=R.map((r,i)=>[r,i]);
+  return `<h3>Does this look right?</h3><p class="meta" style="margin:4px 0 12px">Tap anything to change it. Nothing is saved until you add it.</p><button class="btn full" data-ks="addlist" ${R.length?'':'disabled'}>Add ${plural(R.length,'thing')}</button><button class="btn2 full" data-ks="repaste" style="margin-top:10px">Back to my list</button>
+  ${sec('Check these',E.filter(([r])=>r.ask),"I'm not sure where these go. I put them in Pantry.")}${G.map(([k,l])=>sec(l,E.filter(([r])=>r.to===k&&!r.ask))).join('')}${R.length>8?`<button class="btn full" data-ks="addlist" style="margin-top:16px">Add ${plural(R.length,'thing')}</button>`:''}`}
+function sortClick(k){const r=ks.R&&ks.R[ks.i];
+  if(k==='sortit'){const R=readList(ks.text);pasteKeep=ks.text;if(!R.length||(R.length===1&&R[0].words>7)){ks.err=R.length?'Put each thing on its own line, or a comma between them. Then try again.':"I couldn't find anything in that. Put each thing on its own line.";renderKs();return}ks={t:'sort',from:ks.from,R,i:-1};renderKs();return}
+  if(k==='repaste'){openPaste(ks.from);return}
+  if(k==='addlist'){const from=ks.from,A=ks.R,L=[],M=[];let n=0;A.forEach(x=>{if(x.to==='house'){const o={name:x.name,sec:x.sec||houseSec(x.name)||'Kitchen'},old=houseOld(o);L.push(old?{...o,sec:old.sec,have:x.have||old.have,par:old.par}:{...o,have:x.have||1,par:1})}
+      else if(x.meal){if(!all('frzm').some(f=>f.name.toLowerCase()===x.name.toLowerCase()&&frzN(f))){frzAdd(x.name,x.n);n++}}else M.push(readFood({...x,at:x.to}))});
+    const uniq=[...new Map(M.map(x=>[x.id,x])).values()];pasteKeep='';closeKs();const t=addHouse(L,uniq);if(n&&!kitOn())setKit({on:true,hide:false});if(uniq.length||n)show('kitchen');else{show('home');setTab('home:inv')}
+    const msg=n?(t.startsWith('Every')?'':t+' ')+`${plural(n,'meal')} added to Freezer.`:t;saveLocal();render();renderKitchen();flash(msg);return}
+  if(k.startsWith('row:')){const i=+k.slice(4);ks.i=ks.i===i?-1:i}
+  else if(!r)return;
+  else if(k==='rdel'){ks.R.splice(ks.i,1);ks.i=-1}
+  else if(k.startsWith('rto:')){const to=k.slice(4);r.to=to;r.ask=false;if(r.meal&&to!=='freezer')r.meal=false;if(to==='house'){r.sec=r.sec||houseSec(r.name)||'Kitchen'}}
+  else if(/^rlb/.test(k)){r.est=false;r.lb=Math.max(.5,Math.min(50,(r.lb||.5)+(k.endsWith('+')?.5:-.5)))}
+  else if(/^rhave/.test(k))r.have=Math.max(1,Math.min(99,(r.have||1)+(k.endsWith('+')?1:-1)));
+  renderKs()}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-paste]');if(b)openPaste(b.dataset.paste)});
 function handleLaunch(o){
   if(!o)return;
   if(o.ocr!=null){window.onRecipeText(o.ocr);return}
@@ -2680,6 +2781,7 @@ function handleLaunch(o){
   const got=readShared(text);if(got){receiveShared(got);return}
   let data=null;try{data=JSON.parse(text)}catch(e){}
   if(data&&data.type==='life-manager-plan'&&data.season&&Array.isArray(data.days)){setS({plans:{...(S().plans||{}),[data.season]:{from:data.from||TODAY(),days:data.days.slice(0,28)}}});show('meals');renderMeals();$('mMsg').textContent=`${SEASON_NAME[data.season]||data.season} meal plan loaded.`;return}
+  if(data&&data.type==='life-manager-house'){const l=v=>Array.isArray(v)?v:[];openHouse(l(data.items),l(data.food));return}
   if(data&&data.app==='life-manager'){say('That is a '+APP+' backup. Use "Restore from backup file" below to load it.');return}
   if(data&&(data.type==='life-manager-recipes'||Array.isArray(data.recipes))){const m=importRecipes(data.recipes||[],data.replace);show('recipes');$('rMsg2').textContent=m;return}
   if(data){const m=importJobs(data,'');jobFilter='new';render();show('jobs');$('jobMsg').textContent=m;return}
@@ -2705,7 +2807,7 @@ window.onLaunch=o=>{try{handleLaunch(typeof o==='string'?JSON.parse(o):o)}catch(
    with frozen:true; cooked and frozen meals stay in 'frzm'. Nothing here nags until Kitchen is turned on. */
 // name, group, days it stays fresh (0 = keeps), words that mean it, extras. First match wins, so specific ones come first.
 const FOODS=[
- ['Broth','pantry',0,/\b(broth|stock|bouillon)\b/],['Cream of chicken soup','pantry',0,/cream of \w+|condensed .*soup/],
+ ['Broth','pantry',0,/\b(broth|stock|bouillon)\b/],['Cream of mushroom soup','pantry',0,/cream of mushroom/],['Cream of chicken soup','pantry',0,/cream of \w+|condensed .*soup/],
  ['Ranch mix','pantry',0,/ranch.*(mix|packet|seasoning)/],['Italian dressing mix','pantry',0,/italian dressing/],['Ranch dressing','pantry',0,/ranch/],
  ['Taco seasoning','pantry',0,/(taco|fajita|chili) seasoning|seasoning.*(taco|chili)/],
  ['Sloppy joe sauce','pantry',0,/sloppy joe/],['Pizza sauce','pantry',0,/pizza sauce/],['Tomato paste','pantry',0,/tomato paste/],['Tomato sauce','pantry',0,/tomato sauce/],
@@ -2713,19 +2815,19 @@ const FOODS=[
  ['Frozen meatballs','pantry',0,/meatball/,{fz:1}],['Frozen hash browns','pantry',0,/hash ?brown/,{fz:1}],['Frozen peas and carrots','pantry',0,/peas/,{fz:1}],
  ['Tortellini','dairy',14,/tortellini|ravioli/],['Egg noodles','pantry',0,/egg noodle/],['Peanut butter','pantry',0,/peanut butter/],
  ['Ground turkey','meat',2,/ground turkey/],['Ground beef','meat',2,/ground (beef|chuck|round|meat)|hamburger( meat)?$/],
- ['Italian sausage','meat',2,/(italian|ground|breakfast) sausage/],['Smoked sausage','meat',7,/smoked sausage|kielbasa|andouille|polska|^sausage/,{each:.8}],
+ ['Italian sausage','meat',2,/(italian|ground|breakfast|pork) sausage/],['Smoked sausage','meat',7,/smoked sausage|kielbasa|andouille|polska|polish sausage|^sausage/,{each:.8}],
  ['Cooked chicken','meat',3,/(rotisserie|cooked|canned|leftover|shredded) chicken|chicken nugget|chicken pattie/,{lbs:0}],
  ['Whole chicken','meat',2,/whole chicken/,{each:4}],['Chicken thighs','meat',2,/chicken (thigh|leg|drumstick)/,{each:.3}],
- ['Chicken breast','meat',2,/chicken (breast|tender|cutlet|strip)|\bchicken$/,{each:.5}],
+ ['Chicken breast','meat',2,/^(?!.*\bdeli\b).*(chicken (breast|tender|cutlet|strip)|\bchicken$)/,{each:.5}],
  ['Shrimp','meat',2,/shrimp|prawn/],['Salmon','meat',2,/salmon/,{each:.4}],['White fish','meat',2,/tilapia|\bcod\b|haddock|white fish|^fish|fish fillet/,{each:.4}],
  ['Stew beef','meat',2,/stew (meat|beef)|beef stew/],['Chuck roast','meat',4,/(chuck|pot|beef|rump) roast/,{each:3}],
  ['Beef strips','meat',2,/beef strip|stir.?fry beef|beef for stir/],['Steak','meat',4,/steak|sirloin|flank/,{each:.6}],
  ['Pork shoulder','meat',4,/pork (shoulder|butt|roast)/,{each:3}],['Pork chops','meat',4,/pork chop/,{each:.5}],
  ['Pepperoni','meat',14,/pepperoni(?!cini)/,{lbs:0}],['Bacon','meat',7,/\bbacon\b/,{lbs:0}],['Ham','meat',5,/\bham\b/,{lbs:0}],['Deli meat','meat',5,/\bdeli\b|salami|lunch ?meat|sliced turkey/,{lbs:0}],
- ['Eggs','dairy',28,/\beggs?\b/],['Coconut milk','pantry',0,/(coconut|evaporated|condensed) milk/],['Milk','dairy',7,/\bmilk\b|buttermilk/],
+ ['Eggs','dairy',28,/\beggs?\b/],['Evaporated milk','pantry',0,/evaporated milk/],['Coconut milk','pantry',0,/(coconut|condensed) milk/],['Milk','dairy',7,/\bmilk\b|buttermilk/],
  ['Sour cream','dairy',12,/sour cream/],['Cream cheese','dairy',14,/cream cheese/],['Heavy cream','dairy',10,/heavy.*cream|whipping cream|half.and.half|^cream$/],
  ['Parmesan','dairy',30,/parmesan/],['Mozzarella','dairy',14,/mozzarella/],['Ricotta or cottage cheese','dairy',7,/ricotta|cottage cheese/],
- ['Sliced cheese','dairy',21,/sliced cheese|cheese slice|american cheese|provolone|swiss/],['Shredded cheese','dairy',14,/cheddar|colby|monterey|velveeta|\bcheese\b/],
+ ['Sliced cheese','dairy',21,/sliced cheese|(cheese|cheddar|colby) slice|american cheese|provolone|swiss/],['Velveeta','pantry',0,/velveeta/],['Shredded cheese','dairy',14,/cheddar|colby|monterey|\bcheese\b/],
  ['Yogurt','dairy',10,/yogurt/],['Butter','dairy',60,/\bbutter\b|margarine/],
  ['Green onions','veg',7,/(green|spring) onion|scallion/],['Onions','veg',30,/\bonions?\b(?! (powder|soup))/],['Garlic','veg',60,/\bgarlic\b(?! (powder|salt))/],
  ['Pepperoncini','pantry',0,/pepperoncini/],['Canned tomatoes','pantry',0,/(canned|crushed|stewed|ro.?tel).*tomato|ro.?tel/],['Kidney or pinto beans','pantry',0,/(kidney|pinto|chili).*beans?/],
@@ -2743,11 +2845,16 @@ const F_GROUPS=[['meat','Meat and fish'],['dairy','Dairy and eggs'],['veg','Vege
 const READY=['Eggs','Milk','Butter','Shredded cheese','Onions','Garlic','Potatoes','Pasta','Pasta sauce','Rice','Bread','Tortillas','Canned tomatoes','Black beans','Broth','Soy sauce','Ketchup','Mayo','Flour','Sugar'];
 const lbTxt=n=>fmtQ(n)+' lb';
 const cleanFood=t=>{let s=String(t).toLowerCase().replace(/\([^)]*\)/g,' ').replace(/\b(boneless|skinless|bone.in|skin.on|lean|extra|raw|large|small|medium|fresh)\b,?/g,' ').replace(/\s+/g,' ').trim();return s};
+// foods whose name holds another food's name ("apple cider vinegar" isn't apples): never matched to the list above
+const OWN=/\bvinegar\b|garlic oil|\bgravy\b|(corn ?bread|muffin|cake|pancake|brownie) mix|fried onions|hot pockets?|pizza rolls?|\w*chips\b|jerky|cheese (sauce|dip)|\bqueso\b|\bfeta\b|(blue|goat) cheese|pasta salad|chocolate milk|rice.a.roni|apple (juice|cider|sauce)|applesauce|^(?!.*(cream of|condensed)).*\bsoup\b/;
+const noCan=x=>{const y=x.replace(/^((large|small) )?cans? (of )?(?=\w)/i,'');return y[0]?y[0].toUpperCase()+y.slice(1):x};
+const ownFood=(p,t)=>({key:noCan(p.key).toLowerCase(),name:noCan(p.base).slice(0,60),g:'other',days:0,lbs:false,each:0,fz:/^frozen /.test(t)});
 function foodOf(text){
   const p=parseIng(text);let t=cleanFood(p.raw);const n=numAt(t);if(n)t=t.slice(n.len);
   const w=t.match(/^([a-z.]+)\s+/);if(w&&UNITS.some(([r])=>r.test(w[1].replace(/\.$/,'')))){const u=w[1];t=t.slice(w[0].length);if(/^cans?$/.test(u))t='canned '+t}
   t=t.replace(/^of /,'');const a=t.split(/,|;| for | to taste/)[0].trim()||t;
-  return FOODS.find(f=>f.re.test(a))||(a!==t&&FOODS.find(f=>f.re.test(t)))||{key:p.key,name:p.base.slice(0,60),g:'other',days:0,lbs:false,each:0,fz:/^frozen /.test(t)}}
+  if(OWN.test(a))return ownFood(p,t);
+  return FOODS.find(f=>f.re.test(a))||(a!==t&&FOODS.find(f=>f.re.test(t)))||ownFood(p,t)}
 // "chicken thighs or breasts", "ground beef or Italian sausage": either one will do
 function foodOpts(text){const t=cleanFood(text);if(!/ or /.test(t))return[foodOf(text)];
   const chk=/chicken/.test(t),out=[];t.split(/,(?! )| or /).forEach(x=>{const y=chk&&!/chicken/.test(x)?'chicken '+x:x,f=foodOf(y);if(FOODS.includes(f)&&!out.includes(f))out.push(f)});return out.length?out:[foodOf(text)]}
@@ -2794,9 +2901,10 @@ function matchRec(r,L,x2){const o={have:[],miss:[],soon:[],short:[]};
     o.have.push({k,lb:want,of:e.lb,left:e.left});if(e.left<=1)o.soon.push(k.name)}
   return o}
 const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-function kitAdd(name,o={}){const f=foodOf(name),frozen=o.frozen??f.fz,got=o.got===undefined?TODAY():o.got;
-  const id='fd_'+f.key.replace(/[^a-z0-9]+/g,'-').slice(0,50)+(frozen?'_f':f.lbs?'_'+(got||'0'):''),old=items.get(id);
-  const it={id,kind:'food',key:f.key,name:f.name,g:f.g,days:f.days,lbs:f.lbs,frozen:!!frozen,got,src:o.src||'',lb:null};
+// o.f = the food as already known (moving, thawing), so its own name is kept and never read again
+function kitAdd(name,o={}){const f=o.f||foodOf(name),frozen=o.frozen??f.fz,got=o.got===undefined?TODAY():o.got;
+  const id='fd_'+(f.own?f.name.toLowerCase():f.key).replace(/[^a-z0-9]+/g,'-').slice(0,50)+(frozen?'_f':f.lbs?'_'+(got||'0'):''),old=items.get(id);
+  const it={id,kind:'food',key:f.key,name:f.name,g:f.g,days:f.days,lbs:f.lbs,frozen:!!frozen,got,src:o.src||'',lb:null,...(f.own?{own:true}:{})};
   if(f.lbs){const a=o.lb>0?o.lb:null;it.lb=old&&old.lb!=null&&a!=null?old.lb+a:a??old?.lb??null}
   items.set(id,it);return{id,prev:old||null}}
 const kitHas=k=>foods().some(f=>f.key===k);
@@ -2815,7 +2923,7 @@ function renderKitchen(){
   $('kitTurn').style.display=!on&&!offer?'':'none';
   const cold=F.filter(f=>f.frozen),fresh=F.filter(f=>!f.frozen&&f.got&&f.days&&f.days<=14).sort((a,b)=>daysLeft(a)-daysLeft(b)),rest=F.filter(f=>!f.frozen&&!fresh.includes(f)).sort((a,b)=>a.name.localeCompare(b.name));
   $('kitUseBox').style.display=fresh.length?'':'none';$('lUse').innerHTML=fresh.map(foodRow).join('');
-  $('kitAlsoBox').style.display=on&&rest.length?'':'none';$('lAlso').innerHTML=rest.map(foodRow).join('');
+  $('kitAlsoBox').style.display=on&&rest.length?'':'none';$('lAlso').innerHTML=rest.length<16?rest.map(foodRow).join(''):F_GROUPS.map(([g,l])=>{const A=rest.filter(f=>f.g===g);return A.length?`<div class="secH">${l}</div>${A.map(foodRow).join('')}`:''}).join('');
   $('lFreezer').innerHTML=(on?cold.map(foodRow).join(''):'')+list(freezer(),f=>{const B=frzB(f),n=frzN(f),p=frzPlanned(f.id),by=bestBy(f,B[0]);
     return `<div class="row"><button class="rowbtn" data-zedit="${esc(f.id)}" aria-label="Change ${esc(f.name)}"><div class="txt"><b>${esc(f.name)}</b>${diffDays(TODAY(),by)<0?' <span class="pill amb">Past best-by</span>':''}<div class="meta">${plural(n,'dinner')}, cooked${p?` · ${p} planned`:''}</div></div></button><span class="pill ice" style="margin:0">${SNOW}Frozen</span><button class="btn2 small" data-frz="${esc(f.id)}" data-d="-1" aria-label="Used one ${esc(f.name)}">Used</button></div>`},on&&cold.length?'':'Nothing frozen yet.');
   $('kBasics').innerHTML=BASICS.map(b=>{const out=kitOut().includes(b);return `<button class="chip ${out?'':'on'}" data-basic="${b}" aria-pressed="${!out}">${out?b+': out':'✓ '+b}</button>`}).join('')}
@@ -2823,6 +2931,7 @@ const stepper=(v,k)=>`<span class="stp"><button type="button" data-ks="${k}-" ar
 let ks=null;
 function closeKs(){ks=null;$('kitSheet').innerHTML=''}
 const sheet=(label,h)=>`<div class="dim" data-ks="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}">${h}</div>`;
+const from0=()=>ks&&ks.from||'kitchen';
 const DEST={kitchen:'Kitchen',freezer:'Freezer',house:'House inventory'};
 function openKitAdd(from){ks={t:'add',from,text:'',lb:1,dest:'',have:1,par:1,pick:false};renderKs();$('ksText').focus()}
 // where a typed thing goes: the word decides, and unknown words stay on the page you're on
@@ -2836,7 +2945,7 @@ function ksAddBody(){const t=ks.text,d=destOf(t),f=t.trim()?foodOf(t):null,cooke
   ${ks.pick?`<div class="chips">${Object.entries(DEST).map(([k,l])=>`<button type="button" class="chip ${k===d?'on':''}" data-ks="to:${k}" aria-pressed="${k===d}">${l}</button>`).join('')}</div>`:''}`}
 function renderKs(){
   if(!ks){closeKs();return}let h='';
-  if(ks.t==='add')h=`<h3>What do you have?</h3><p class="meta" style="margin:4px 0 12px">Add something you have at home.</p><form id="fKs"><input class="f" type="text" id="ksText" maxlength="80" autocomplete="off" aria-label="What you have" placeholder="Like chicken breast" value="${esc(ks.text)}"><div id="ksBody">${ksAddBody()}</div><button class="btn full" style="margin-top:12px">Add</button>${ks.from==='house'?'':'<button type="button" class="btn2 full" data-ks="list" style="margin-top:10px">Tap from a list instead</button>'}<button type="button" class="btn2 full" data-ks="close" style="margin-top:10px">Close</button></form>`;
+  if(ks.t==='add')h=`<h3>What do you have?</h3><p class="meta" style="margin:4px 0 12px">Add something you have at home.</p><form id="fKs"><input class="f" type="text" id="ksText" maxlength="80" autocomplete="off" aria-label="What you have" placeholder="Like chicken breast" value="${esc(ks.text)}"><div id="ksBody">${ksAddBody()}</div><button class="btn full" style="margin-top:12px">Add</button>${ks.from==='house'?'':'<button type="button" class="btn2 full" data-ks="list" style="margin-top:10px">Tap from a list instead</button>'}<button type="button" class="btn2 full" data-paste="${from0()}" style="margin-top:10px">Paste a list</button><button type="button" class="btn2 full" data-ks="close" style="margin-top:10px">Close</button></form>`;
   else if(ks.t==='left'){const f=items.get(ks.id);if(!f){closeKs();return}h=`<h3>How much ${esc(f.name.toLowerCase())} is left?</h3><div class="ksr" style="justify-content:center">${stepper(ks.lb,'lb')}</div><div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1" data-ks="saveleft">Save</button><button class="btn2" style="flex:1" data-ks="gone">All gone</button></div>`}
   else if(ks.t==='edit'){const f=items.get(ks.id);if(!f){closeKs();return}
     h=`<h3>${esc(f.name)}</h3>${f.lbs?`<div class="ksr"><span>How much?</span>${stepper(ks.lb,'lb')}</div>`:''}${f.frozen?'':`<div class="ksr"><label for="ksGot">Bought on</label><input type="date" class="sel" id="ksGot" max="${TODAY()}" value="${esc(ks.got)}"></div>`}
@@ -2844,15 +2953,22 @@ function renderKs(){
   else if(ks.t==='meal'){const f=items.get(ks.id);if(!f||!frzN(f)){closeKs();return}const o=frzB(f)[0];
     h=`<h3>${esc(f.name)}</h3><p class="meta" style="margin:4px 0">Oldest frozen ${esc(nice(o.d))}, best by ${esc(nice(bestBy(f,o)))}. One is dinner for everyone you cook for.</p><div class="ksr"><span>How many?</span><span class="stp"><button data-frz="${esc(f.id)}" data-d="-1" aria-label="One less">−</button><b>${frzN(f)}</b><button data-frz="${esc(f.id)}" data-d="1" aria-label="One more">+</button></span></div>
     <div class="ksr"><label for="ksMo">Best within</label><select class="sel" id="ksMo" data-frzmo="${esc(f.id)}">${[1,2,3,4,6,9,12].map(m=>`<option value="${m}" ${(f.months||FRZ_MONTHS)===m?'selected':''}>${plural(m,'month')}</option>`).join('')}</select></div><p class="note">Best-by dates are about taste. Food kept frozen solid stays safe longer.</p><button class="btn full" data-ks="close">Done</button>`}
+  else if(ks.t==='paste')h=`<h3>Paste a list</h3><p class="meta" style="margin:4px 0 10px">Copy it from your notes or a text, then paste it here. You can also tap the microphone on your keyboard and say it. Put each thing on its own line, or a comma between them.</p><textarea class="f" id="ksPaste" rows="9" maxlength="20000" aria-label="Your list" placeholder="2 lb ground beef&#10;Eggs&#10;Frozen peas&#10;Paper towels">${esc(ks.text)}</textarea>${ks.err?`<p class="msg" role="alert">${esc(ks.err)}</p>`:''}<button class="btn full" data-ks="sortit" style="margin-top:12px">Sort my list</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button><p class="note">Your list is sorted on this ${AND?'phone':'device'}. The app doesn't send it anywhere.</p>`;
+  else if(ks.t==='sort')h=sortSheet();
+  else if(ks.t==='house'){const T=ks.L.length+ks.M.length,old=ks.L.filter(houseOld).length+ks.M.filter(x=>items.has(x.id)).length,ln=(a,b)=>`<div class="ksr" style="min-height:34px;margin:0"><span>${esc(a)}</span><span class="meta">${esc(b)}</span></div>`;
+    h=`<h3>${ks.M.length&&ks.L.length?'Add to Kitchen and House?':ks.M.length?'Add to Kitchen?':'Add to House inventory?'}</h3><p class="meta" style="margin:4px 0 8px">${T>old?plural(T-old,'new item'):'No new items'}${old?`. ${old} already there, and will be set to these amounts`:''}. Nothing else changes.</p>
+    <button class="btn full" data-ks="addhouse">Add these</button><button class="btn2 full" data-ks="close" style="margin:10px 0 6px">Cancel</button>
+    ${FOOD_AT.map(([k,l])=>{const A=ks.M.filter(x=>x.at===k);return A.length?`<div class="secH">${l} (${A.length})</div>${A.map(x=>ln(x.f.name,x.f.lbs?x.lb?lbTxt(x.lb):'amount not set':'')).join('')}`:''}).join('')}
+    ${SECS.map(c=>{const A=ks.L.filter(x=>x.sec===c);return A.length?`<div class="secH">${secName(c)} (${A.length})</div>${A.map(x=>ln(x.name,`have ${x.have}, keep ${x.par}`)).join('')}`:''}).join('')}`}
   else if(ks.t==='ai'){const m=aiText();h=`<h3>Ask an AI</h3><p class="meta" style="margin:4px 0 10px">This leaves the app. Only the message below is sent, to the app you pick. Its own privacy rules apply.</p><div class="pv" id="aiMsg" style="white-space:pre-wrap">${esc(m)}</div>
-    <div class="lbl">Tap one to leave it out</div><div class="chips wrap">${aiFoods().map(f=>`<button class="chip ${ks.off.has(f.key)?'':'on'}" data-ks="ai:${esc(f.key)}" aria-pressed="${!ks.off.has(f.key)}">${esc(f.name)}</button>`).join('')}</div>
+    <div class="lbl">Tap one to leave it out</div><div class="chips wrap">${aiFoods().map(f=>`<button class="chip ${ks.off.has(f.k)?'':'on'}" data-ks="ai:${esc(f.k)}" aria-pressed="${!ks.off.has(f.k)}">${esc(f.name)}</button>`).join('')}</div>
     <p class="note">AI can make mistakes. Check ingredients and cooking times, especially with allergies.${avoidWords().length?' Foods you leave out in Meal settings are not in the message, so check for those too.':''}</p>
     <button class="btn full" data-ks="aigo">${AND||navigator.share?'Choose an AI app':'Copy the message'}</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`}
-  $('kitSheet').innerHTML=sheet('Kitchen',h)}
+  const old=$('kitSheet').querySelector('.sheet'),y=ks.t==='sort'&&renderKs.t==='sort'&&old?old.scrollTop:0;renderKs.t=ks.t;$('kitSheet').innerHTML=sheet('Kitchen',h);if(y)$('kitSheet').querySelector('.sheet').scrollTop=y}
 const kitSay=(t,undo,buy)=>{$('kitMsg').innerHTML=esc(t)+(undo?` <button class="lnk" data-kundo="1">Undo</button>`:'')+(buy?` <button class="lnk" data-kbuy="${esc(buy)}">+ Shopping list</button>`:'');kitSay.u=undo||null};
 function afterKit(){saveLocal();render();renderKitchen()}
 function foodGone(f){items.delete(f.id);afterKit();kitSay(`Took ${f.name.toLowerCase()} off.`,()=>{items.set(f.id,f)},f.name)}
-$('kitSheet').addEventListener('input',e=>{if(e.target.id==='ksText'&&ks){ks.text=e.target.value;ks.cooked=undefined;$('ksBody').innerHTML=ksAddBody()}if(e.target.id==='ksGot'&&ks)ks.got=e.target.value});
+$('kitSheet').addEventListener('input',e=>{if(e.target.id==='ksText'&&ks){ks.text=e.target.value;ks.cooked=undefined;$('ksBody').innerHTML=ksAddBody()}if(e.target.id==='ksPaste'&&ks)pasteKeep=ks.text=e.target.value;if(e.target.id==='ksGot'&&ks)ks.got=e.target.value});
 $('kitSheet').addEventListener('submit',e=>{e.preventDefault();if(!ks||!ks.text.trim()){$('ksText').focus();return}
   const t=ks.text.trim(),d=destOf(t),from=ks.from,name=t[0].toUpperCase()+t.slice(1);let said='';
   if(d==='house'){const k=parseIng(t).key,old=all('inv').find(v=>parseIng(v.name).key===k);if(old)items.set(old.id,{...old,have:(old.have||0)+ks.have});else{const id=uid('i');items.set(id,{id,kind:'inv',name:name.slice(0,80),sec:houseSec(t)||'Kitchen',have:ks.have,par:ks.par,created:Date.now()})}said=`${name} added to House inventory.`}
@@ -2861,6 +2977,8 @@ $('kitSheet').addEventListener('submit',e=>{e.preventDefault();if(!ks||!ks.text.
   saveLocal();render();renderKitchen();ks={...ks,text:'',lb:1,dest:'',have:1,par:1,pick:false,cooked:undefined,from};renderKs();$('ksText').focus();$('ksBody').insertAdjacentHTML('beforebegin',`<p class="msg" role="status">${esc(said)}</p>`);flash(said)});
 $('kitSheet').addEventListener('click',e=>{const b=e.target.closest('[data-ks]');if(!b||!ks)return;const k=b.dataset.ks,f=ks.id&&items.get(ks.id);
   if(k==='close'){closeKs();return}
+  if(ks.t==='sort'||k==='sortit'){sortClick(k);return}
+  if(k==='addhouse'){const {L,M}=ks;closeKs();flash(addHouse(L,M));return}
   if(/^(lb|have|par)[+-]$/.test(k)){const n=k.slice(0,-1),up=k.endsWith('+');if(n==='lb')ks.lb=Math.max(ks.t==='left'?0:.5,Math.min(50,(ks.lb??.5)+(up?.5:-.5)));else ks[n]=Math.max(n==='par'?1:0,Math.min(99,ks[n]+(up?1:-1)));
     if(ks.t==='add')$('ksBody').innerHTML=ksAddBody();else renderKs();return}
   if(k==='pick'){ks.pick=!ks.pick;$('ksBody').innerHTML=ksAddBody()}
@@ -2871,7 +2989,7 @@ $('kitSheet').addEventListener('click',e=>{const b=e.target.closest('[data-ks]')
   else if(k==='gone'){closeKs();foodGone(f)}
   else if(k==='remove'){closeKs();foodGone(f)}
   else if(k==='saveedit'){const n={...f,lb:f.lbs?ks.lb:null,got:f.frozen?f.got:ks.got};items.set(f.id,n);closeKs();afterKit()}
-  else if(k==='move'){const lb=ks.lb;items.delete(f.id);kitAdd(f.name,{frozen:!f.frozen,lb:f.lbs?lb:0,src:f.src});closeKs();afterKit();kitSay(f.frozen?`${f.name} is in the fridge now. Use it in the next day or two.`:`${f.name} is in the freezer. You'll get a reminder to thaw it when it's on your plan.`)}
+  else if(k==='move'){const lb=ks.lb;items.delete(f.id);kitAdd(f.name,{f,frozen:!f.frozen,lb:f.lbs?lb:0,src:f.src});closeKs();afterKit();kitSay(f.frozen?`${f.name} is in the fridge now. Use it in the next day or two.`:`${f.name} is in the freezer. You'll get a reminder to thaw it when it's on your plan.`)}
   else if(k.startsWith('ai:')){const x=k.slice(3);ks.off.has(x)?ks.off.delete(x):ks.off.add(x);renderKs()}
   else if(k==='aigo'){const m=aiText();closeKs();show('aiback');if(AND&&AND.shareText)AND.shareText(m,'Dinner ideas');else if(navigator.share)navigator.share({text:m}).catch(()=>{});else navigator.clipboard?.writeText(m).then(()=>flash('Copied. Paste it into any AI chat.')).catch(()=>{})}
 });
@@ -2923,8 +3041,8 @@ function buyMissing(M){const have=new Set(all('grocery').filter(g=>!g.done).map(
   const L=M.filter(x=>!have.has((x.k||x.n.o[0]).key)).map(x=>{if(x.lb){return{key:parseIng(x.k.name).key,base:x.k.name,amts:[{q:Math.ceil(x.lb*4-.01)/4,u:'lb'}]}}return parseIng(x.n.line)});return L.length?addGroceries(L):0}
 
 /* ----- Ask an AI: only what the message shows, only when they send it ----- */
-const aiFoods=()=>{const s=new Map();foods().filter(f=>!tooOld(f)).forEach(f=>{const e=s.get(f.key);if(!e)s.set(f.key,{...f});else if(f.lb!=null&&e.lb!=null)e.lb+=f.lb});return [...s.values()]};
-function aiText(){const n=folks(),F=aiFoods().filter(f=>!ks.off.has(f.key)).map(f=>f.name.toLowerCase()+(f.lb!=null&&f.lbs?` (${lbTxt(f.lb)})`:'')),B=BASICS.filter(b=>!kitOut().includes(b)).map(b=>b.toLowerCase());
+const aiFoods=()=>{const s=new Map();foods().filter(f=>!tooOld(f)).forEach(f=>{const k=f.own?f.name.toLowerCase():f.key,e=s.get(k);if(!e)s.set(k,{...f,k});else if(f.lb!=null&&e.lb!=null)e.lb+=f.lb});return [...s.values()]};
+function aiText(){const n=folks(),F=aiFoods().filter(f=>!ks.off.has(f.k)).map(f=>f.name.toLowerCase()+(f.lb!=null&&f.lbs?` (${lbTxt(f.lb)})`:'')),B=BASICS.filter(b=>!kitOut().includes(b)).map(b=>b.toLowerCase());
   return `Give me one simple dinner recipe for ${n===1?'1 person':(n>=8?'8 or more':n)+' people'}. ${F.length?`Use only these: ${F.join(', ')}. `:''}${B.length?`I also have ${andList(B)}. `:''}Don't add anything else. Start with the recipe name. Then write "Ingredients" and list them with amounts, one per line. Then write "Steps" and number them, with cooking times and safe temperatures.`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-askai]')){ks={t:'ai',off:new Set()};renderKs()}});
 let aiGot=null;
@@ -2942,14 +3060,14 @@ function renderAte(){const box=$('ateBox'),t0=TODAY(),r=kitOn()&&viewDay===t0&&S
   const N=r?needsOf(r).flatMap(n=>{const o=n.o.find(k=>foods().some(f=>f.key===k.key&&!tooOld(f)));return o?[{k:o,lb:n.lb*(din(t0)?.x2?2:1)}]:[]}):[];
   if(!N.length){box.style.display='none';ate=null;return}
   if(!ate||ate.id!==r.id)ate={id:r.id,gone:new Set(),lb:{}};
-  const sum=k=>foods().filter(f=>f.key===k).reduce((s,f)=>s+(f.lb??1),0),M=N.filter(x=>x.k.lbs),O=N.filter(x=>!x.k.lbs);M.forEach(x=>{if(ate.lb[x.k.key]==null)ate.lb[x.k.key]=Math.max(0,Math.round((sum(x.k.key)-(x.lb||1))*2)/2)});
-  box.style.display='';box.innerHTML=`<h3>Did you make ${esc(r.name)}?</h3>${O.length?`<p style="margin:0 0 6px">Tap anything that's all gone.</p><div class="chips">${O.map(x=>{const on=ate.gone.has(x.k.key);return `<button class="chip ${on?'on':''}" data-ate="${esc(x.k.key)}" aria-pressed="${on}">${on?'✓ ':''}${esc(x.k.name)}</button>`}).join('')}</div>`:''}${M.map(x=>`<div class="ksr"><span>${esc(x.k.name)} left</span><span class="stp"><button data-atel="${esc(x.k.key)}" data-d="-1" aria-label="Half a pound less">−</button><b>${ate.lb[x.k.key]?lbTxt(ate.lb[x.k.key]):'None'}</b><button data-atel="${esc(x.k.key)}" data-d="1" aria-label="Half a pound more">+</button></span></div>`).join('')}<div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1" data-ate="done">Done</button><button class="btn2" data-ate="no">Didn't make it</button></div>`}
+  const sum=k=>foods().filter(f=>f.key===k).reduce((s,f)=>s+(f.lb??1),0),M=N.filter(x=>x.k.lbs),O=N.filter(x=>!x.k.lbs).flatMap(x=>foods().filter(f=>f.key===x.k.key));M.forEach(x=>{if(ate.lb[x.k.key]==null)ate.lb[x.k.key]=Math.max(0,Math.round((sum(x.k.key)-(x.lb||1))*2)/2)});
+  box.style.display='';box.innerHTML=`<h3>Did you make ${esc(r.name)}?</h3>${O.length?`<p style="margin:0 0 6px">Tap anything that's all gone.</p><div class="chips">${O.map(f=>{const on=ate.gone.has(f.id);return `<button class="chip ${on?'on':''}" data-ate="${esc(f.id)}" aria-pressed="${on}">${on?'✓ ':''}${esc(f.name)}</button>`}).join('')}</div>`:''}${M.map(x=>`<div class="ksr"><span>${esc(x.k.name)} left</span><span class="stp"><button data-atel="${esc(x.k.key)}" data-d="-1" aria-label="Half a pound less">−</button><b>${ate.lb[x.k.key]?lbTxt(ate.lb[x.k.key]):'None'}</b><button data-atel="${esc(x.k.key)}" data-d="1" aria-label="Half a pound more">+</button></span></div>`).join('')}<div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1" data-ate="done">Done</button><button class="btn2" data-ate="no">Didn't make it</button></div>`}
 // leave this much of a food, using the oldest first
 function setLeft(k,lb){const F=foods().filter(f=>f.key===k).sort((a,b)=>a.frozen-b.frozen||(a.got<b.got?-1:1));let use=Math.max(0,F.reduce((s,f)=>s+(f.lb??1),0)-lb);
   if(lb<=0){F.forEach(f=>items.delete(f.id));return}for(const f of F){const h=f.lb??1,u=Math.min(h,use);use-=u;if(h-u<=.05)items.delete(f.id);else items.set(f.id,{...f,lb:h-u})}}
 $('ateBox').addEventListener('click',e=>{const b=e.target.closest('[data-ate],[data-atel]');if(!b||!ate)return;const d=b.dataset;
   if(d.atel){ate.lb[d.atel]=Math.max(0,ate.lb[d.atel]+d.d*.5);renderAte();return}
-  if(d.ate==='done'){ate.gone.forEach(k=>foods().filter(f=>f.key===k).forEach(f=>items.delete(f.id)));Object.entries(ate.lb).forEach(([k,v])=>setLeft(k,v));setS({ate:TODAY()});flash('Kitchen updated.')}
+  if(d.ate==='done'){ate.gone.forEach(id=>items.delete(id));Object.entries(ate.lb).forEach(([k,v])=>setLeft(k,v));setS({ate:TODAY()});flash('Kitchen updated.')}
   else if(d.ate==='no')setS({ate:TODAY()});
   else{ate.gone.has(d.ate)?ate.gone.delete(d.ate):ate.gone.add(d.ate);renderAte()}});
 
