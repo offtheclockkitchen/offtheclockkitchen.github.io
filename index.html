@@ -168,7 +168,15 @@ textarea.f{min-height:90px;line-height:1.4}
 .why{margin:4px 0 0 6.2em;font-size:13px;color:var(--mute);line-height:1.35}.why .lnk{padding:8px 14px 8px 0;min-height:40px}
 .mday.past{opacity:.72;border-style:dashed}.mday h3 .pill{margin:0 0 0 8px;vertical-align:2px}
 .mpast{display:flex;justify-content:space-between;align-items:center;gap:10px;width:100%;min-height:48px;padding:10px 16px;margin-bottom:14px;border:1px dashed var(--line);border-radius:10px;background:none;color:var(--mute);font-size:14px;text-align:left}.mpast b{color:var(--acc);white-space:nowrap}
-.slot textarea.lo::placeholder{color:var(--ink);opacity:1}
+#mWeek textarea::placeholder{color:var(--mute);opacity:.75;font-style:italic}
+.slot.x{grid-template-columns:4.6em minmax(0,1fr) 36px}.slot .del{width:36px;margin-left:-4px}
+.stp{display:inline-flex;align-items:center;gap:10px;flex:none}.stp b{min-width:3.4em;text-align:center}.stp button{width:40px;height:40px;border-radius:50%;border:1px solid var(--acc);background:var(--card);color:var(--acc);font-size:20px;line-height:1;padding:0}
+.ksr{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px;margin-top:8px}
+.popup{position:fixed;z-index:31;left:18px;right:18px;top:50%;transform:translateY(-50%);max-width:520px;margin:0 auto;max-height:86vh;overflow:auto;background:var(--card);border-radius:22px;padding:20px 18px;box-shadow:0 10px 40px rgba(0,0,0,.3)}.popup h2{margin:0 0 8px}
+.sheet .chips.wrap{display:flex;flex-wrap:wrap;gap:8px}.sheet .chips.wrap .chip{flex:none;width:auto;min-width:0;padding:8px 14px}
+.askr{border-top:1px solid var(--line);padding:12px 0}
+.need{background:var(--lav);border-color:var(--acc)}
+.wgh{display:flex;justify-content:space-between;align-items:center;background:var(--head);color:var(--headInk);padding:10px 16px}.wgh b{font:400 19px Marcellus,Georgia,serif}.wgh span{font-size:13px}.wgb{padding:8px 16px 12px}.wgb div{padding:5px 0}.wgb div span{display:block}#wgPrev{padding:0;overflow:hidden}
 .slot{display:grid;grid-template-columns:4.6em minmax(0,1fr);align-items:center;gap:8px;margin-top:6px}
 .slot label{font-size:13px;color:var(--mute)}
 .slot input,.slot textarea{width:100%;padding:9px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:16px;min-height:44px;color:var(--ink);font-family:inherit}
@@ -199,7 +207,7 @@ textarea.f{min-height:90px;line-height:1.4}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px}
 body.noMeals [data-sec="meals"],body.noHome [data-sec="home"],body.noTasks [data-sec="tasks"]{display:none!important}
 body:not(.web) .webOnly,body.web .andOnly,body.pub .persOnly,body:not(.pub) .pubOnly{display:none!important}
-body.insetup nav{display:none}
+body.insetup nav{display:none}body.insetup .noSetup,body.insetup.weekMode .calBox{display:none!important}
 .dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 4px}
 .dgrid b{font-size:12px;color:var(--mute);text-align:center;font-weight:700}
 .dgrid button{min-height:40px;border:1px solid var(--line);background:var(--card);border-radius:8px;font-size:14px;color:var(--ink);padding:0}
@@ -336,6 +344,7 @@ window.applyTheme=function(name,style,mode){
     <input type="date" id="dPick" aria-label="Pick a day" style="position:absolute;opacity:0;pointer-events:none;width:1px;height:1px">
     <div class="glance" id="glance"></div>
     <div class="next" id="next"></div>
+    <div class="box" id="ateBox" style="display:none;margin-top:14px"></div>
 
     <div class="grp" data-sec="meals"><h2 data-c="lThaw" data-hide>Thaw tonight<i></i></h2>
     <p class="sub">Move these from the freezer to the fridge before bed.</p>
@@ -416,30 +425,63 @@ window.applyTheme=function(name,style,mode){
 
   <!-- ============ MEALS ============ -->
   <section data-v="meals">
-    <div class="ftabs" role="tablist"><button role="tab" data-go="meals" class="on" aria-selected="true">Plan</button><button role="tab" data-go="recipes" class="" aria-selected="false">Recipes<span id="tRec"></span></button><button role="tab" data-go="freezer" class="" aria-selected="false">Freezer</button><button role="tab" data-go="shop" class="" aria-selected="false">Shopping list<span id="tShop"></span></button></div>
+    <div class="ftabs" role="tablist"><button role="tab" data-go="meals" class="on" aria-selected="true">Plan</button><button role="tab" data-go="recipes" class="" aria-selected="false">Recipes<span id="tRec"></span></button><button role="tab" data-go="kitchen" class="" aria-selected="false">Kitchen</button><button role="tab" data-go="shop" class="" aria-selected="false">Shopping<span id="tShop"></span></button></div>
     <div class="wk"><button class="nb" id="mPrev" aria-label="Previous week">‹</button><h2 id="mTitle">This week</h2><button class="nb" id="mNext" aria-label="Next week">›</button></div>
     <p class="sub" id="mSub">Type over any meal to change just that one.</p>
     <div class="box" id="mFillRow" style="display:none"><div class="txt"><b id="mFillT"></b><div class="meta" id="mFillS"></div></div><button class="btn2 small" id="mFillOpen">Change</button></div>
-    <div class="box" id="mFillBox"><b>Fill my meal plan</b><div class="meta" style="margin:4px 0 8px">Plans dinner for every empty night around your work days. <span class="pubOnly">Anything you typed stays as it is.</span></div><div class="meta" id="mpSum" style="margin-bottom:8px"></div><div id="mpAsk" style="display:none;margin-bottom:12px"><b>First, how many people are you cooking for?</b><div class="chips" id="mpAskN" style="margin:8px 0 0"></div></div><div class="lbl" style="margin-top:0">How far ahead?</div><div class="chips" id="mWks" style="margin:0 0 12px"></div><div class="acts" style="margin:0"><button class="btn" id="mFill">Fill my plan</button><button class="btn2" id="mRedo" style="display:none">Redo my plan</button></div></div>
-    <div class="acts"><button class="btn2" id="mGro" style="flex:1">Add ingredients to shopping list</button><button class="btn2" id="mDots" aria-label="More choices" aria-expanded="false" aria-controls="mMore">⋯</button></div>
-    <div class="acts" id="mMore" style="display:none"><button class="btn2" id="mCopy" style="flex:1">Copy last week</button><button class="btn2" id="mClear" style="flex:1">Clear week</button></div>
+    <div class="box" id="mFillBox"><div style="display:flex;justify-content:space-between;align-items:center"><b>Fill my meal plan</b><button class="lnk" id="mHide">Hide</button></div><div class="meta" style="margin:4px 0 8px">Plans dinner for every empty night around your work days. <span class="pubOnly">Anything you typed stays as it is.</span></div><div class="meta" id="mpSum" style="margin-bottom:8px"></div><div id="mpAsk" style="display:none;margin-bottom:12px"><b>First, how many people are you cooking for?</b><div class="chips" id="mpAskN" style="margin:8px 0 0"></div></div><div class="lbl" style="margin-top:0">How far ahead?</div><div class="chips" id="mWks" style="margin:0 0 12px"></div><div class="acts" style="margin:0"><button class="btn" id="mFill">Fill my plan</button><button class="btn2" id="mRedo" style="display:none">Redo my plan</button></div></div>
+    <div class="acts"><button class="btn2" id="mGro" style="flex:1">See what I need to buy</button><button class="btn2" id="mDots" aria-label="More choices" aria-expanded="false" aria-controls="mMore">⋯</button></div>
+    <div class="acts" id="mMore" style="display:none"><button class="btn2" id="mFill2" style="flex:1 1 100%;display:none">Fill my plan</button><button class="btn2" id="mCopy" style="flex:1">Copy last week</button><button class="btn2" id="mClear" style="flex:1">Clear week</button></div>
     <button class="btn2 full webOnly" id="icsNudge" data-go="reminders" style="display:none;margin-bottom:12px"></button>
     <p class="msg" id="mMsg" role="status"></p>
     <datalist id="recipeNames"></datalist>
     <div id="mWeek"></div>
   </section>
 
-  <section data-v="freezer">
-    <div class="ftabs" role="tablist"><button role="tab" data-go="meals" class="" aria-selected="false">Plan</button><button role="tab" data-go="recipes" class="" aria-selected="false">Recipes</button><button role="tab" data-go="freezer" class="on" aria-selected="true">Freezer</button><button role="tab" data-go="shop" class="" aria-selected="false">Shopping list</button></div>
-    <div><h2 data-c="lFreezer">In the freezer<i></i></h2>
-    <p class="sub">Meals you cooked and froze. One portion is dinner for everyone you cook for.</p>
+  <section data-v="kitchen">
+    <div class="ftabs" role="tablist"><button role="tab" data-go="meals" class="" aria-selected="false">Plan</button><button role="tab" data-go="recipes" class="" aria-selected="false">Recipes</button><button role="tab" data-go="kitchen" class="on" aria-selected="true">Kitchen</button><button role="tab" data-go="shop" class="" aria-selected="false">Shopping</button></div>
+    <p class="msg" id="kitMsg" role="status"></p>
+    <div class="box" id="kitOffer"><h3>Want help using what you have?</h3><p>Start with a ready-made kitchen of common foods, then take off what you don't have. Or skip it. Your dinners get planned either way.</p><button class="btn full" id="kitReady">Start with a ready-made kitchen</button><button class="btn2 full" id="kitOwn" style="margin-top:10px">I'll add my own</button><div style="text-align:center;margin-top:6px"><button class="lnk" id="kitNo">No thanks</button></div></div>
+    <div id="kitMain"><div class="acts" style="flex-wrap:nowrap"><button class="btn" style="flex:1" data-go="make">What can I make?</button><button class="btn2" data-kitadd="kitchen">+ Add</button></div>
+    <div id="kitUseBox"><h2>Use first</h2><p class="sub">Fresh food, soonest on top.</p><div class="card" id="lUse"></div></div></div>
+    <div class="hrow"><h2 data-c="lFreezer">Freezer<i></i></h2><button class="btn2" data-kitadd="freezer">+ Add</button></div>
+    <p class="sub">Never marked "use soon". You get a reminder to thaw what's on your plan.</p>
     <div class="card" id="lFreezer"></div>
-    <form class="add" id="fFrz" style="margin-top:14px"><input type="text" id="frzName" placeholder="Add a frozen meal, like Chili" aria-label="Frozen meal name" maxlength="120"><button class="btn2">Add</button></form>
-    <p class="note">Best-by dates are about taste. Food kept frozen solid stays safe longer.</p></div>
+    <div id="kitAlsoBox"><h2>Also have</h2><div class="card" id="lAlso"></div></div>
+    <div id="kitBasics"><h2>Basics</h2><p class="sub">Tap one when you run out and it goes on your shopping list.</p><div class="chips" id="kBasics"></div></div>
+    <button class="btn2 full" id="kitTurn" style="display:none;margin-top:14px">Track my kitchen</button>
+  </section>
+
+  <section data-v="kitlist">
+    <button class="back" data-go="kitchen">‹ Kitchen</button>
+    <h2>What do you have?</h2>
+    <p class="sub" id="klSub"></p>
+    <form class="add" id="fKl"><input type="text" id="klText" placeholder="Add something not listed" aria-label="Add something not listed" maxlength="80" autocomplete="off"><button class="btn2">Add</button></form>
+    <div id="klBody"></div>
+    <div class="pickbar"><button class="btn" id="klSave" style="flex:1">Save</button></div>
+  </section>
+
+  <section data-v="make">
+    <button class="back" data-go="kitchen">‹ Kitchen</button>
+    <h2>What can I make?</h2>
+    <div class="chips" id="mkF"></div>
+    <p class="msg" id="mkMsg" role="status"></p>
+    <div id="lMake"></div>
+    <div class="box" style="margin-top:18px"><h3>Nothing sounds good?</h3><p>Ask an AI app for an idea that uses what you have.</p><button class="btn2 full" data-askai="1">Ask an AI</button></div>
+  </section>
+
+  <section data-v="aiback">
+    <button class="back" data-go="kitchen">‹ Kitchen</button>
+    <h2>Bring it back</h2>
+    <p class="sub">Copy the recipe from the AI, then paste it here.</p>
+    <textarea class="f" id="aiPaste" aria-label="Recipe from the AI" placeholder="Paste here" style="min-height:140px"></textarea>
+    <button class="btn2 full" id="aiRead" style="margin:10px 0 14px">Read the recipe</button>
+    <div class="box" id="aiCard" style="display:none"></div>
+    <p class="note">AI can make mistakes. Check ingredients, cooking times and temperatures before you cook.</p>
   </section>
 
   <section data-v="recipes">
-    <div class="ftabs" role="tablist"><button role="tab" data-go="meals" class="" aria-selected="false">Plan</button><button role="tab" data-go="recipes" class="on" aria-selected="true">Recipes</button><button role="tab" data-go="freezer" class="" aria-selected="false">Freezer</button><button role="tab" data-go="shop" class="" aria-selected="false">Shopping list</button></div>
+    <div class="ftabs" role="tablist"><button role="tab" data-go="meals" class="" aria-selected="false">Plan</button><button role="tab" data-go="recipes" class="on" aria-selected="true">Recipes</button><button role="tab" data-go="kitchen" class="" aria-selected="false">Kitchen</button><button role="tab" data-go="shop" class="" aria-selected="false">Shopping</button></div>
     <div class="chips" id="recSeg" style="flex-wrap:nowrap"><button class="chip on" data-seg="mine" style="flex:1">My recipes</button><button class="chip" data-seg="com" style="flex:1">Community</button></div>
     <div id="comBox" style="display:none">
       <h2>Community recipes</h2>
@@ -505,26 +547,26 @@ window.applyTheme=function(name,style,mode){
   </section>
 
   <section data-v="shop">
-    <div class="ftabs" role="tablist"><button role="tab" data-go="meals" class="" aria-selected="false">Plan</button><button role="tab" data-go="recipes" class="" aria-selected="false">Recipes</button><button role="tab" data-go="freezer" class="" aria-selected="false">Freezer</button><button role="tab" data-go="shop" class="on" aria-selected="true">Shopping list</button></div>
-    <h2 data-c="lGro">Shopping list<i></i></h2>
-    <p class="sub">Includes anything your house inventory is low on. </p>
+    <div class="ftabs" role="tablist"><button role="tab" data-go="meals" class="" aria-selected="false">Plan</button><button role="tab" data-go="recipes" class="" aria-selected="false">Recipes</button><button role="tab" data-go="kitchen" class="" aria-selected="false">Kitchen</button><button role="tab" data-go="shop" class="on" aria-selected="true">Shopping</button></div>
+    <div class="box need" id="needBox" style="display:none"><h3 id="needT"></h3><p id="needS"></p><button class="btn full" id="needGo">See what I need</button></div>
     <form class="add" id="fGro">
       <input type="text" id="grText" placeholder="Add an item" aria-label="New shopping item" autocomplete="off">
-      <select id="grSec" aria-label="Section"></select>
       <button class="btn">Add</button>
     </form>
-    <div class="acts" id="grActs"><button class="btn2" id="grAll">Check off all</button><button class="btn2" id="grClear">Remove checked items</button><button class="btn2" id="grWipe">Clear list</button></div>
     <p class="msg" id="grMsg" role="status"></p>
+    <h2 data-c="lGro">To buy<i></i></h2>
+    <p class="sub">Tap the circle when you've got it. </p>
     <div class="card" id="lGro"></div>
+    <div id="gotBox" style="display:none"><h2>Got it</h2><p class="sub">Tap again if you didn't.</p><div class="card" id="lGot"></div></div>
+    <div class="acts" id="grActs" style="margin-top:14px"><button class="btn2" id="grAll">Got everything</button><button class="btn2" id="grClear">Clear Got it</button><button class="btn2" id="grWipe">Clear list</button></div>
   </section>
 
   <section data-v="gropick">
     <button class="back" id="pkBack">‹ Back</button>
-    <h2>Add to shopping list</h2>
+    <div id="gropickBox"><h2 id="pkH"></h2>
     <p class="sub" id="pkSub"></p>
-    <div class="acts" style="margin:0 0 10px"><button class="btn2" id="pkAll">Select all</button><button class="btn2" id="pkNone">Select none</button></div>
-    <div class="card pick" id="pkList"></div>
-    <div class="pickbar"><button class="btn" id="pkAdd">Add</button><button class="btn2" id="pkCancel">Cancel</button></div>
+    <div class="card" id="pkList"></div><div id="pkMore" style="margin-top:14px"></div></div>
+    <div class="pickbar"><button class="btn" id="pkAdd" style="flex:1">Done</button><button class="btn2" id="pkCancel">Cancel</button></div>
   </section>
 
   <!-- ============ HOME ============ -->
@@ -548,8 +590,8 @@ window.applyTheme=function(name,style,mode){
 
     </div>
     <div data-tp="home:inv">
-    <div class="hrow"><h2 data-c="lInv">House inventory<i></i></h2><button class="btn" data-open="iBox">+ Add</button></div>
-    <p class="sub">Count full, unopened items. When you drop below the number you want to keep, it goes on the shopping list.</p>
+    <div class="hrow"><h2 data-c="lInv">House inventory<i></i></h2><button class="btn" data-kitadd="house">+ Add</button></div>
+    <p class="sub">Count full, unopened items. When you drop below the number you want to keep, it goes on the shopping list. Checking it off there adds it back here.</p>
     <div class="box" id="iBox" style="display:none">
       <h3 id="iTitle">New item</h3>
       <form id="fInv">
@@ -710,41 +752,42 @@ window.applyTheme=function(name,style,mode){
 
   <div id="mpEd" style="display:none">
     <p class="msg" id="mpMsg" role="status"></p>
-    <div class="box"><b>How many people are you cooking for?</b><div class="meta" style="margin:4px 0 8px">This decides how many nights of leftovers a recipe gives you.</div><div class="chips" id="mpN" style="margin-bottom:0"></div></div>
-    <div class="box"><b>How often do you want to cook on days off?</b><div class="meta" style="margin:4px 0 8px">The day before work always gets a cooked meal, so there are leftovers for your shifts.</div><div class="chips" id="mpCook" style="margin-bottom:0"></div></div>
-    <div class="box"><b>How many days are leftovers good in the fridge?</b><div class="meta" style="margin:4px 0 8px">They go on the nights right after the meal, with no gaps. Frozen portions can wait for a later work night.</div><div class="chips" id="mpKeep" style="margin-bottom:0"></div></div>
-    <div class="box"><b>What works for dinner on work days?</b><div class="meta" style="margin:4px 0 8px">Leftovers come first, then freezer meals. On shifts of 10 hours or more, cooking is only a last resort.</div><div class="chips" id="schWd" style="margin-bottom:0"></div></div>
+    <div class="box"><b>How many people are you cooking for?</b><div class="meta" style="margin:4px 0 8px">So we know if you'll have leftovers.</div><div class="chips" id="mpN" style="margin-bottom:0"></div></div>
+    <div class="box noSetup"><b>How often do you want to cook on days off?</b><div class="meta" style="margin:4px 0 8px">The day before work always gets a cooked meal, so there are leftovers for your shifts.</div><div class="chips" id="mpCook" style="margin-bottom:0"></div></div>
+    <div class="box noSetup"><b>How many days are leftovers good in the fridge?</b><div class="meta" style="margin:4px 0 8px">They go on the nights right after the meal, with no gaps. Frozen portions can wait for a later work night.</div><div class="chips" id="mpKeep" style="margin-bottom:0"></div></div>
+    <div class="box noSetup"><b>What works for dinner on work days?</b><div class="meta" style="margin:4px 0 8px">Leftovers come first, then freezer meals. On shifts of 10 hours or more, cooking is only a last resort.</div><div class="chips" id="schWd" style="margin-bottom:0"></div></div>
     <div class="box"><b>Anything to leave out?</b><div class="meta" style="margin:4px 0 8px">Separate with commas, like shrimp, mushrooms. This only matches words in your recipes, so still check labels for allergies.</div><input type="text" class="f" id="mpAvoid" maxlength="300" autocomplete="off" aria-label="Foods to leave out" placeholder="Nothing to leave out"></div>
-    <div class="box"><div class="set" style="border:0;padding:0"><input type="checkbox" id="mpFree"><label for="mpFree"><b>One night off a week</b><br><span class="meta">Keeps a day off free for takeout or eating out</span></label></div></div>
+    <div class="box noSetup"><div class="set" style="border:0;padding:0 0 10px"><input type="checkbox" id="mpFill"><label for="mpFill"><b>Show Fill my plan</b><br><span class="meta">The box at the top of your meal plan</span></label></div><div class="set" style="padding-bottom:0"><input type="checkbox" id="mpFree"><label for="mpFree"><b>One night off a week</b><br><span class="meta">Keeps a day off free for takeout or eating out</span></label></div></div>
   </div>
 
   <section data-v="setup">
     <div id="setup1">
-      <p class="stepn">Step 1 of 3</p>
-      <h2 style="margin-top:4px">When do you work?</h2>
-      <p class="sub">Your meal plan is built around this. You can change it any time in More.</p>
-      <div id="schSlotSetup"></div>
-      <div class="acts" style="margin-top:14px"><button class="btn" id="setNext">Next</button><button class="btn2" id="setSkip">Skip for now</button></div>
+      <p class="stepn" id="setN1">Step 1 of 3</p>
+      <h2 style="margin-top:4px">What do you want help with?</h2>
+      <p class="sub">Start small. You can turn on more any time.</p>
+      <div class="card">
+        <div class="set"><input type="checkbox" id="uMeals" checked><label for="uMeals"><b>Dinner plans</b><br><span class="meta">Dinners that fit your work days, recipes and a shopping list</span></label></div>
+        <div class="set"><input type="checkbox" id="uKit"><label for="uKit"><b>Track my kitchen</b><br><span class="meta">Know what you have and use it before it goes bad</span></label></div>
+        <div class="set"><input type="checkbox" id="uTasks"><label for="uTasks"><b>To-dos and habits</b></label></div>
+        <div class="set"><input type="checkbox" id="uHome"><label for="uHome"><b>Home</b><br><span class="meta">Chores and house supplies</span></label></div>
+        <div class="set"><input type="checkbox" id="uGoals"><label for="uGoals"><b>Goals and notes</b></label></div>
+      </div>
+      <button class="btn full" id="setNext" style="margin-top:16px">Next</button>
     </div>
     <div id="setup2" style="display:none">
-      <p class="stepn">Step 2 of 3</p>
-      <h2 style="margin-top:4px">How do you like to eat?</h2>
-      <p class="sub">Pick what fits. You can change these any time in Meals.</p>
-      <div id="mpSlotSetup"></div>
-      <div class="acts" style="margin-top:14px"><button class="btn" id="setNext2">Next</button><button class="btn2" id="setBack">Back</button></div>
+      <p class="stepn" id="setN2">Step 2 of 3</p>
+      <h2 style="margin-top:4px">When do you work?</h2>
+      <p class="sub">Your dinners are planned around this.</p>
+      <div id="schSlotSetup"></div>
+      <div class="acts" style="margin-top:14px"><button class="btn" id="setNext2" style="flex:1">Next</button><button class="btn2" id="setSkip">Skip for now</button><button class="btn2" id="setBack">Back</button></div>
     </div>
     <div id="setup3" style="display:none">
       <p class="stepn">Step 3 of 3</p>
-      <h2 style="margin-top:4px">What do you want to use?</h2>
-      <p class="sub">You can turn these on or off any time in More, then Sections.</p>
-      <div class="card">
-        <div class="set"><input type="checkbox" id="uTasks" checked><label for="uTasks"><b>Tasks</b><br><span class="meta">To-dos and daily habits</span></label></div>
-        <div class="set"><input type="checkbox" id="uMeals" checked><label for="uMeals"><b>Meals and shopping</b><br><span class="meta">Meal plan, starter recipes, shopping list, thaw reminders</span></label></div>
-        <div class="set"><input type="checkbox" id="uHome" checked><label for="uHome"><b>Home</b><br><span class="meta">Chores that repeat, and a house inventory that refills your list</span></label></div>
-        <div class="set"><input type="checkbox" id="uGoals" checked><label for="uGoals"><b>Goals</b></label></div>
-        <div class="set"><input type="checkbox" id="uNotes" checked><label for="uNotes"><b>Notes</b></label></div>
-      </div>
-      <div class="acts" style="margin-top:14px"><button class="btn" id="setDone">Done</button><button class="btn2" id="setBack2">Back</button></div>
+      <h2 style="margin-top:4px">Who are you cooking for?</h2>
+      <p class="sub">Last one.</p>
+      <div id="mpSlotSetup"></div>
+      <div class="acts" style="margin-top:14px"><button class="btn" id="setDone" style="flex:1">Show me my dinners</button><button class="btn2" id="setBack2">Back</button></div>
+      <p class="sub" style="margin-top:10px;text-align:center">Everything else has a good starting setting in Meal settings.</p>
     </div>
   </section>
 
@@ -771,16 +814,16 @@ window.applyTheme=function(name,style,mode){
     </div>
     <div class="box" id="schTap"><b>Tap your work days in the calendar below</b><div class="meta">Do this when your new schedule comes out. Days you don't tap count as off.</div></div>
     <div class="box"><b>How long are your shifts?</b><div class="chips" id="schLong" style="margin:8px 0 12px"></div><b>Do you work overnight?</b><div class="meta" style="margin:4px 0 8px">Dinner becomes the meal before your shift, and the day you come off nights has no cooking.</div><div class="chips" id="schNight" style="margin-bottom:0"></div></div>
-    <div class="box">
+    <div class="box noSetup">
       <b>Shift times</b> <span class="meta">(optional, shown on Today)</span>
       <div style="display:flex;gap:12px;flex-wrap:wrap;margin-top:8px"><label class="meta" style="display:flex;flex-direction:column;gap:4px">Start<input type="time" id="schFrom" class="sel"></label><label class="meta" style="display:flex;flex-direction:column;gap:4px">End<input type="time" id="schTo" class="sel"></label></div>
     </div>
-    <div class="box">
+    <div class="box calBox">
       <div class="wk" style="margin:0"><button class="nb" id="calPrev" aria-label="Previous month">‹</button><h2 id="calTitle" style="margin:0"></h2><button class="nb" id="calNext" aria-label="Next month">›</button></div>
       <div class="meta">Tap a day to switch it between work and off.</div>
       <div class="dgrid" id="calGrid"></div>
     </div>
-    <div class="box">
+    <div class="box noSetup">
       <b>Import from a calendar file</b>
       <div class="meta" style="margin:4px 0 8px">Already keep shifts on a calendar? Export it as an .ics file and pick it here. Only events with these words count as work.</div>
       <input type="text" class="f" id="icsWords" value="work, shift" aria-label="Words that mark a work event" style="margin-bottom:8px">
@@ -795,6 +838,7 @@ window.applyTheme=function(name,style,mode){
       <div class="set"><input type="checkbox" id="sSecTasks"><label for="sSecTasks"><b>Tasks</b><br><span class="meta">To-dos and habits, with their reminders</span></label></div>
       <div class="set"><input type="checkbox" id="sSecMeals"><label for="sSecMeals"><b>Meals and shopping</b><br><span class="meta">Meal plan, recipes, shopping list, thaw reminders</span></label></div>
       <div class="set"><input type="checkbox" id="sSecHome"><label for="sSecHome"><b>Home</b><br><span class="meta">Chores and house inventory</span></label></div>
+      <div class="set" data-sec="meals"><input type="checkbox" id="sSecKit"><label for="sSecKit"><b>Track my kitchen</b><br><span class="meta">What you have at home, and what you can make with it</span></label></div>
       <div class="set"><input type="checkbox" id="sSecGoals"><label for="sSecGoals"><b>Goals</b><br><span class="meta">Weekly and long-term goals</span></label></div>
       <div class="set"><input type="checkbox" id="sSecNotes"><label for="sSecNotes"><b>Notes</b></label></div>
       <div class="set persOnly"><input type="checkbox" id="sShowJobs"><label for="sShowJobs"><b>Job hunt</b><br><span class="meta">Jobs you share in still appear on Today</span></label></div>
@@ -813,6 +857,18 @@ window.applyTheme=function(name,style,mode){
     <h2>Light or dark</h2>
     <p class="sub">"Match phone" follows your phone's dark mode setting.</p>
     <div class="chips" id="modes"></div>
+  </section>
+
+  <section data-v="widget">
+    <button class="back" data-go="more">‹ More</button>
+    <p class="sub">See your day without opening the app. My day shows today. This week shows your next dinners and work days.</p>
+    <div class="acts"><button class="btn" data-wgadd="day" style="flex:1">Add My day</button><button class="btn2" data-wgadd="week" style="flex:1">Add This week</button></div>
+    <p class="msg" id="wgMsg" role="status"></p>
+    <h2>My day right now</h2>
+    <div class="box" id="wgPrev"></div>
+    <h2>What My day shows</h2>
+    <p class="sub">Pick just one and you see your next three. Anyone who sees your home screen can read these.</p>
+    <div class="card" id="wgList"></div>
   </section>
 
   <section data-v="reminders">
@@ -864,6 +920,8 @@ window.applyTheme=function(name,style,mode){
       <p>Everything you enter: tasks, habits, meals, recipes, notes and inventory. It's saved privately inside the app and excluded from Google's cloud backup. No account, no cloud.</p>
       <p><b>When the app uses the internet:</b> to download a recipe page you share to it, and to download the community recipe list if you open Community. That list is stored on GitHub, which can see your phone's internet address. Nothing else you've entered is sent. If you search for a recipe online, your search words go to Brave Search in your browser.</p>
       <p><b>Sharing a recipe:</b> nothing is shared unless you tap Share on a recipe. Send to a friend uses the app you pick. Share to community opens an email to us with the recipe and your nickname, if you add one, and we'll see your email address. An automatic helper in our Gmail reads recipe emails, and we may reply to tell you if yours was approved. If we approve it, the recipe and nickname become public. Your notes are never included.</p>
+      <p><b>Asking an AI:</b> only if you tap Ask an AI. You see the exact message first: food you have, how many you cook for and your basics. It goes to the app you pick, which has its own privacy rules. We never see it.</p>
+      <p class="andOnly"><b>Home screen widget:</b> it shows what you pick on your home screen, where anyone looking at your phone can read it. Nothing is sent anywhere.</p>
       <p class="webOnly"><b>Reading screenshots:</b> the text reader runs in this web app, on your phone. Your pictures and their text never leave it. The first time, it downloads the reader from this app's own website.</p>
       <p class="andOnly"><b>Reading screenshots:</b> Google's text reader runs on this phone, and your pictures and their text never leave it. Google's library does send Google technical details: your phone model, the app version, how well the reader worked, and an ID for this copy of the app.</p>
       <button class="btn2 full pubOnly" id="ppOpen" style="margin-bottom:12px">Read the full privacy policy</button>
@@ -897,6 +955,8 @@ window.applyTheme=function(name,style,mode){
 
 <div id="planSheet"></div>
 <div id="shareSheet"></div>
+<div id="kitSheet"></div>
+<div id="askSheet"></div>
 <input type="file" id="ocrIn" accept="image/*" multiple hidden aria-label="Choose screenshots">
 <div id="addSheet"></div>
 
@@ -908,7 +968,7 @@ window.applyTheme=function(name,style,mode){
   <button data-go="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>More</button>
 </div></nav>
 
-<script type="application/json" id="seedRecipes">{"type": "life-manager-recipes", "version": 1, "source": "Starter recipes", "recipes": [{"name": "Slow Cooker Chili", "category": "soup", "method": "slow", "freezes": true, "thaw": {"item": "ground beef", "nights": 1}, "servings": "6", "ingredients": ["1 1/2 lb ground beef", "1 onion, diced", "2 cans (15 oz) kidney or pinto beans, drained", "1 can (28 oz) crushed tomatoes", "1 can (15 oz) tomato sauce", "2 tbsp chili powder", "1 tsp cumin", "1 tsp garlic powder", "1 tsp salt", "Toppings: shredded cheese, sour cream"], "steps": ["Brown the beef with the onion in a skillet. Drain the fat.", "Put the beef and everything else except the toppings in the slow cooker and stir.", "Cook on low 6 to 8 hours.", "Taste, add more salt or chili powder if you like, and serve with toppings."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Slow Cooker Salsa Chicken Tacos", "category": "main", "method": "slow", "thaw": {"item": "chicken breasts", "nights": 1}, "servings": "4 to 6", "ingredients": ["2 lb boneless chicken breasts or thighs", "1 jar (16 oz) salsa", "1 packet taco seasoning", "Tortillas", "Toppings: cheese, lettuce, sour cream"], "steps": ["Put the chicken in the slow cooker. Sprinkle the taco seasoning over it and pour the salsa on top.", "Cook on low 6 hours or high 3 hours.", "Shred the chicken with two forks and stir it into the sauce.", "Serve in tortillas with toppings. Extra freezes well for another night."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Slow Cooker Pulled Pork", "category": "main", "method": "slow", "freezes": true, "thaw": {"item": "pork shoulder", "nights": 2}, "servings": "8", "ingredients": ["3 to 4 lb boneless pork shoulder", "1 tbsp brown sugar", "2 tsp salt", "1 tsp garlic powder", "1 tsp smoked paprika", "1 cup chicken broth", "1 1/2 cups barbecue sauce", "Buns"], "steps": ["Mix the brown sugar, salt, garlic powder and paprika and rub it over the pork.", "Put the pork in the slow cooker and pour the broth around it.", "Cook on low 8 to 10 hours, until it pulls apart easily.", "Take out the pork, shred it, and pour off most of the liquid.", "Stir the meat back in with the barbecue sauce and serve on buns."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Slow Cooker Beef Stew", "category": "soup", "method": "slow", "freezes": true, "thaw": {"item": "stew beef", "nights": 1}, "servings": "6", "ingredients": ["2 lb beef stew meat", "1 1/2 lb potatoes, cut in chunks", "4 carrots, cut in chunks", "1 onion, chopped", "3 cups beef broth", "2 tbsp tomato paste", "1 tsp salt", "1/2 tsp pepper", "1 tsp dried thyme", "3 tbsp cornstarch mixed with 3 tbsp cold water"], "steps": ["Put the beef, potatoes, carrots and onion in the slow cooker.", "Whisk the broth, tomato paste, salt, pepper and thyme, and pour it over.", "Cook on low 8 hours.", "Stir in the cornstarch mix, turn to high, and cook 15 to 20 minutes more to thicken."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Slow Cooker Chicken Noodle Soup", "category": "soup", "method": "slow", "thaw": {"item": "chicken thighs", "nights": 1}, "servings": "6", "ingredients": ["1 1/2 lb boneless chicken thighs or breasts", "3 carrots, sliced", "3 celery stalks, sliced", "1 onion, diced", "8 cups chicken broth", "1 tsp dried thyme", "1 tsp salt", "1/2 tsp pepper", "3 cups egg noodles"], "steps": ["Put everything except the noodles in the slow cooker.", "Cook on low 6 to 7 hours.", "Take out the chicken, shred it and put it back.", "Stir in the noodles and cook on high about 20 minutes, until tender."], "notes": "Starter recipe: adjust to taste. Tell us how it turned out. To freeze, freeze the soup without noodles and add fresh noodles when you reheat it.", "starter": true}, {"name": "Sheet-Pan Sausage and Vegetables", "category": "main", "method": "quick", "servings": "4", "ingredients": ["1 package (12 to 14 oz) smoked sausage, sliced", "1 lb baby potatoes, halved", "2 cups broccoli florets", "1 bell pepper, cut in pieces", "2 tbsp olive oil", "1 tsp garlic powder", "1 tsp Italian seasoning", "Salt and pepper"], "steps": ["Heat the oven to 425\u00b0F.", "Toss the potatoes with half the oil and seasonings on a sheet pan. Roast 15 minutes.", "Add the sausage, broccoli and pepper, drizzle with the rest of the oil and seasonings, and toss.", "Roast 15 to 20 minutes more, until the potatoes are tender."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Sheet-Pan Chicken Fajitas", "category": "main", "method": "quick", "thaw": {"item": "chicken breasts", "nights": 1}, "servings": "4", "ingredients": ["1 1/2 lb chicken breasts, cut in strips", "2 bell peppers, sliced", "1 onion, sliced", "2 tbsp olive oil", "1 packet fajita or taco seasoning", "Tortillas", "Toppings: sour cream, salsa, cheese"], "steps": ["Heat the oven to 425\u00b0F.", "Toss the chicken, peppers and onion with the oil and seasoning on a sheet pan.", "Spread it out in one layer and bake 20 to 25 minutes, until the chicken is cooked through.", "Serve in warm tortillas with toppings."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Easy Baked Ziti", "category": "main", "method": "big", "freezes": true, "thaw": {"item": "ground beef", "nights": 1}, "servings": "8", "ingredients": ["1 lb ziti or penne", "1 lb ground beef or Italian sausage", "1 jar (24 oz) pasta sauce", "1 cup ricotta or cottage cheese", "2 cups shredded mozzarella", "1/2 cup grated parmesan", "1 tsp Italian seasoning"], "steps": ["Heat the oven to 375\u00b0F. Cook the pasta 2 minutes less than the package says, then drain.", "Brown the meat and drain the fat. Stir in the sauce and seasoning.", "Mix the pasta with the sauce, then stir in the ricotta.", "Spread in a 9x13 pan and top with mozzarella and parmesan.", "Cover with foil and bake 20 minutes, then uncover and bake 10 minutes more."], "notes": "Starter recipe: adjust to taste. Tell us how it turned out. Makes enough for leftovers. Freeze half before baking, and bake from thawed.", "starter": true}, {"name": "Spaghetti with Meat Sauce", "category": "main", "method": "quick", "thaw": {"item": "ground beef", "nights": 1}, "servings": "6", "ingredients": ["1 lb spaghetti", "1 lb ground beef", "1 onion, diced", "2 cloves garlic, minced", "1 jar (24 oz) pasta sauce", "1 tsp Italian seasoning", "Grated parmesan"], "steps": ["Cook the spaghetti as the package says.", "Meanwhile, brown the beef with the onion. Drain the fat and add the garlic for 1 minute.", "Stir in the sauce and seasoning and simmer 10 minutes.", "Serve the sauce over the spaghetti with parmesan."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Ground Beef Taco Bowls", "category": "main", "method": "quick", "thaw": {"item": "ground beef", "nights": 1}, "servings": "4", "ingredients": ["1 lb ground beef", "1 packet taco seasoning", "2 cups cooked rice", "1 can (15 oz) black beans, drained and warmed", "1 cup corn, warmed", "Toppings: cheese, salsa, lettuce, sour cream"], "steps": ["Brown the beef and drain the fat.", "Stir in the taco seasoning with the water the packet calls for and simmer until thick.", "Fill bowls with rice, beans, corn and beef.", "Add your favorite toppings."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Honey Garlic Chicken Thighs", "category": "main", "method": "quick", "thaw": {"item": "chicken thighs", "nights": 1}, "servings": "4", "ingredients": ["2 lb boneless chicken thighs", "1/3 cup honey", "1/4 cup soy sauce", "3 cloves garlic, minced", "1 tbsp butter, melted", "Salt and pepper"], "steps": ["Heat the oven to 400\u00b0F and put the chicken in a baking dish. Season lightly with salt and pepper.", "Whisk the honey, soy sauce, garlic and butter and pour it over the chicken.", "Bake 25 to 30 minutes, until cooked through. Spoon the sauce over before serving.", "Good with rice and a bagged salad or steamed vegetables."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Chicken and Broccoli Pasta", "category": "main", "method": "quick", "servings": "4", "ingredients": ["12 oz penne", "3 cups broccoli florets", "2 cups cooked chicken (rotisserie works)", "1 jar (15 oz) Alfredo sauce", "1/2 cup grated parmesan", "Pepper"], "steps": ["Cook the pasta. Add the broccoli to the pot for the last 3 minutes.", "Drain and put back in the pot.", "Stir in the chicken and Alfredo sauce and heat through over low heat.", "Top with parmesan and pepper."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Teriyaki Chicken and Rice", "category": "main", "method": "quick", "thaw": {"item": "chicken breasts", "nights": 1}, "servings": "4", "ingredients": ["1 1/2 lb chicken breasts, cut in bite-size pieces", "1 tbsp oil", "3/4 cup bottled teriyaki sauce", "1 bag frozen stir-fry vegetables", "3 cups cooked rice"], "steps": ["Heat the oil in a large skillet over medium-high heat.", "Cook the chicken 6 to 8 minutes, until browned and cooked through.", "Add the frozen vegetables and cook 4 to 5 minutes.", "Stir in the teriyaki sauce and simmer 2 minutes. Serve over rice."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Breakfast Casserole", "category": "main", "method": "big", "thaw": {"item": "breakfast sausage", "nights": 1}, "servings": "8", "ingredients": ["1 lb breakfast sausage", "1 bag (30 oz) frozen shredded hash browns", "2 cups shredded cheddar", "10 eggs", "1 cup milk", "1 tsp salt", "1/2 tsp pepper"], "steps": ["Heat the oven to 350\u00b0F and grease a 9x13 pan.", "Brown the sausage and drain the fat.", "Spread the hash browns in the pan, then the sausage, then the cheese.", "Whisk the eggs, milk, salt and pepper and pour it over everything.", "Bake 50 to 60 minutes, until the center is set."], "notes": "Starter recipe: adjust to taste. Tell us how it turned out. Good for dinner, and leftovers reheat well for breakfast before a shift.", "starter": true}, {"name": "Chicken Enchilada Casserole", "category": "main", "method": "big", "freezes": true, "servings": "8", "ingredients": ["3 cups cooked shredded chicken (rotisserie works)", "1 can (10 oz) red enchilada sauce", "1 can (15 oz) black beans, drained", "1 cup corn", "8 to 10 corn or flour tortillas, torn", "2 1/2 cups shredded Mexican cheese", "Sour cream, for serving"], "steps": ["Heat the oven to 375\u00b0F and grease a 9x13 pan.", "Mix the chicken, beans, corn and half the sauce.", "Layer half the tortillas, half the chicken mix and a third of the cheese. Repeat.", "Pour the rest of the sauce over the top and finish with the rest of the cheese.", "Cover with foil and bake 25 minutes, then uncover and bake 10 minutes more."], "notes": "Starter recipe: adjust to taste. Tell us how it turned out. Freezes well before baking. Thaw overnight in the fridge, then bake as above.", "starter": true}]}</script>
+<script type="application/json" id="seedRecipes">{"type": "life-manager-recipes", "version": 1, "source": "Starter recipes", "rev": 2, "recipes": [{"name": "Slow Cooker Chili", "category": "soup", "method": "slow", "freezes": true, "thaw": {"item": "ground beef", "nights": 1}, "servings": "6", "ingredients": ["1 1/2 lb ground beef", "1 onion, diced", "2 cans (15 oz) kidney or pinto beans, drained", "1 can (28 oz) crushed tomatoes", "1 can (15 oz) tomato sauce", "2 tbsp chili powder", "1 tsp cumin", "1 tsp garlic powder", "1 tsp salt", "Toppings: shredded cheese, sour cream"], "steps": ["Brown the beef with the onion in a skillet. Drain the fat.", "Put the beef and everything else except the toppings in the slow cooker and stir.", "Cook on low 6 to 8 hours.", "Taste, add more salt or chili powder if you like, and serve with toppings."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Slow Cooker Salsa Chicken Tacos", "category": "main", "method": "slow", "thaw": {"item": "chicken breasts", "nights": 1}, "servings": "4 to 6", "ingredients": ["2 lb boneless chicken breasts or thighs", "1 jar (16 oz) salsa", "1 packet taco seasoning", "Tortillas", "Toppings: cheese, lettuce, sour cream"], "steps": ["Put the chicken in the slow cooker. Sprinkle the taco seasoning over it and pour the salsa on top.", "Cook on low 6 hours or high 3 hours.", "Shred the chicken with two forks and stir it into the sauce.", "Serve in tortillas with toppings. Extra freezes well for another night."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Slow Cooker Pulled Pork", "category": "main", "method": "slow", "freezes": true, "thaw": {"item": "pork shoulder", "nights": 2}, "servings": "8", "ingredients": ["3 to 4 lb boneless pork shoulder", "1 tbsp brown sugar", "2 tsp salt", "1 tsp garlic powder", "1 tsp smoked paprika", "1 cup chicken broth", "1 1/2 cups barbecue sauce", "Buns"], "steps": ["Mix the brown sugar, salt, garlic powder and paprika and rub it over the pork.", "Put the pork in the slow cooker and pour the broth around it.", "Cook on low 8 to 10 hours, until it pulls apart easily.", "Take out the pork, shred it, and pour off most of the liquid.", "Stir the meat back in with the barbecue sauce and serve on buns."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Slow Cooker Beef Stew", "category": "soup", "method": "slow", "freezes": true, "thaw": {"item": "stew beef", "nights": 1}, "servings": "6", "ingredients": ["2 lb beef stew meat", "1 1/2 lb potatoes, cut in chunks", "4 carrots, cut in chunks", "1 onion, chopped", "3 cups beef broth", "2 tbsp tomato paste", "1 tsp salt", "1/2 tsp pepper", "1 tsp dried thyme", "3 tbsp cornstarch mixed with 3 tbsp cold water"], "steps": ["Put the beef, potatoes, carrots and onion in the slow cooker.", "Whisk the broth, tomato paste, salt, pepper and thyme, and pour it over.", "Cook on low 8 hours.", "Stir in the cornstarch mix, turn to high, and cook 15 to 20 minutes more to thicken."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Slow Cooker Chicken Noodle Soup", "category": "soup", "method": "slow", "thaw": {"item": "chicken thighs", "nights": 1}, "servings": "6", "ingredients": ["1 1/2 lb boneless chicken thighs or breasts", "3 carrots, sliced", "3 celery stalks, sliced", "1 onion, diced", "8 cups chicken broth", "1 tsp dried thyme", "1 tsp salt", "1/2 tsp pepper", "3 cups egg noodles"], "steps": ["Put everything except the noodles in the slow cooker.", "Cook on low 6 to 7 hours.", "Take out the chicken, shred it and put it back.", "Stir in the noodles and cook on high about 20 minutes, until tender."], "notes": "Starter recipe: adjust to taste. Tell us how it turned out. To freeze, freeze the soup without noodles and add fresh noodles when you reheat it.", "starter": true}, {"name": "Sheet-Pan Sausage and Vegetables", "category": "main", "method": "quick", "servings": "4", "ingredients": ["1 package (12 to 14 oz) smoked sausage, sliced", "1 lb baby potatoes, halved", "2 cups broccoli florets", "1 bell pepper, cut in pieces", "2 tbsp olive oil", "1 tsp garlic powder", "1 tsp Italian seasoning", "Salt and pepper"], "steps": ["Heat the oven to 425\u00b0F.", "Toss the potatoes with half the oil and seasonings on a sheet pan. Roast 15 minutes.", "Add the sausage, broccoli and pepper, drizzle with the rest of the oil and seasonings, and toss.", "Roast 15 to 20 minutes more, until the potatoes are tender."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Sheet-Pan Chicken Fajitas", "category": "main", "method": "quick", "thaw": {"item": "chicken breasts", "nights": 1}, "servings": "4", "ingredients": ["1 1/2 lb chicken breasts, cut in strips", "2 bell peppers, sliced", "1 onion, sliced", "2 tbsp olive oil", "1 packet fajita or taco seasoning", "Tortillas", "Toppings: sour cream, salsa, cheese"], "steps": ["Heat the oven to 425\u00b0F.", "Toss the chicken, peppers and onion with the oil and seasoning on a sheet pan.", "Spread it out in one layer and bake 20 to 25 minutes, until the chicken is cooked through.", "Serve in warm tortillas with toppings."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Easy Baked Ziti", "category": "main", "method": "big", "freezes": true, "thaw": {"item": "ground beef", "nights": 1}, "servings": "8", "ingredients": ["1 lb ziti or penne", "1 lb ground beef or Italian sausage", "1 jar (24 oz) pasta sauce", "1 cup ricotta or cottage cheese", "2 cups shredded mozzarella", "1/2 cup grated parmesan", "1 tsp Italian seasoning"], "steps": ["Heat the oven to 375\u00b0F. Cook the pasta 2 minutes less than the package says, then drain.", "Brown the meat and drain the fat. Stir in the sauce and seasoning.", "Mix the pasta with the sauce, then stir in the ricotta.", "Spread in a 9x13 pan and top with mozzarella and parmesan.", "Cover with foil and bake 20 minutes, then uncover and bake 10 minutes more."], "notes": "Starter recipe: adjust to taste. Tell us how it turned out. Makes enough for leftovers. Freeze half before baking, and bake from thawed.", "starter": true}, {"name": "Spaghetti with Meat Sauce", "category": "main", "method": "quick", "thaw": {"item": "ground beef", "nights": 1}, "servings": "6", "ingredients": ["1 lb spaghetti", "1 lb ground beef", "1 onion, diced", "2 cloves garlic, minced", "1 jar (24 oz) pasta sauce", "1 tsp Italian seasoning", "Grated parmesan"], "steps": ["Cook the spaghetti as the package says.", "Meanwhile, brown the beef with the onion. Drain the fat and add the garlic for 1 minute.", "Stir in the sauce and seasoning and simmer 10 minutes.", "Serve the sauce over the spaghetti with parmesan."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Ground Beef Taco Bowls", "category": "main", "method": "quick", "thaw": {"item": "ground beef", "nights": 1}, "servings": "4", "ingredients": ["1 lb ground beef", "1 packet taco seasoning", "2 cups cooked rice", "1 can (15 oz) black beans, drained and warmed", "1 cup corn, warmed", "Toppings: cheese, salsa, lettuce, sour cream"], "steps": ["Brown the beef and drain the fat.", "Stir in the taco seasoning with the water the packet calls for and simmer until thick.", "Fill bowls with rice, beans, corn and beef.", "Add your favorite toppings."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Honey Garlic Chicken Thighs", "category": "main", "method": "quick", "thaw": {"item": "chicken thighs", "nights": 1}, "servings": "4", "ingredients": ["2 lb boneless chicken thighs", "1/3 cup honey", "1/4 cup soy sauce", "3 cloves garlic, minced", "1 tbsp butter, melted", "Salt and pepper"], "steps": ["Heat the oven to 400\u00b0F and put the chicken in a baking dish. Season lightly with salt and pepper.", "Whisk the honey, soy sauce, garlic and butter and pour it over the chicken.", "Bake 25 to 30 minutes, until cooked through. Spoon the sauce over before serving.", "Good with rice and a bagged salad or steamed vegetables."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Chicken and Broccoli Pasta", "category": "main", "method": "quick", "servings": "4", "ingredients": ["12 oz penne", "3 cups broccoli florets", "2 cups cooked chicken (rotisserie works)", "1 jar (15 oz) Alfredo sauce", "1/2 cup grated parmesan", "Pepper"], "steps": ["Cook the pasta. Add the broccoli to the pot for the last 3 minutes.", "Drain and put back in the pot.", "Stir in the chicken and Alfredo sauce and heat through over low heat.", "Top with parmesan and pepper."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Teriyaki Chicken and Rice", "category": "main", "method": "quick", "thaw": {"item": "chicken breasts", "nights": 1}, "servings": "4", "ingredients": ["1 1/2 lb chicken breasts, cut in bite-size pieces", "1 tbsp oil", "3/4 cup bottled teriyaki sauce", "1 bag frozen stir-fry vegetables", "3 cups cooked rice"], "steps": ["Heat the oil in a large skillet over medium-high heat.", "Cook the chicken 6 to 8 minutes, until browned and cooked through.", "Add the frozen vegetables and cook 4 to 5 minutes.", "Stir in the teriyaki sauce and simmer 2 minutes. Serve over rice."], "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Breakfast Casserole", "category": "main", "method": "big", "thaw": {"item": "breakfast sausage", "nights": 1}, "servings": "8", "ingredients": ["1 lb breakfast sausage", "1 bag (30 oz) frozen shredded hash browns", "2 cups shredded cheddar", "10 eggs", "1 cup milk", "1 tsp salt", "1/2 tsp pepper"], "steps": ["Heat the oven to 350\u00b0F and grease a 9x13 pan.", "Brown the sausage and drain the fat.", "Spread the hash browns in the pan, then the sausage, then the cheese.", "Whisk the eggs, milk, salt and pepper and pour it over everything.", "Bake 50 to 60 minutes, until the center is set."], "notes": "Starter recipe: adjust to taste. Tell us how it turned out. Good for dinner, and leftovers reheat well for breakfast before a shift.", "starter": true}, {"name": "Chicken Enchilada Casserole", "category": "main", "method": "big", "freezes": true, "servings": "8", "ingredients": ["3 cups cooked shredded chicken (rotisserie works)", "1 can (10 oz) red enchilada sauce", "1 can (15 oz) black beans, drained", "1 cup corn", "8 to 10 corn or flour tortillas, torn", "2 1/2 cups shredded Mexican cheese", "Sour cream, for serving"], "steps": ["Heat the oven to 375\u00b0F and grease a 9x13 pan.", "Mix the chicken, beans, corn and half the sauce.", "Layer half the tortillas, half the chicken mix and a third of the cheese. Repeat.", "Pour the rest of the sauce over the top and finish with the rest of the cheese.", "Cover with foil and bake 25 minutes, then uncover and bake 10 minutes more."], "notes": "Starter recipe: adjust to taste. Tell us how it turned out. Freezes well before baking. Thaw overnight in the fridge, then bake as above.", "starter": true}, {"name": "Chicken and Peppers over Rice", "category": "main", "method": "quick", "servings": "4", "ingredients": ["1 1/2 lb boneless chicken breasts", "2 bell peppers", "1/4 cup soy sauce", "1 1/2 cups rice", "1 tbsp oil", "1/2 tsp garlic powder"], "steps": ["Cook the rice the way its package says. It takes about 20 minutes, so start it first.", "Cut the chicken into bite-size pieces. Wash your hands, knife and board, then slice the peppers.", "Heat the oil in a big pan over medium-high heat. Add the chicken and garlic powder. Cook 6 to 8 minutes, stirring now and then, until no pink is left and it reaches 165\u00b0F.", "Add the peppers and cook 4 minutes, until they start to soften.", "Pour in the soy sauce, stir 1 minute, and spoon it over the rice."], "rev": 2, "thaw": {"item": "chicken breasts", "nights": 1}, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Creamy Spinach Pasta", "category": "main", "method": "quick", "servings": "4", "ingredients": ["12 oz pasta", "1 bag (5 oz) spinach", "1 cup sour cream", "1/2 cup grated Parmesan", "1/2 tsp garlic powder", "Salt and pepper"], "steps": ["Boil a big pot of salted water. Cook the pasta the way its package says, then drain it. Save 1 cup of the water before you drain.", "Put the hot pasta back in the pot over low heat. Add the spinach and stir 1 minute, until it wilts.", "Turn off the heat. Stir in the sour cream, Parmesan and garlic powder.", "Add a splash of the saved water if it's too thick. Add salt and pepper to taste."], "rev": 2, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Black Bean Quesadillas", "category": "main", "method": "quick", "servings": "4", "ingredients": ["1 can (15 oz) black beans, drained and rinsed", "8 tortillas", "2 cups shredded cheese", "1 cup salsa", "1 tbsp oil"], "steps": ["Mash the beans a little with a fork in a bowl.", "Spread beans on half of each tortilla, add cheese, and fold it over.", "Heat a little oil in a pan over medium heat. Cook 2 at a time, 2 to 3 minutes a side, until golden and the cheese melts.", "Cut in wedges and serve with the salsa."], "rev": 2, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Chicken Burrito Bowls", "category": "main", "method": "quick", "servings": "4", "ingredients": ["1 1/2 lb boneless chicken breasts", "1 can (15 oz) black beans, drained and rinsed", "1 cup salsa", "1 1/2 cups rice", "1 tbsp oil", "1/2 tsp garlic powder"], "steps": ["Cook the rice the way its package says. It takes about 20 minutes, so start it first.", "Cut the chicken into bite-size pieces. Wash your hands, knife and board.", "Heat the oil in a pan over medium-high heat. Cook the chicken with the garlic powder 7 to 9 minutes, until no pink is left and it reaches 165\u00b0F.", "Warm the beans in the microwave, 1 to 2 minutes.", "Fill bowls with rice, chicken and beans. Top with the salsa."], "rev": 2, "thaw": {"item": "chicken breasts", "nights": 1}, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Ground Beef Tacos", "category": "main", "method": "quick", "servings": "4", "ingredients": ["1 lb ground beef", "1 packet taco seasoning", "8 tortillas", "1 cup shredded cheese"], "steps": ["Cook the beef in a pan over medium-high heat about 8 minutes, breaking it up, until no pink is left and it reaches 160\u00b0F. Drain the fat.", "Add the taco seasoning and the water its packet asks for. Simmer 5 minutes, until thick.", "Warm the tortillas in the microwave, 20 seconds.", "Fill them with beef and cheese."], "rev": 2, "thaw": {"item": "ground beef", "nights": 1}, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Easy Sloppy Joes", "category": "main", "method": "quick", "servings": "4", "ingredients": ["1 lb ground beef", "1 can (15 oz) sloppy joe sauce", "4 hamburger buns"], "steps": ["Cook the beef in a pan over medium-high heat about 8 minutes, breaking it up, until no pink is left and it reaches 160\u00b0F. Drain the fat.", "Stir in the sauce. Turn the heat to low and cook 5 minutes, until hot and bubbling.", "Spoon it onto the buns."], "rev": 2, "thaw": {"item": "ground beef", "nights": 1}, "freezes": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out. Freeze the meat without the buns.", "starter": true}, {"name": "Egg Fried Rice", "category": "main", "method": "quick", "servings": "4", "ingredients": ["4 eggs", "1 cup frozen peas and carrots", "3 tbsp soy sauce", "1 1/2 cups rice", "2 tbsp oil"], "steps": ["Cook the rice the way its package says. It takes about 20 minutes, so start it first. Spread it on a plate to cool for 10 minutes. Rice from last night works even better.", "Heat half the oil in a big pan over medium-high heat. Crack in the eggs and stir 1 to 2 minutes, until set. Move them to a plate.", "Add the rest of the oil and the peas and carrots. Cook 3 minutes.", "Add the rice and soy sauce. Stir 4 minutes, until everything is hot, then stir the eggs back in."], "rev": 2, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Garlic Butter Shrimp Pasta", "category": "main", "method": "quick", "servings": "4", "ingredients": ["1 lb peeled shrimp", "12 oz pasta", "4 tbsp butter", "1/2 cup grated Parmesan", "1 tsp garlic powder", "Salt and pepper"], "steps": ["Boil a big pot of salted water. Cook the pasta the way its package says, then drain it.", "Pat the shrimp dry with a paper towel. Sprinkle with the garlic powder, salt and pepper.", "Melt the butter in a big pan over medium heat. Cook the shrimp 2 minutes a side, until pink all over and no longer see-through.", "Add the pasta and Parmesan and stir until coated."], "rev": 2, "thaw": {"item": "shrimp", "nights": 1}, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Sausage and Cabbage Skillet", "category": "main", "method": "quick", "servings": "4", "ingredients": ["1 package (14 oz) smoked sausage", "1 small cabbage", "1 onion", "1 tbsp oil", "1/2 tsp garlic powder", "Salt and pepper"], "steps": ["Slice the sausage, the onion and the cabbage. Throw away the hard middle of the cabbage.", "Heat the oil in your biggest pan over medium-high heat. Cook the sausage 5 minutes, until browned.", "Add the onion, cabbage, garlic powder, salt and pepper. It looks like a lot, but it shrinks.", "Cook 10 to 12 minutes, stirring now and then, until the cabbage is soft and a little brown."], "rev": 2, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Pork Chops and Green Beans", "category": "main", "method": "quick", "servings": "4", "ingredients": ["4 pork chops, about 1 inch thick", "1 lb green beans", "3 tbsp butter", "1 tbsp oil", "1/2 tsp garlic powder", "Salt and pepper"], "steps": ["Trim the ends off the beans. Pat the pork dry and sprinkle both sides with the garlic powder, salt and pepper.", "Heat the oil in a big pan over medium-high heat. Cook the pork 4 to 5 minutes a side, until it reaches 145\u00b0F in the middle. Move it to a plate and let it rest 3 minutes.", "Turn the heat to medium. Add the butter, beans and 2 tablespoons of water. Cover and cook 5 to 6 minutes, until the beans are bright green and tender."], "rev": 2, "thaw": {"item": "pork chops", "nights": 1}, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Beef and Broccoli", "category": "main", "method": "quick", "servings": "4", "ingredients": ["1 lb beef strips for stir-fry", "4 cups broccoli florets", "3/4 cup teriyaki sauce", "1 1/2 cups rice", "1 tbsp oil"], "steps": ["Cook the rice the way its package says. It takes about 20 minutes, so start it first.", "Heat the oil in a big pan over high heat. Cook the beef 3 to 4 minutes, until browned and it reaches 145\u00b0F. Move it to a plate.", "Add the broccoli and 1/4 cup of water. Cover and cook 3 minutes, until bright green.", "Put the beef back, add the sauce, and stir 2 minutes until hot. Spoon it over the rice."], "rev": 2, "thaw": {"item": "beef strips", "nights": 1}, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Tuna Melts", "category": "main", "method": "quick", "servings": "2 to 4", "ingredients": ["2 cans (5 oz) tuna, drained", "1/4 cup mayo", "4 slices bread", "4 slices cheese", "Pepper"], "steps": ["Heat the oven to 425\u00b0F.", "Mix the tuna, mayo and a little pepper.", "Lay the bread on a baking sheet. Spread tuna on each slice and top with cheese.", "Bake 8 to 10 minutes, until the cheese bubbles and the edges are brown."], "rev": 2, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Breakfast for Dinner", "category": "main", "method": "quick", "servings": "4", "ingredients": ["8 eggs", "1 lb potatoes", "8 slices bacon", "1 cup shredded cheese", "1 tbsp oil", "Salt and pepper"], "steps": ["Cut the potatoes into small cubes, about 1/2 inch. Smaller cooks faster.", "Cook the bacon in a big pan over medium heat 8 minutes, turning once, until crisp. Move it to a paper towel. Pour off most of the fat.", "Add the oil and potatoes with salt and pepper. Cook 12 to 15 minutes, stirring now and then, until brown and soft when you poke one.", "Push the potatoes to the side. Scramble the eggs in the open space 3 minutes, until set. Top with the cheese and bacon."], "rev": 2, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Tortilla Pizzas", "category": "main", "method": "quick", "servings": "4", "ingredients": ["8 tortillas", "1 cup pizza sauce", "2 cups shredded mozzarella", "Sliced pepperoni"], "steps": ["Heat the oven to 425\u00b0F.", "Lay the tortillas on 2 baking sheets.", "Spread 2 tablespoons of sauce on each. Add cheese and pepperoni.", "Bake 8 to 10 minutes, until the edges are crisp and the cheese bubbles."], "rev": 2, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Tortellini Soup", "category": "soup", "method": "quick", "servings": "4", "ingredients": ["1 package (20 oz) cheese tortellini", "1 can (15 oz) diced tomatoes", "6 cups broth", "1 bag (5 oz) spinach", "1/2 tsp garlic powder", "Salt and pepper"], "steps": ["Pour the broth and the tomatoes with their juice into a big pot. Add the garlic powder. Bring it to a boil over high heat.", "Add the tortellini and cook as long as its package says, usually 7 to 9 minutes.", "Turn off the heat and stir in the spinach until it wilts, about 1 minute. Add salt and pepper to taste."], "rev": 2, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Baked Fish and Potatoes", "category": "main", "method": "big", "servings": "4", "ingredients": ["4 white fish fillets, about 6 oz each", "1 1/2 lb potatoes", "1 lemon", "2 tbsp oil", "1/2 tsp garlic powder", "Salt and pepper"], "steps": ["Heat the oven to 425\u00b0F. Cut the potatoes into small cubes, about 1/2 inch.", "Toss the potatoes with the oil, garlic powder, salt and pepper on a baking sheet. Bake 25 minutes, until they start to brown.", "Push the potatoes to the sides and lay the fish in the middle. Sprinkle with salt and pepper and squeeze half the lemon over it.", "Bake 12 to 15 minutes more, until the fish flakes with a fork and reaches 145\u00b0F. Serve with the rest of the lemon."], "rev": 2, "thaw": {"item": "white fish", "nights": 1}, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Cheesy Chicken and Rice Bake", "category": "main", "method": "big", "servings": "6", "ingredients": ["2 lb boneless chicken breasts", "1 can (10.5 oz) cream of chicken soup", "2 cups shredded cheese", "1 1/2 cups rice", "1/2 tsp garlic powder", "Salt and pepper"], "steps": ["Heat the oven to 375\u00b0F. Grease a 9x13 pan with a little oil.", "Stir the uncooked rice, soup, garlic powder and 2 1/2 cups of water together in the pan.", "Sprinkle the chicken with salt and pepper and lay it on top. Cover tightly with foil.", "Bake 50 to 60 minutes, until the rice is soft and the chicken reaches 165\u00b0F.", "Take off the foil, add the cheese, and bake 5 minutes more to melt it."], "rev": 2, "thaw": {"item": "chicken breasts", "nights": 1}, "notes": "Starter recipe: adjust to taste. Tell us how it turned out. Use regular long-grain white rice, not instant.", "starter": true}, {"name": "Meatballs and Marinara", "category": "main", "method": "big", "servings": "6", "ingredients": ["1 bag (24 oz) frozen meatballs", "1 jar (24 oz) marinara sauce", "1 lb pasta"], "steps": ["Heat the oven to 375\u00b0F.", "Put the frozen meatballs in a baking dish and pour the sauce over them. Cover with foil.", "Bake 35 to 40 minutes, until the meatballs are hot in the middle, 165\u00b0F.", "Boil a big pot of salted water. Cook the pasta the way its package says, then drain it. Start it when the meatballs have about 15 minutes left.", "Serve the meatballs and sauce over the pasta."], "rev": 2, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Beef and Bean Burritos", "category": "main", "method": "big", "servings": "8", "ingredients": ["1 lb ground beef", "1 can (16 oz) refried beans", "2 cups shredded cheese", "8 large tortillas", "1/2 tsp garlic powder", "Salt and pepper"], "steps": ["Heat the oven to 375\u00b0F.", "Cook the beef in a pan over medium-high heat about 8 minutes, breaking it up, until no pink is left and it reaches 160\u00b0F. Drain the fat.", "Stir in the beans, garlic powder, salt and pepper until smooth.", "Spoon it onto the tortillas, add cheese, and roll them up. Lay them in a baking dish with the edge down.", "Bake 15 to 20 minutes, until hot and a little crisp."], "rev": 2, "thaw": {"item": "ground beef", "nights": 1}, "freezes": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out. To freeze, wrap each one in foil. Bake from frozen at 375\u00b0F for about 45 minutes, until hot in the middle.", "starter": true}, {"name": "BBQ Chicken Sandwiches", "category": "main", "method": "slow", "servings": "6", "ingredients": ["2 lb boneless chicken breasts", "1 1/2 cups barbecue sauce", "6 hamburger buns"], "steps": ["Put the chicken in the slow cooker and pour the sauce over it.", "Cover and cook on low 5 to 6 hours or high 3 hours, until it reaches 165\u00b0F and pulls apart easily.", "Shred the chicken with two forks right in the pot and stir.", "Spoon it onto the buns."], "rev": 2, "thaw": {"item": "chicken breasts", "nights": 1}, "freezes": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out. Freeze the chicken without the buns.", "starter": true}, {"name": "Italian Beef Sandwiches", "category": "main", "method": "slow", "servings": "8", "ingredients": ["3 lb chuck roast", "1 jar (16 oz) pepperoncini", "1 packet Italian dressing mix", "8 sandwich rolls"], "steps": ["Put the roast in the slow cooker. Sprinkle the dressing mix over it.", "Pour the whole jar of pepperoncini on top, juice too.", "Cover and cook on low 8 to 10 hours, until it falls apart when you poke it with a fork.", "Shred it with two forks, stir it into the juice, and serve on the rolls."], "rev": 2, "thaw": {"item": "chuck roast", "nights": 2}, "freezes": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out. Freeze the beef in some of its juice, without the rolls.", "starter": true}, {"name": "Creamy Ranch Chicken", "category": "main", "method": "slow", "servings": "6", "ingredients": ["2 lb boneless chicken breasts", "1 block (8 oz) cream cheese", "1 packet ranch seasoning mix", "1 cup broth"], "steps": ["Put the chicken in the slow cooker. Sprinkle the ranch mix over it and pour in the broth.", "Set the cream cheese on top.", "Cover and cook on low 5 to 6 hours or high 3 hours, until the chicken reaches 165\u00b0F.", "Shred the chicken with two forks and stir until the sauce is smooth. Good over rice, pasta or potatoes."], "rev": 2, "thaw": {"item": "chicken breasts", "nights": 1}, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Sausage and White Bean Soup", "category": "soup", "method": "slow", "servings": "6", "ingredients": ["1 lb Italian sausage", "2 cans (15 oz) white beans, drained and rinsed", "1 can (15 oz) diced tomatoes", "4 cups broth", "1/2 tsp garlic powder", "Salt and pepper"], "steps": ["Cook the sausage in a pan over medium-high heat about 8 minutes, breaking it up, until no pink is left and it reaches 160\u00b0F. Drain the fat.", "Put the sausage and everything else in the slow cooker and stir.", "Cover and cook on low 6 hours or high 3 hours. Add salt and pepper to taste."], "rev": 2, "thaw": {"item": "Italian sausage", "nights": 1}, "freezes": true, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Loaded Potato Soup", "category": "soup", "method": "slow", "servings": "6", "ingredients": ["1 bag (30 oz) frozen hash browns", "4 cups broth", "1 block (8 oz) cream cheese", "2 cups shredded cheese", "1/2 tsp garlic powder", "Salt and pepper"], "steps": ["Put the hash browns, broth, garlic powder, salt and pepper in the slow cooker.", "Cover and cook on low 6 hours or high 3 hours.", "Cut the cream cheese into cubes and stir it in with the shredded cheese. Cover for 20 minutes more.", "Stir until smooth."], "rev": 2, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}, {"name": "Black Bean Soup", "category": "soup", "method": "slow", "servings": "6", "ingredients": ["4 cans (15 oz) black beans, drained and rinsed", "1 jar (16 oz) salsa", "4 cups broth", "1/2 tsp garlic powder", "Salt and pepper"], "steps": ["Put everything in the slow cooker and stir.", "Cover and cook on low 6 hours or high 3 hours.", "Mash some of the beans with a big spoon to make it thicker. Add salt and pepper to taste."], "rev": 2, "freezes": true, "starter": true, "notes": "Starter recipe: adjust to taste. Tell us how it turned out."}]}</script>
 <script>
 {
 /* EDITION: 'personal' or 'public'. The public copy is built
@@ -916,7 +976,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.14 (Dec 26)':'Test version 0.16 (Dec 26)';
+const VER=PERSONAL?'Version 5.15 (Dec 28)':'Test version 0.17 (Dec 28)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -941,7 +1001,7 @@ const plural=(n,w,p)=>n+' '+(n===1?w:(p||w+'s'));
 const ord=n=>n+(['th','st','nd','rd'][(n%100-20)%10]||['th','st','nd','rd'][n%100]||'th');
 const hash=s=>{let h=5381;for(const c of String(s))h=((h<<5)+h+c.charCodeAt(0))|0;return (h>>>0).toString(36)};
 const AND=window.Android;
-const KINDS=['task','habit','goal','meal','grocery','recipe','chore','journal','job','note','inv','shift','thaw','evdone','frzm','cookq','settings'];
+const KINDS=['food','task','habit','goal','meal','grocery','recipe','chore','journal','job','note','inv','shift','thaw','evdone','frzm','cookq','settings'];
 const MOODS=['Rough','Low','Okay','Good','Great'];
 const SLOTS=[['b','Breakfast'],['l','Lunch'],['d','Dinner'],['s','Snack']];
 const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
@@ -1052,7 +1112,7 @@ function shInfo(w){if(PERSONAL)return SHIFT[w];const c=S().sch||{};return{name:'
 function workOn(d){if(!S().plan)return'';const o=shiftOv(d);if(o!=null)return o==='off'?'':o;return baseWork(d)}
 function dinnerType(d,depth=0){
   if(!S().plan)return'';
-  const m=din(d);if(m&&!m.skip&&m.text&&DT[m.auto])return m.auto;
+  const m=din(d);if(m&&m.skip)return'open';if(m&&m.text&&DT[m.auto])return m.auto;
   if(!PERSONAL)return m&&m.text?'own':'open';
   if(shiftOv(d)==null)return DIN[cycIdx(d)];
   const w=workOn(d);if(!w)return'cook';
@@ -1068,8 +1128,7 @@ function workLine(d){const w=workOn(d),i=w&&shInfo(w);return i?(i.name+(i.hours?
 const dinnerText=d=>mealText(d,'d');
 function dinnerShown(d){
   const t=dinnerText(d);if(t)return t+(planSide(d)?' + '+planSide(d):'');
-  const ty=dinnerType(d);if(ty==='left'){const p=capOf(addDays(d,-1))?dinnerText(addDays(d,-1)):'';return p?'Leftovers: '+p:'Leftovers'}
-  if(ty==='frz')return DT.frz;if(ty==='quick')return'Quick meal';return'';
+  return'';
 }
 
 /* ================= to-dos ================= */
@@ -1190,23 +1249,8 @@ function addGroceries(list,sec='Grocery'){
   const open=all('grocery').filter(g=>!g.done&&!g.invId);
   parsed.forEach(x=>{if(!x||!x.key)return;const e=open.find(g=>groKey(g)===x.key);
     if(e){const amts=addAmt(e.amts||[],x.amts||[]);const base=e.base||e.text.split(' — ')[0];const u={...e,key:x.key,base,amts,text:groText(base,amts).slice(0,160)};items.set(e.id,u);Object.assign(e,u);n++}
-    else{const g={id:uid('gr'),kind:'grocery',key:x.key,base:x.base.slice(0,120),amts:x.amts||[],text:groText(x.base,x.amts).slice(0,160),sec,done:false,created:Date.now()+n};items.set(g.id,g);open.push(g);n++}});
+    else{const g={id:uid('gr'),kind:'grocery',key:x.key,base:x.base.slice(0,120),amts:x.amts||[],text:groText(x.base,x.amts).slice(0,160),sec,...(x.why?{why:x.why}:{}),done:false,created:Date.now()+n};items.set(g.id,g);open.push(g);n++}});
   saveLocal();render();return n;
-}
-let PK={c:[],t:''},pkFrom='meals';
-function openPicker(lines,title){
-  const onList=new Set(all('grocery').filter(g=>!g.done).map(groKey));
-  PK={t:title,c:mergeLines(lines).map(x=>({...x,on:!x.staple&&!onList.has(x.key),have:onList.has(x.key)}))};
-  if(!PK.c.length){flash('No ingredients to add.');return}
-  renderPicker();show('gropick');scrollTo(0,0)}
-function renderPicker(){const n=PK.c.filter(c=>c.on).length;
-  $('pkSub').textContent=PK.t+'. Check what you need; staples and things already on your list start unchecked.';
-  $('pkList').innerHTML=PK.c.map((c,i)=>`<div class="row" data-pk="${i}"><button class="chk ${c.on?'on':''}" aria-pressed="${c.on}" aria-label="${esc(c.base)}"></button><div class="txt"><div class="t">${esc(groText(c.base,c.amts))}</div>${c.staple||c.have?`<div class="tag">${c.have?'Already on your list':'Staple: add only if you\'re out'}</div>`:''}</div></div>`).join('');
-  $('pkAdd').textContent=n?`Add ${plural(n,'item')}`:'Add';$('pkAdd').disabled=!n}
-function toggleGrocery(id){
-  const g=items.get(id);if(!g)return;const done=!g.done,v=g.invId&&items.get(g.invId);
-  if(v){if(done){items.set(v.id,{...v,have:Math.max(v.have||0,v.par||0)});g.prevHave=v.have}else if(g.prevHave!=null)items.set(v.id,{...v,have:g.prevHave})}
-  items.set(id,{...g,done,doneAt:done?Date.now():0});saveLocal();render();
 }
 
 /* ================= meals ================= */
@@ -1221,15 +1265,32 @@ const WRAP={t:''},SUB={t:''},CSAL={t:''};
 const WINTER_PLAN={rev:0,from:'2099-01-01',days:[]};
 const seasonOf=d=>{const m=parse(d).getMonth()+1;return m===12||m<=2?'winter':m<=5?'spring':m<=8?'summer':'fall'};
 const SEASON_NAME={winter:'Winter',spring:'Spring',summer:'Summer',fall:'Fall'};
-function planEntry(d,k='d'){const st=S();if(!st.plan||!st.plans)return null;const p=st.plans[seasonOf(d)];if(!p||!Array.isArray(p.days)||d<p.from)return null;let e=p.days[cycIdx(d)];if(e&&k!=='d')e=e[k];return e&&e.t?e:null}
+function planRaw(d,k='d'){const st=S();if(!st.plan||!st.plans)return null;const p=st.plans[seasonOf(d)];if(!p||!Array.isArray(p.days)||d<p.from)return null;let e=p.days[cycIdx(d)];if(e&&k!=='d')e=e[k];return e&&e.t?e:null}
+// A freezer or leftovers entry in a seasonal plan is only a wish. settle() turns it into a real meal.
+const asWish=t=>/from the freezer/i.test(t)||/^leftovers?\b/i.test(t);
+function planEntry(d,k='d'){const e=planRaw(d,k);return e&&!asWish(e.t)?e:null}
+const inSeason=d=>{const st=S(),p=st.plan&&st.plans&&st.plans[seasonOf(d)];return !!(p&&Array.isArray(p.days)&&p.days.length&&d>=p.from)};
+// a seasonal plan never leaves a dinner open: leftovers, then the freezer, then something to cook. Cleared meals stay clear.
+function settle(){const t0=TODAY();let n=0;
+  for(let i=0;i<28;i++){const d=addDays(t0,i);if(inSeason(d)&&!items.has(mealId(d,'d'))&&!planEntry(d)){fillNight(d,{first:true});n++}}
+  for(let i=0;i<28;i++){const d=addDays(t0,i),e=planRaw(d,'l');if(e&&asWish(e.t)&&!items.has(mealId(d,'l'))){fillLunch(d);n++}}
+  return n}
+function fillLunch(d){const id=mealId(d,'l'),put=o=>items.set(id,{id,kind:'meal',date:d,slot:'l',...o});
+  const s=fridgeSrc(d);if(s&&given(s)<capOf(s))return put({text:'Leftovers: '+mealText(s,'d').split(' + ')[0],auto:'left',src:s});
+  const near=new Set([-3,-2,-1,1,2].map(j=>mealText(addDays(d,j),'l').toLowerCase())),f=freePortion(new Set([mealText(addDays(d,-1),'l').toLowerCase()]))||freePortion();if(f)return put({text:f.name,auto:'frz',fz:f.id});
+  const L=stockAt(d),A=recipes().filter(r=>r.cat==='lunch'&&!r.needs&&!avoided(r)).map(r=>{const m=matchRec(r,L);return{r,s:(near.has(r.name.toLowerCase())?-20:0)+(L.size?m.have.length-m.miss.length:0)+Math.random()*3}}).sort((a,b)=>b.s-a.s);
+  put(A[0]?{text:A[0].r.name,auto:'lunch'}:{text:'Something easy',auto:'easy'})}
 const fromPlan=(d,k='d')=>!items.has(mealId(d,k))&&!!planEntry(d,k);
 const mealText=(d,k)=>{const it=items.get(mealId(d,k));if(it)return it.skip?'':it.text||'';const e=planEntry(d,k);return e?e.t:''};
 const planSide=d=>fromPlan(d)?planEntry(d).side||'':'';
 function setMeal(d,k,text){text=String(text).replace(/\s*\n\s*/g,' ').trim().slice(0,200);const id=mealId(d,k),e=planEntry(d,k);
-  const old=items.get(id);if(old&&old.fz&&old.text===text)return;if(e&&text===e.t)items.delete(id);else if(text)items.set(id,{id,kind:'meal',date:d,slot:k,text});else if(e)items.set(id,{id,kind:'meal',date:d,slot:k,text:'',skip:true});else items.delete(id);
-  let ch=[];if(k==='d')ch=mend();
+  const old=items.get(id);if(old&&!old.skip&&old.text===text)return;
+  if(e&&text===e.t)items.delete(id);else if(text)items.set(id,{id,kind:'meal',date:d,slot:k,text});
+  else if(e||old)items.set(id,{id,kind:'meal',date:d,slot:k,text:'',skip:true}); // cleared on purpose, so it stays clear
+  const ch=k==='d'?mend():[];
   saveLocal();render();
-  if(ch.length)setTimeout(()=>{const f=document.activeElement?.id;renderMeals();if(f&&$(f))$(f).focus({preventScroll:true});$('mMsg').textContent=mendMsg(ch);flash(mendMsg(ch))},300)}
+  if(ch.length)setTimeout(()=>{const f=document.activeElement?.id;renderMeals();if(f&&$(f))$(f).focus({preventScroll:true});$('mMsg').textContent=mendMsg(ch);flash(mendMsg(ch))},300);
+  if(k==='d'&&text)setTimeout(()=>askMeals([d,...ch]),350)}
 /* ----- freezer: homemade portions ----- */
 const WD_DEF={left:true,frz:true,quick:true,slow:false};
 const workOpts=()=>({...WD_DEF,...(S().sch?.wd||{})});
@@ -1250,20 +1311,26 @@ function frzAdd(name,n=1){name=String(name).trim().slice(0,120);if(!name)return;
   let b=frzB(f).map(x=>({...x}));
   if(n>0){const t=b.find(x=>x.d===TODAY());if(t)t.n+=n;else b.push({d:TODAY(),n})}
   else{let k=-n;for(const x of b){const u=Math.min(k,x.n);x.n-=u;k-=u}b=b.filter(x=>x.n>0)}
-  frzSave(f,b);render();if(typeof renderMeals==='function')renderMeals()}
+  frzSave(f,b);if(n<0){const P=all('meal').filter(m=>m.fz===id&&!m.used&&!m.skip&&m.date>=TODAY()).sort((x,y)=>x.date<y.date?-1:1).slice(frzN(items.get(id)));
+    P.forEach(m=>items.delete(m.id));P.forEach(m=>m.slot==='l'?fillLunch(m.date):m.slot==='d'?fillNight(m.date):0);if(P.length)mend();saveLocal()}
+  render();renderMeals()}
 function frzUse(){
   const t0=TODAY();let ch=0;
   for(const m of all('meal'))if(m.fz&&!m.used&&m.date<t0&&!m.skip){const f=items.get(m.fz);if(f){const b=frzB(f).map(x=>({...x}));if(b.length)b[0].n--;frzSave(f,b.filter(x=>x.n>0))}items.set(m.id,{...m,used:true});ch++}
   if(ch)saveLocal();
 }
+// with Kitchen on, only food that's really in the freezer needs thawing
+function mustThaw(item,r,d){if(!kitOn())return true;const O=foodOpts(item).map(o=>o.key).concat(r?needsOf(r).filter(n=>n.o[0].lbs).flatMap(n=>n.o.map(o=>o.key)):[]),F=foods().filter(f=>O.includes(f.key)&&f.lbs);
+  if(!F.some(f=>f.frozen))return false;const want=r?needsOf(r).filter(n=>n.o[0].lbs).reduce((s,n)=>s+n.lb,0)*(din(d)?.x2?2:1):0;
+  return F.filter(f=>!f.frozen&&!tooOld(f,d)).reduce((s,f)=>s+(f.lb??99),0)<Math.max(want-.05,.1)}
 function thawFor(d){
   const out=[];
   [[1,addDays(d,1)],[2,addDays(d,2)]].forEach(([n,md])=>SLOTS.forEach(([k])=>{
     const t=mealText(md,k);if(!t)return;const r=recipeByName(t),e=fromPlan(md,k)?planEntry(md,k):null,th=(e&&e.thaw)||(r&&r.thaw);
     const m=items.get(mealId(md,k));if(m&&m.frozen){if(n===1)out.push({id:'th_'+md+'_'+k,item:'the frozen portion of '+t.replace(/^Leftovers: /,''),recipe:'dinner',meal:md,nights:1});return}
     if(m&&m.fz){if(n===1)out.push({id:'th_'+md+'_'+k,item:'a portion of '+t,recipe:k==='d'?'dinner':k==='l'?'lunch':'meal',meal:md,nights:1});return}
-    if(th&&th.item&&(th.nights||1)===n)out.push({id:'th_'+md+'_'+k,item:th.item+(m&&m.x2?' (double batch)':''),recipe:r?r.name:t,meal:md,nights:n})}));
-  return out;
+    if(th&&th.item&&(th.nights||1)===n&&(items.get('th_'+md+'_'+k)?.done||mustThaw(th.item,r,md))){const f=kitOn()&&foodOf(th.item);out.push({id:'th_'+md+'_'+k,item:th.item+(m&&m.x2?' (double batch)':''),recipe:r?r.name:t,meal:md,nights:n,...(f?{fk:f.key,lb:((r&&needsOf(r).find(x=>x.o.some(o=>o.key===f.key))?.lb)||0)*(m&&m.x2?2:1)}:{})})}}));
+  return out.filter(x=>{const t=items.get(x.id);return !(t&&t.off&&t.item===x.item)});
 }
 
 /* ================= the dinner planner =================
@@ -1316,7 +1383,7 @@ function kindsOf(r){const n=r.name.toLowerCase(),ing=r.ingredients.join('\n').to
 const avoidWords=()=>MP().avoid.toLowerCase().split(/[,\n]/).map(w=>w.trim()).filter(w=>w.length>1);
 const avoided=r=>{const t=(r.name+'\n'+r.ingredients.join('\n')).toLowerCase();return avoidWords().some(w=>t.includes(w)||(w.length>3&&/s$/.test(w)&&t.includes(w.replace(/e?s$/,''))))};
 const dinnerRecipes=()=>recipes().filter(r=>(r.cat==='main'||r.cat==='soup')&&!r.needs&&!avoided(r));
-const lateThaw=(r,d)=>!!r.thaw&&diffDays(TODAY(),d)<(r.thaw.nights||1);
+const lateThaw=(r,d)=>!!r.thaw&&diffDays(TODAY(),d)<(r.thaw.nights||1)&&mustThaw(r.thaw.item,r,d);
 // the best recipe for a night: enough food, time to thaw, not eaten lately, different from the nights around it
 function bestFor(d,pool,o={}){
   pool=pool.filter(r=>!o.ex||!o.ex.has(r.name.toLowerCase()));if(!pool.length)return null;
@@ -1325,15 +1392,22 @@ function bestFor(d,pool,o={}){
   for(let j=-28;j<=28;j++){if(!j)continue;const x=addDays(d,j),m=din(x),t=mealText(x,'d');if(!t||m&&['left','easy','free'].includes(m.auto))continue;
     const k=t.split(' + ')[0].toLowerCase(),a=Math.abs(j);near.set(k,Math.min(near.get(k)||99,a));
     if(a<=3){const r=recipeByName(k);if(r)by.push([a,kindsOf(r)])}}
+  const st=stockAt(d),i0=diffDays(TODAY(),d),share=new Set();for(let j=-6;j<=6;j++){if(!j)continue;const x=addDays(d,j);if(x<TODAY())continue;const q=cookRec(x);if(q)needsOf(q).forEach(n=>{if(['veg','dairy'].includes(n.o[0].g))share.add(n.o[0].key)})}
   let best=null;
   for(const r of P){let c=cover(r),x2=false;const F=c=>Math.min(c,W.f),Z=c=>r.freezes?Math.min(c-F(c),W.z):0,got=c=>F(c)+Z(c);
     // a slow cooker only holds one batch; other dishes can be doubled when one batch won't reach
-    if(r.method!=='slow'&&need>0&&servesN(r)<=12&&((c<1&&W.f>0)||(got(c)<need&&o.pre)))if(got(cover(r,true))>got(c)){x2=true;c=cover(r,true)}
+    if(!noDbl&&r.method!=='slow'&&need>0&&servesN(r)<=12&&((c<1&&W.f>0)||(got(c)<need&&o.pre)))if(got(cover(r,true))>got(c)){x2=true;c=cover(r,true)}
     let s=-30*(W.f-F(c))-18*(W.z-Z(c))-(x2?9:0);const extra=c-got(c);if(extra>0)s+=r.freezes?4:-4*Math.min(extra,3);
     const g=near.get(r.name.toLowerCase());if(g)s-=(g<7?70:0)+(g<21?(21-g)*3:0);
     const K=kindsOf(r);by.forEach(([a,k])=>k.forEach(z=>{if(K.includes(z))s-=(a===1?15:a===2?9:4)}));
     if(o.big&&r.method==='quick')s-=14;
     if(r.seasons?.length&&!r.seasons.includes(seasonOf(d)))s-=20;
+    if(MP().n&&servesN(r)*(x2?2:1)<folks())s-=25; // too small for everyone
+    if(level(d)===2)s-=Math.min(6,r.ingredients.length*.5); // long shift: the least work
+    // use up what's at home, soonest first. Kept smaller than a missed leftover night, so work comes first.
+    if(st.size){const m=matchRec(r,st,x2),k=need>0?1.3:2,meat=m.have.some(h=>h.k.lbs),u=m.have.filter(h=>h.left<=5).reduce((t,h)=>t+(h.left<=2?6:3),0);s+=k*(Math.min(16,u+m.short.filter(l=>l<=2).length*4+(meat?3:0)+m.have.length*.5)-Math.min(4,m.miss.length))}
+    // then plan first, shop after: fresh food early in the week, and share what gets opened
+    {let f=0,h=0;for(const n of needsOf(r)){const o=n.o[0];if(!st.has(o.key)&&o.g==='veg'&&o.days<=7&&i0%7>=o.days-1)f++;if(share.has(o.key))h++}s+=Math.min(4,h*1.5)-Math.min(5,f*2.5)}
     s+=Math.random()*6;if(!best||s>best.s)best={s,r,x2,cv:c}}
   return best}
 function putNight(d,o){const id=mealId(d,'d');items.set(id,{id,kind:'meal',date:d,slot:'d',lv:level(d),...o});return true}
@@ -1351,6 +1425,7 @@ function fillNight(d,o={}){
   const make=(pool,type,x={})=>{const b=bestFor(d,pool,{...o,...x});return b?putNight(d,{text:b.r.name,auto:type||(b.r.method==='slow'?'slow':'quick'),cv:b.cv,...(b.x2?{x2:true}:{})}):false};
   const quick=all4.filter(r=>r.method==='quick'),slow=all4.filter(r=>r.method==='slow'),easy=()=>putNight(d,{text:'Something easy',auto:'easy'});
   const pre=level(addDays(d,1))===2;
+  if(o.first&&left())return;
   if(work){
     if(wd.left&&left())return;
     if(wd.frz&&((!(lv===1&&prev?.auto==='frz')&&frz())||ahead()))return;
@@ -1366,17 +1441,17 @@ function fillNight(d,o={}){
 // after any dinner changes: fix the leftovers it touches, and nothing else.
 // Fridge leftovers must follow their meal with no gap; frozen ones need a meal that freezes well.
 function mend(refill=true){
-  const t0=TODAY(),used={},redo=[],ch=[];
+  const t0=TODAY(),used={},redo=[],ch=[],lunch=[];
   all('meal').forEach(m=>{if(m.auto==='frz'&&m.src&&!m.skip)used[m.src]=(used[m.src]||0)+1});
-  all('meal').filter(m=>m.auto==='left'&&m.src&&!m.skip).sort((a,b)=>a.date<b.date?-1:1).forEach(m=>{
+  all('meal').filter(m=>m.auto==='left'&&m.src&&!m.skip).sort((a,b)=>a.date<b.date?-1:a.date>b.date?1:a.slot<b.slot?-1:1).forEach(m=>{const lun=m.slot!=='d';
     if(m.date<t0){used[m.src]=(used[m.src]||0)+1;return}
-    const drop=()=>{items.delete(m.id);redo.push(m.date)};let frozen=!!m.frozen;
-    if(!frozen&&fridgeSrc(m.date)!==m.src){if(m.src>=t0&&level(m.date)&&workOpts().frz&&diffDays(m.src,m.date)<=AHEAD)frozen=true;else return drop()}
+    const drop=()=>{items.delete(m.id);if(lun){if(m.slot==='l')lunch.push(m.date)}else redo.push(m.date)};let frozen=!!m.frozen;
+    if(!frozen&&fridgeSrc(m.date)!==m.src){if(!lun&&m.src>=t0&&level(m.date)&&workOpts().frz&&diffDays(m.src,m.date)<=AHEAD)frozen=true;else return drop()}
     if(frozen&&!freezable(m.src))return drop();
     if((used[m.src]||0)>=capOf(m.src))return drop();
     used[m.src]=(used[m.src]||0)+1;
     const t='Leftovers: '+mealText(m.src,'d').split(' + ')[0];if(t!==m.text||frozen!==!!m.frozen){items.set(m.id,{...m,text:t,frozen});ch.push(m.date)}});
-  if(refill)redo.forEach(d=>fillNight(d));return[...ch,...redo].sort()}
+  if(refill){redo.forEach(d=>fillNight(d));lunch.forEach(d=>fillLunch(d));settle()}return[...ch,...redo].sort()}
 const dayList=a=>a.map(d=>parse(d).toLocaleDateString(undefined,{weekday:'short'})).join(', ').replace(/, ([^,]*)$/,' and $1');
 const mendMsg=ch=>ch.length?`${dayList(ch)} changed too, to keep the leftovers right.`:'';
 // why this dinner is on this night
@@ -1385,7 +1460,7 @@ function whyNight(d){const m=din(d),t=mealText(d,'d');if(!t)return'';const ty=m?
   if(ty==='easy')return(lv===3?'No cooking: you\'re coming off nights. ':lv===2?'Long shift, so no cooking. ':'')+'Try eggs, sandwiches or a store-bought freezer meal';
   if(ty==='free')return'Order in, eat out or have whatever you like';
   if(m?.fz)return d===TODAY()?'From your freezer. Reheat it from frozen':'From your freezer. Thaw a portion the night before';
-  const r=recipeByName(t.split(' + ')[0]);if(!r)return'';const D=depsOf(d).filter(x=>x.date>d&&!x.frozen).map(x=>x.date),n=servesN(r)*(m?.x2?2:1),o=[];
+  const r=recipeByName(t.split(' + ')[0]);if(!r)return'';const D=[...new Set(depsOf(d).filter(x=>x.date>d&&!x.frozen).map(x=>x.date))],n=servesN(r)*(m?.x2?2:1),o=[];
   if(m?.x2)o.push('Make a double batch, about '+n+' servings'+(D.length?', to cover '+dayList(D):''));
   else if(D.length)o.push(`Makes ${/\d/.test(r.servings)?'':'about '}${n}, covers ${dayList(D)}`);
   if(ty==='slow')o.push('Start it before work');
@@ -1394,9 +1469,12 @@ function whyNight(d){const m=din(d),t=mealText(d,'d');if(!t)return'';const ty=m?
 // the tags that need to stand out: freezing, and double batches
 function dinTags(d){const m=din(d),t=mealText(d,'d'),o=[];if(!t||d<TODAY())return'';const ice=x=>o.push(`<span class="pill ice big">${SNOW}${esc(x)}</span>`);
   if(m?.x2)o.push('<span class="pill amb big">Double batch</span>');
-  const pn=fromPlan(d)?planEntry(d).note||'':'';if(/\bfreeze\b/i.test(pn)){ice(pn);return o.join('')}
+  {const r=cookRec(d),L=r&&stockAt(d);if(L&&L.size){const q=matchRec(r,L,m?.x2),nm=a=>andList(a.slice(0,2).map(x=>x.toLowerCase()));
+    if(q.soon.length)o.push(`<span class="pill amb big">Use soon: ${esc(nm(q.soon))}</span>`);else{const u=q.have.filter(h=>h.k.lbs||h.k.g==='pantry'||h.k.g==='veg').map(h=>h.k.name);if(u.length)o.push(`<span class="pill big">Uses your ${esc(nm(u))}</span>`)}}}
   const Z=depsOf(d).filter(x=>x.frozen).map(x=>x.date);
-  if(Z.length)ice(`Freeze ${Z.length>1?Z.length+' portions':'a portion'} for ${dayList(Z)}`);
+  // the seasonal plan's own freezing note, unless the real plan is more exact
+  const pn=fromPlan(d)?planEntry(d).note||'':'';if(!Z.length&&/\bfreeze\b/i.test(pn))ice(pn.replace(/ for (sun|mon|tues|wednes|thurs|fri|satur)day\b/i,''));
+  else if(Z.length)ice(`Freeze ${Z.length>1?Z.length+' portions':'a portion'} for ${dayList(Z)}`);
   else if(freezable(d)&&capOf(d)-given(d)>0)ice('Freeze the extra for '+([...Array(14)].some((_,i)=>workOn(addDays(d,i+1)))?'a work night':'later'));
   return o.join('')}
 const swapped={};
@@ -1410,30 +1488,35 @@ function swapNight(d){
     if(!b)return false;putNight(d,{text:b.r.name,auto:!lv&&!['quick','easy'].includes(ty)?'cook':b.r.method==='slow'?'slow':'quick',cv:b.cv,...(b.x2?{x2:true}:{})});return true};
   ok=tryIt();if(!ok&&ex.size>1){ex.clear();ex.add(cur);ok=tryIt()}
   if(!ok){if(before)items.set(before.id,before);else items.delete(mealId(d,'d'))}
-  const ch=mend();saveLocal();render();renderMeals();
+  const ch=mend();saveLocal();render();renderMeals();if(ok)askMeals([d,...ch]);
   $('mMsg').textContent=ok?`${wdName(d)} is now ${mealText(d,'d')}. ${mendMsg(ch)}`:'No other recipe fits that night. Add a few more recipes to get more choices.'}
+let filled=[];
 function fillPlan(){
-  const t0=TODAY(),N=planWk()*7,c={};let n=0;mend(false);
-  for(let i=0;i<N;i++){const d=addDays(t0,i);if(mealText(d,'d'))continue;fillNight(d);const a=din(d).frozen?'frz':din(d).auto;c[a]=(c[a]||0)+1;n++}
-  saveLocal();render();renderMeals();
+  const t0=TODAY(),N=planWk()*7,c={};let n=0;filled=[];mend(false);
+  for(let i=0;i<N;i++){const d=addDays(t0,i);if(mealText(d,'d'))continue;fillNight(d);filled.push(d);const a=din(d).frozen?'frz':din(d).auto;c[a]=(c[a]||0)+1;n++}
+  settle();saveLocal();render();renderMeals();
   if(!n)return(N===7?'The next week is':`The next ${N/7} weeks are`)+' already planned. To start over, tap Redo my plan.';
   const k=(c.cook||0)+(c.quick||0)+(c.slow||0);
   return`Planned ${plural(n,'dinner')}, from today through ${nice(addDays(t0,N-1))}: `+[k?k+' to cook':'',c.left?c.left+' leftovers':'',c.frz?c.frz+' from the freezer':'',c.free?plural(c.free,'night')+' off':'',c.easy?c.easy+' easy, no cooking':''].filter(Boolean).join(', ')+'.'+(c.easy&&!dinnerRecipes().length?' Add dinner recipes to get real suggestions.':'')}
 const futureAuto=()=>all('meal').filter(m=>m.auto&&m.slot==='d'&&m.date>=TODAY());
 let mpThen=null;
-function askFolks(then){if(MP().n){then();return}mpThen=then;$('mpAsk').style.display='';$('mpAsk').scrollIntoView({block:'center'})}
-$('mFill').addEventListener('click',()=>askFolks(()=>{mpOpen=false;$('mMsg').textContent=fillPlan();renderPrefs()}));
+function askFolks(then){if(MP().n){then();return}mpThen=then;mpOpen=true;$('mFillBox').style.display='';$('mpAsk').style.display='';$('mpAsk').scrollIntoView({block:'center'})}
+const doFill=()=>{mpOpen=false;const t=fillPlan();renderPrefs();$('mMsg').textContent=t;askMeals(filled)};
+$('mFill').addEventListener('click',()=>askFolks(doFill));
+$('mFill2').addEventListener('click',()=>askFolks(doFill));
+$('mHide').addEventListener('click',()=>{setS({hideFill:true});renderFillRow();$('mMsg').textContent='Hidden. Fill my plan is under ⋯ now. To bring the box back, go to Meal settings.'});
 // once dinners are planned, the setup box shrinks to one line
-const planGap=()=>{const t=TODAY(),fa=futureAuto().map(m=>m.date).sort().pop();return fa?[...Array(diffDays(t,fa)+1)].filter((_,i)=>!mealText(addDays(t,i),'d')).length:0};
+const planGap=()=>{const t=TODAY(),fa=futureAuto().map(m=>m.date).sort().pop();return fa?[...Array(diffDays(t,fa)+1)].filter((_,i)=>!mealText(addDays(t,i),'d')&&!din(addDays(t,i))?.skip).length:0};
 function renderFillRow(){const t=TODAY(),last=futureAuto().map(m=>m.date).sort().pop()||'',wk=[0,1,2,3,4,5,6].every(i=>mealText(addDays(t,i),'d')),small=!mpOpen&&!planGap()&&(last>=addDays(t,2)||wk);
-  $('mFillRow').style.display=small?'flex':'none';$('mFillBox').style.display=small?'none':'';
+  const hid=!!S().hideFill&&!mpOpen;$('mFill2').style.display=S().hideFill?'':'none';$('mHide').style.display=S().hideFill?'none':'';
+  $('mFillRow').style.display=small&&!hid?'flex':'none';$('mFillBox').style.display=small||hid?'none':'';
   $('mFillT').textContent=last?'Dinners planned through '+nice(last):'Dinners are planned';$('mFillS').textContent=MP().n?'Cooking for '+(MP().n===8?'8 or more':MP().n):'Fill empty nights or change settings'}
 let mpOpen=false;$('mFillOpen').addEventListener('click',()=>{mpOpen=true;renderFillRow()});
 $('mDots').addEventListener('click',()=>{const o=$('mMore').style.display==='none';$('mMore').style.display=o?'':'none';$('mDots').setAttribute('aria-expanded',String(o))});
 let redoArm=0;
 $('mRedo').addEventListener('click',()=>{const reset=()=>{$('mRedo').textContent='Redo my plan'};
   if(Date.now()-redoArm>4000){redoArm=Date.now();$('mRedo').textContent='Tap again to redo';setTimeout(reset,4000);return}
-  redoArm=0;reset();askFolks(()=>{futureAuto().forEach(m=>items.delete(m.id));mpOpen=false;$('mMsg').textContent=fillPlan();renderPrefs()})});
+  redoArm=0;reset();askFolks(()=>{futureAuto().forEach(m=>items.delete(m.id));doFill()})});
 $('mWeek').addEventListener('click',e=>{const b=e.target.closest('[data-swap],[data-usefrz]');if(!b)return;
   if(b.dataset.swap){swapNight(b.dataset.swap);return}
   const d=b.dataset.usefrz,f=freePortion();if(!f)return;putNight(d,{text:f.name,auto:'frz',fz:f.id});const ch=mend();saveLocal();render();renderMeals();$('mMsg').textContent=`${wdName(d)} is now ${f.name} from the freezer. ${mendMsg(ch)}`});
@@ -1442,7 +1525,7 @@ function renderPrefs(){const p=MP(),wd=workOpts(),chips=(k,L,v)=>L.map(([x,l])=>
   const F=[1,2,3,4,5,6,7,8].map(n=>[n,n===8?'8+':String(n)]);$('mpN').innerHTML=chips('n',F,p.n);$('mpAskN').innerHTML=chips('n',F,p.n);
   $('mpCook').innerHTML=chips('cook',[['less','As little as possible'],['other','About every other day'],['most','Most days']],p.cook);
   $('mpKeep').innerHTML=chips('keep',[[1,'Next day only'],[2,'2 days'],[3,'3 days'],[4,'4 days']],p.keep);
-  $('mpFree').checked=p.free;if(document.activeElement!==$('mpAvoid'))$('mpAvoid').value=p.avoid;
+  $('mpFill').checked=!S().hideFill;$('mpFree').checked=p.free;if(document.activeElement!==$('mpAvoid'))$('mpAvoid').value=p.avoid;
   $('schWd').innerHTML=[['left','Leftovers'],['frz','Freezer meals'],['quick','Quick meals'],['slow','Slow cooker']].map(([k,l])=>`<button class="chip ${wd[k]?'on':''}" data-schwdo="${k}" aria-pressed="${!!wd[k]}">${l}</button>`).join('');
   $('mpSum').innerHTML=p.n?`Cooking for ${p.n===8?'8 or more':p.n} · <button class="lnk" data-go="mealprefs">Meal settings</button>`:'<button class="lnk" data-go="mealprefs">Meal settings</button>';
   $('mRedo').style.display=futureAuto().length?'':'none';renderFillRow()}
@@ -1450,6 +1533,7 @@ function setMP(p){setS({mp:{...MP(),...p}});renderPrefs();$('mpMsg').textContent
 document.addEventListener('click',e=>{const b=e.target.closest('[data-mp]');if(!b)return;const k=b.dataset.mp,v=b.dataset.v2;setMP({[k]:k==='cook'?v:+v});
   if(k==='keep'){const ch=mend();saveLocal();render();renderMeals();if(ch.length)$('mpMsg').textContent=`Saved. ${dayList(ch)} changed to fit. For a whole new plan, tap Redo my plan in Meals.`}
   if(k==='n'){$('mpAsk').style.display='none';if(mpThen){const f=mpThen;mpThen=null;f()}}});
+$('mpFill').addEventListener('change',e=>{setS({hideFill:!e.target.checked});renderPrefs();$('mpMsg').textContent='Saved.'});
 $('mpFree').addEventListener('change',e=>setMP({free:e.target.checked}));
 $('mpAvoid').addEventListener('change',e=>setMP({avoid:e.target.value.slice(0,300)}));
 
@@ -1824,7 +1908,7 @@ function choreRow(c,o={}){
 function recPills(r){return (r.starter?'<span class="pill gray">Starter recipe</span>':'')+(r.needs?'<span class="pill amb">Needs details</span>':'')+(r.source==='tiktok'?'<span class="pill gray">TikTok</span>':'')+(r.com?'<span class="pill gray">Community</span>':'')+(r.shared?'<span class="pill gray">From a friend</span>':'')+`<span class="pill">${esc(CATS[r.cat]||'Dinner')}${r.method?': '+esc(METHODS[r.method]):''}</span>`+(r.freezes?'<span class="pill gray">Freezes well</span>':'')+(r.thaw?`<span class="pill amb">Thaw ${esc(r.thaw.item)}${r.thaw.nights===2?' · 2 nights':''}</span>`:'')+((r.seasons||[]).length?`<span class="pill gray">${esc(r.seasons.map(s=>SEASONS.find(x=>x[0]===s)?.[1]).join(', '))}</span>`:'')}
 
 /* ================= render ================= */
-const MENU_ICON={sched:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v2.500l1.800 1.200"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>',notes:'<path d="M6 3.500h8.500L19 8v12.500H6zM14 3.500V8h5M9 12.500h7M9 16h5"/>',journal:'<path d="M5 5.500A2 2 0 0 1 7 3.500h12v17H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-1.500h12M9 7.500h6"/>',jobs:'<rect x="3.500" y="7.500" width="17" height="12" rx="2"/><path d="M9 7.500V5h6v2.500M3.500 12.500h17"/>',cycle:'<path d="M4 11a8 8 0 0 1 14-4.500L20 8.500M20 4v4.500h-4.500M20 13a8 8 0 0 1-14 4.500L4 15.500M4 20v-4.500h4.500"/>',cook:'<path d="M5 10.500h14V17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2.500 12.500H5M19 12.500h2.500M9 4v3M12 3v4M15 4v3"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',look:'<path d="M12 3.500s6.500 6.500 6.500 11a6.500 6.500 0 0 1-13 0c0-4.500 6.500-11 6.500-11z"/>',reminders:'<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>',sections:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',backup:'<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11"/>'};
+const MENU_ICON={widget:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>',sched:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v2.500l1.800 1.200"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>',notes:'<path d="M6 3.500h8.500L19 8v12.500H6zM14 3.500V8h5M9 12.500h7M9 16h5"/>',journal:'<path d="M5 5.500A2 2 0 0 1 7 3.500h12v17H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-1.500h12M9 7.500h6"/>',jobs:'<rect x="3.500" y="7.500" width="17" height="12" rx="2"/><path d="M9 7.500V5h6v2.500M3.500 12.500h17"/>',cycle:'<path d="M4 11a8 8 0 0 1 14-4.500L20 8.500M20 4v4.500h-4.500M20 13a8 8 0 0 1-14 4.500L4 15.500M4 20v-4.500h4.500"/>',cook:'<path d="M5 10.500h14V17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2.500 12.500H5M19 12.500h2.500M9 4v3M12 3v4M15 4v3"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',look:'<path d="M12 3.500s6.500 6.500 6.500 11a6.500 6.500 0 0 1-13 0c0-4.500 6.500-11 6.500-11z"/>',reminders:'<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>',sections:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',backup:'<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11"/>'};
 function menuList(a){const st=S(),sec=st.sec||{};
   a=a.filter(([v])=>!(v==='goals'&&sec.goals===false)&&!(v==='notes'&&sec.notes===false));
   if(PERSONAL)return a;
@@ -1840,7 +1924,7 @@ function render(){
   renderNext();
   // thaw
   const th=thawFor(vd);
-  $('lThaw').innerHTML=list(th,x=>{const dn=!!items.get(x.id)?.done;return `<div class="row ${dn?'done':''}"><button class="chk ${dn?'on':''}" data-thaw="${esc(x.id)}" aria-label="Thawed" ${ro?'disabled':''}></button><div class="txt"><b>${esc(x.item)}</b><div class="meta">For ${esc(wdName(x.meal))}'s ${esc(x.recipe)}${x.nights===2?' · needs 2 nights':''}</div></div></div>`});
+  $('lThaw').innerHTML=list(th,x=>{const dn=!!items.get(x.id)?.done;return `<div class="row ${dn?'done':''}"><button class="chk ${dn?'on':''}" data-thaw="${esc(x.id)}" aria-label="Thawed" ${ro?'disabled':''}></button><div class="txt"><b>${esc(x.item)}</b><div class="meta">For ${esc(wdName(x.meal))}'s ${esc(x.recipe)}${x.nights===2?' · needs 2 nights':''}</div></div>${ro||vd<t0?'':`<button class="del" data-thawx="${esc(x.id)}" aria-label="Remove this reminder">×</button>`}</div>`});
   // schedule
   const sl=slotsFor(vd),ev=eventsOn(vd),vT=todosFor(vd);
   const sched=[...ev.map(x=>({k:x.allDay?-1:(x.begin<parse(vd).getTime()?0:new Date(x.begin).getHours()*60+new Date(x.begin).getMinutes()),h:eventRow(x,vd,ro)})),
@@ -1861,7 +1945,7 @@ function render(){
     return (pe&&pe.note&&!(tg&&/\bfreeze\b/i.test(pe.note))?`<div class="meta">${esc(pe.note)}</div>`:'')+(tg?`<div>${tg}</div>`:'')};
   const frzBtn=(k,t)=>{if(k!=='d'||vd!==t0||/^Leftovers/.test(t))return'';const nm=t.split(' + ')[0],r=recipeByName(nm),m=items.get(mealId(vd,'d'));if(!r||!r.freezes||(m&&m.fz))return'';const f=items.get(frzId(r.name));
     return `<div style="margin-top:6px"><button class="btn2 small" data-frzadd="${esc(r.name)}">${SNOW}Froze a portion</button> <span class="meta">${f&&frzN(f)?plural(frzN(f),'portion')+' in the freezer':''}</span></div>`};
-  $('lMealsToday').innerHTML=list(ml,([k,l,t])=>`<div class="row mrow"><div class="txt"><b class="l">${l}</b>${linked(t)}${note(k)}${frzBtn(k,t)}</div></div>`,'No meals planned. Plan them in the Meals tab.');
+  $('lMealsToday').innerHTML=list(ml,([k,l,t])=>`<div class="row mrow"><div class="txt"><b class="l">${l}</b>${linked(t)}${note(k)}${frzBtn(k,t)}</div>${vd<t0?'':`<button class="del" data-mdel="${vd}" data-slotk="${k}" aria-label="Remove ${l.toLowerCase()}">×</button>`}</div>`,'No meals planned. Plan them in the Meals tab.');
   // jobs + coming up (today only)
   const JB=jobs(),nNew=JB.filter(j=>j.status==='new').length,nAp=JB.filter(j=>j.status==='applied').length,nSk=JB.filter(j=>j.status==='skip').length;
   const topJobs=JB.filter(j=>j.status==='new').sort((a,b)=>(b.match??-1)-(a.match??-1)).slice(0,3);
@@ -1885,13 +1969,9 @@ function render(){
   // home tab
   $('lChores').innerHTML=list(C,c=>choreRow(c,{edit:true}),'Add chores like laundry, trash or changing the sheets.');
   const I=inv();let lastSec='';
-  $('lInv').innerHTML=I.length?I.map(v=>{const low=(v.have||0)<(v.par||0);const hd=v.sec!==lastSec?`<div class="secH">${esc(v.sec)}</div>`:'';lastSec=v.sec;return hd+`<div class="row"><div class="txt"><button class="lnk" style="font-size:16px;padding:0;color:var(--ink)" data-iedit="${esc(v.id)}">${esc(v.name)}</button><div class="meta">Keep at least ${v.par}</div>${low?`<span class="pill amb">Low · buy ${v.par-v.have}</span>`:''}</div><div class="cnt"><button data-inv="${esc(v.id)}" data-n="-1" aria-label="One less ${esc(v.name)}">−</button><b>${v.have||0}</b><button data-inv="${esc(v.id)}" data-n="1" aria-label="One more ${esc(v.name)}">+</button></div><button class="del" data-del="${esc(v.id)}" aria-label="Delete item">×</button></div>`}).join(''):'<div class="empty">Add things you keep stocked, like paper towels or dog food.</div>';
+  $('lInv').innerHTML=I.length?I.map(v=>{const low=(v.have||0)<(v.par||0);const hd=v.sec!==lastSec?`<div class="secH">${esc(secName(v.sec))}</div>`:'';lastSec=v.sec;return hd+`<div class="row"><div class="txt"><button class="lnk" style="font-size:16px;padding:0;color:var(--ink)" data-iedit="${esc(v.id)}">${esc(v.name)}</button><div class="meta">Keep at least ${v.par}</div>${low?`<span class="pill amb">Low · buy ${v.par-v.have}</span>`:''}</div><div class="cnt"><button data-inv="${esc(v.id)}" data-n="-1" aria-label="One less ${esc(v.name)}">−</button><b>${v.have||0}</b><button data-inv="${esc(v.id)}" data-n="1" aria-label="One more ${esc(v.name)}">+</button></div><button class="del" data-del="${esc(v.id)}" aria-label="Delete item">×</button></div>`}).join(''):'<div class="empty">Add things you keep stocked, like paper towels or dog food.</div>';
   // shopping list
-  const GR=all('grocery').sort((a,b)=>SECS.indexOf(a.sec||'Grocery')-SECS.indexOf(b.sec||'Grocery')||(a.done-b.done)||a.created-b.created);lastSec='';
-  $('grActs').style.display=GR.length?'':'none';
-  $('lGro').innerHTML=GR.length?GR.map(g=>{const s=g.sec||'Grocery',hd=s!==lastSec?`<div class="secH">${esc(s)}</div>`:'';lastSec=s;return hd+`<div class="row ${g.done?'done':''}"><button class="chk ${g.done?'on':''}" data-gro="${esc(g.id)}" aria-label="Got it"></button><div class="txt"><b>${esc(g.text)}</b>${g.qty>1?` <span class="meta">× ${g.qty}</span>`:''}${g.invId?'<div class="meta">From house inventory</div>':''}</div><button class="del" data-del="${esc(g.id)}" aria-label="Delete">×</button></div>`}).join(''):'<div class="empty">Your shopping list is empty.</div>';
-  const openShop=GR.filter(g=>!g.done).length;
-  $('tShop').textContent=openShop?plural(openShop,'item')+' to buy':'Nothing to buy';
+  renderShop();renderAte();if(document.querySelector('section[data-v="kitchen"].on'))renderKitchen();
   // recipes
   const RC=recipes(),nNeed=RC.filter(r=>r.needs).length;$('tRec').textContent=plural(RC.length,'recipe')+(nNeed?' · '+nNeed+' need details':'');
   const fq=$('rFind').value.trim().toLowerCase();
@@ -1917,12 +1997,12 @@ function render(){
   if(document.activeElement!==$('sJobGoal'))$('sJobGoal').value=st.jobGoal;
   // more menu
   const tn=THEMES[st.theme]||THEMES.pink;
-  const menu=menuList([['goals','Goals',`${W.filter(g=>g.done).length} of ${W.length} weekly goals done`],['notes','Notes',N.length?plural(N.length,'note'):'Jot things down'],['journal','Journal & mood',st.jPin&&!jOpen?'Locked':(e?.mood||e?.text?'Written today':'Write today\'s entry')],...(st.showJobs?[['jobs','Job hunt',`${plural(nNew,'new job')} · ${appliedToday()} applied today`]]:[]),...(st.showCycle?[['cycle','Work cycle',st.plan?'Week '+(Math.floor(cycIdx(t0)/7)+1)+' of 4 · '+workLine(t0):'Off']]:[]),['calendar','Calendar',calOK()?'Connected · '+plural(calCals.length,'calendar'):(AND?'Show your events on Today':'Works in the installed app')],...cookMenu(),['look','Color theme',tn.name+' '+(st.style==='pastel'?'pastel':'jewel')+' · '+({system:'Match phone',light:'Light',dark:'Dark'})[st.mode]],['reminders','Reminders',AND?'Notifications and nudges':'Add alerts to your phone\'s calendar'],['backup','Privacy & backup','Save or restore your data'],['sections','Sections','Choose what shows in the app']]);
-  $('menu').innerHTML=[['Planning',v=>!['calendar','reminders','look','sections','backup'].includes(v)],['Settings',v=>['calendar','reminders','look','sections'].includes(v)],['Privacy',v=>v==='backup']].map(([h,f])=>{const M=menu.filter(m=>f(m[0]));return M.length?`<h2>${h}</h2><div class="card menu">${M.map(([v,t,s])=>`<button data-go="${v}"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MENU_ICON[v]||''}</svg></span><span class="x"><b>${t}</b><span>${esc(s)}</span></span><i>›</i></button>`).join('')}</div>`:''}).join('');
+  const menu=menuList([['goals','Goals',`${W.filter(g=>g.done).length} of ${W.length} weekly goals done`],['notes','Notes',N.length?plural(N.length,'note'):'Jot things down'],['journal','Journal & mood',st.jPin&&!jOpen?'Locked':(e?.mood||e?.text?'Written today':'Write today\'s entry')],...(st.showJobs?[['jobs','Job hunt',`${plural(nNew,'new job')} · ${appliedToday()} applied today`]]:[]),...(st.showCycle?[['cycle','Work cycle',st.plan?'Week '+(Math.floor(cycIdx(t0)/7)+1)+' of 4 · '+workLine(t0):'Off']]:[]),['calendar','Calendar',calOK()?'Connected · '+plural(calCals.length,'calendar'):(AND?'Show your events on Today':'Works in the installed app')],...cookMenu(),...(AND?[['widget','Home screen widget','Your day at a glance']]:[]),['look','Color theme',tn.name+' '+(st.style==='pastel'?'pastel':'jewel')+' · '+({system:'Match phone',light:'Light',dark:'Dark'})[st.mode]],['reminders','Reminders',AND?'Notifications and nudges':'Add alerts to your phone\'s calendar'],['backup','Privacy & backup','Save or restore your data'],['sections','Sections','Choose what shows in the app']]);
+  $('menu').innerHTML=[['Planning',v=>!['calendar','reminders','widget','look','sections','backup'].includes(v)],['Settings',v=>['calendar','reminders','widget','look','sections'].includes(v)],['Privacy',v=>v==='backup']].map(([h,f])=>{const M=menu.filter(m=>f(m[0]));return M.length?`<h2>${h}</h2><div class="card menu">${M.map(([v,t,s])=>`<button data-go="${v}"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MENU_ICON[v]||''}</svg></span><span class="x"><b>${t}</b><span>${esc(s)}</span></span><i>›</i></button>`).join('')}</div>`:''}).join('');
   // settings pages
   renderIcs();
   for(const [id,k] of [['sMorn','morn'],['sEve','eve'],['sHab','hab'],['sTask','task'],['sMeal','meal'],['sRev','rev'],['sStreak','streak'],['sThaw','thaw'],['wThaw','thaw'],['wTask','task'],['wDin','wDin'],['sCal','cal'],['sPlan','plan'],['sShowJobs','showJobs'],['sShowCycle','showCycle']])$(id).checked=!!st[k];
-  for(const [id,k] of [['sSecTasks','tasks'],['sSecMeals','meals'],['sSecHome','home'],['sSecGoals','goals'],['sSecNotes','notes']])$(id).checked=(st.sec||{})[k]!==false;
+  for(const [id,k] of [['sSecTasks','tasks'],['sSecMeals','meals'],['sSecHome','home'],['sSecGoals','goals'],['sSecNotes','notes']])$(id).checked=(st.sec||{})[k]!==false;$('sSecKit').checked=kitOn();
   document.querySelectorAll('[data-foldkey]').forEach(g=>{const f=!!(st.fold||{})[g.dataset.foldkey];g.classList.toggle('folded',f);const b=g.querySelector('.fold');if(b){b.textContent=f?'Show':'Hide';b.setAttribute('aria-expanded',String(!f))}});
   if(document.activeElement!==$('sMornT'))$('sMornT').value=st.mornT;
   if(document.activeElement!==$('sEveT'))$('sEveT').value=st.eveT;
@@ -1941,7 +2021,6 @@ function render(){
 }
 
 function renderMeals(){
-  renderFreezer();
   const s=mStart(),t0=TODAY(),st=S();
   $('mTitle').textContent=mOff===0?'This week':mOff===1?'Next week':mOff===-1?'Last week':nice(s)+' – '+nice(addDays(s,6));
   $('mSub').style.display=st.plan?'':'none';
@@ -1952,14 +2031,14 @@ function renderMeals(){
     const pn=pe&&pe.note&&(past||!/\bfreeze\b/i.test(pe.note))?pe.note:'',extra=pe&&(pe.side||pn)?`<div class="meta" style="margin:4px 0 0 6.2em">${pe.side?'+ '+esc(pe.side):''}${pe.side&&pn?' · ':''}${esc(pn)}</div>`:'';
     const mt=mealText(d,'d'),why=past?'':whyNight(d),fr=!past&&['quick','slow','easy'].includes(din(d)?.auto)&&freePortion();
     const tags=dinTags(d),more=past||!mt?'':`${tags?`<div class="why">${tags}</div>`:''}${why?`<div class="why">${esc(why)}.</div>`:''}<div class="why"><button class="lnk" data-swap="${d}" aria-label="Swap dinner for ${esc(nice(d))}">Swap</button>${fr?`<button class="lnk" data-usefrz="${d}">Use ${esc(fr.name)} from the freezer</button>`:''}</div>`;
-    const lo=!past&&ty==='left'&&capOf(addDays(d,-1)),ph=k=>k==='d'&&ty&&!past?(lo?'Leftovers: '+dinnerText(addDays(d,-1)):DTHINT[ty]):'';
-    return `<div class="mday ${d===t0?'today':past?'past':''}"><h3>${esc(nice(d))}${d===t0?' · Today':past?'<span class="pill gray">Past</span>':''}</h3>${wl}${SLOTS.filter(([k])=>k!=='s'||snack).map(([k,l])=>`<div class="slot"><label for="m-${d}-${k}">${l}</label><textarea rows="1" class="${k==='d'&&lo?'lo':''}" id="m-${d}-${k}" data-md="${d}" data-ms="${k}" placeholder="${esc(ph(k))}" autocomplete="off" enterkeyhint="done">${esc(mealText(d,k))}</textarea></div>${k==='d'?extra+more:k==='l'?lextra:''}`).join('')}${snack?'':`<button class="lnk" data-snack="${d}">+ Snack</button>`}</div>`});
+    const ph=k=>k==='d'&&ty&&!past?DTHINT[ty]:'';
+    return `<div class="mday ${d===t0?'today':past?'past':''}"><h3>${esc(nice(d))}${d===t0?' · Today':past?'<span class="pill gray">Past</span>':''}</h3>${wl}${SLOTS.filter(([k])=>k!=='s'||snack).map(([k,l])=>`<div class="slot ${mealText(d,k)?'x':''}"><label for="m-${d}-${k}">${l}</label><textarea rows="1" id="m-${d}-${k}" data-md="${d}" data-ms="${k}" placeholder="${esc(ph(k))}" autocomplete="off" enterkeyhint="done">${esc(mealText(d,k))}</textarea>${mealText(d,k)?`<button class="del" data-mdel="${d}" data-slotk="${k}" aria-label="Remove ${l.toLowerCase()} on ${esc(nice(d))}">×</button>`:''}</div>${k==='d'?extra+more:k==='l'?lextra:''}`).join('')}${snack?'':`<button class="lnk" data-snack="${d}">+ Snack</button>`}</div>`});
   // days that are already over wait behind one line, so the week starts at today
   const np=mOff===0?diffDays(s,t0):0;
   $('mWeek').innerHTML=(np?`<button class="mpast" data-mpast="1" aria-expanded="${pastOpen}"><span>Earlier this week: ${plural(np,'day')} already past</span><b>${pastOpen?'Hide':'Show'}</b></button>`:'')+cards.slice(pastOpen?0:np).join('');
   // open nights inside the planned stretch, for example after a schedule change
   {const gap=planGap();
-  $('mMsg').textContent=gap?`${plural(gap,'night')} in your plan ${gap===1?'has':'have'} no dinner. Tap Fill my plan.`:''}renderWks();renderPrefs();
+  $('mMsg').textContent=gap?`${plural(gap,'night')} in your plan ${gap===1?'has':'have'} no dinner. ${S().hideFill?'Tap ⋯, then Fill my plan':'Tap Fill my plan'}.`:''}renderWks();renderPrefs();
   growAll();
 }
 let curRecipe='';
@@ -2079,7 +2158,7 @@ async function ocrRead(files){
 function ocrPick(add){if(ocrBusy)return;ocrAppend=add;const i=$('ocrIn');i.value='';i.click()}
 $('ocrIn').addEventListener('change',e=>ocrRead([...e.target.files]));
 let syncT=0;
-function syncSoon(){clearTimeout(syncT);syncT=setTimeout(()=>{try{if(AND&&AND.setReminders)AND.setReminders(JSON.stringify(buildReminders()))}catch(e){}},800)}
+function syncSoon(){clearTimeout(syncT);syncT=setTimeout(()=>{try{if(AND&&AND.setReminders)AND.setReminders(JSON.stringify(buildReminders()))}catch(e){}try{if(AND&&AND.setWidget)AND.setWidget(JSON.stringify(widgetData()))}catch(e){}},800)}
 function permUI(){
   if(!AND){$('permText').textContent='Reminders work once the app is installed on your phone.';$('permBtn').style.display='none';$('testBtn').style.display='none';return}
   const s=AND.notifyStatus?AND.notifyStatus():'unknown';
@@ -2096,21 +2175,21 @@ window.onCalendarStatus=()=>{loadCalendar();render();syncSoon()};
 window.onSystemTheme=reTheme;
 
 /* ================= navigation ================= */
-const PARENT={freezer:'meals',gropick:'meals',sched:'more',sections:'more',jentry:'more',recipes:'meals',recipe:'meals',shop:'meals',mealprefs:'meals',comrec:'meals',goals:'more',notes:'more',journal:'more',jobs:'more',calendar:'more',cycle:'more',look:'more',reminders:'more',backup:'more'};
-const TITLE={today:'Today',plan:'Tasks',meals:'Meals',home:'Home',more:'More',goals:'Goals',notes:'Notes',journal:'Journal & mood',jentry:'Journal & mood',jobs:'Job hunt',calendar:'Calendar',cycle:'Work cycle',look:'Color theme',reminders:'Reminders',backup:'Privacy & backup',sched:'My schedule',mealprefs:'Meal settings',sections:'Sections',setup:APP};
-const BACKTO={mealprefs:'meals',recipe:'recipes',comrec:'recipes',jentry:'journal'};
+const PARENT={kitchen:'meals',kitlist:'meals',make:'meals',aiback:'meals',widget:'more',gropick:'meals',sched:'more',sections:'more',jentry:'more',recipes:'meals',recipe:'meals',shop:'meals',mealprefs:'meals',comrec:'meals',goals:'more',notes:'more',journal:'more',jobs:'more',calendar:'more',cycle:'more',look:'more',reminders:'more',backup:'more'};
+const TITLE={today:'Today',plan:'Tasks',meals:'Meals',home:'Home',more:'More',goals:'Goals',notes:'Notes',journal:'Journal & mood',jentry:'Journal & mood',jobs:'Job hunt',calendar:'Calendar',cycle:'Work cycle',look:'Color theme',reminders:'Reminders',widget:'Home screen widget',backup:'Privacy & backup',sched:'My schedule',mealprefs:'Meal settings',sections:'Sections',setup:APP};
+const BACKTO={mealprefs:'meals',kitlist:'kitchen',make:'kitchen',aiback:'kitchen',recipe:'recipes',comrec:'recipes',jentry:'journal'};
 function show(v){
   if(v==='plan'&&!tasksOn())v='today';
   if(!document.querySelector(`section[data-v="${v}"]`))v='today';
   const was=!!document.querySelector('section[data-v="comrec"].on');
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
-  if(v!=='meals')mpOpen=false;closePlan();closeShare();document.body.classList.toggle('onToday',v==='today');$('hdPage').textContent=TITLE[v]||TITLE[PARENT[v]]||APP;
+  if(v!=='meals')mpOpen=false;closePlan();closeShare();closeKs();document.body.classList.toggle('onToday',v==='today');$('hdPage').textContent=TITLE[v]||TITLE[PARENT[v]]||APP;
   if(v==='journal')curTab.journal='entry';if(curTab[v])setTab(v,curTab[v]);
   document.body.classList.toggle('onMore',v==='more');const tab=PARENT[v]||v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===tab));
   document.body.classList.toggle('insetup',v==='setup');
   if(v==='setup'||v==='sched'){$(v==='setup'?'schSlotSetup':'schSlotMore').appendChild($('schEd'));$('schEd').style.display='';renderSched()}
   if(v==='setup'||v==='mealprefs'){$(v==='setup'?'mpSlotSetup':'mpSlotMore').appendChild($('mpEd'));$('mpEd').style.display='';$('mpMsg').textContent='';renderPrefs()}
-  if(v==='recipes'){if(!was)comView='mine';renderIdeas();renderCom()}if(v==='freezer')renderFreezer();if(v!=='gropick')pkFrom=v;
+  if(v==='recipes'){if(!was)comView='mine';renderIdeas();renderCom()}if(v==='kitchen'){$('kitMsg').textContent='';renderKitchen()}if(v==='kitlist'&&!kl){show('kitchen');return}if(v==='make'){$('mkMsg').textContent='';renderMake()}if(v==='shop')renderShop();if(v==='widget'){$('wgMsg').textContent='';renderWidget()}if(v!=='gropick')pkFrom=v;
   if(v==='meals'){renderMeals();requestAnimationFrame(growAll)}if(v==='reminders')permUI();if(v==='calendar'){loadCalendar();render()}
   if(v!=='recipe')curRecipe='';
   if(v!=='journal'&&v!=='jentry'&&S().jPin)jOpen=false;
@@ -2119,7 +2198,7 @@ function show(v){
   if(v==='jentry'&&S().jPin&&!jOpen){show('journal');return}
   scrollTo(0,0);
 }
-window.goBack=()=>{if(pl){closePlan();return true}if(sh){closeShare();return true}if(ad){ad==='pick'?closeAdd():renderAdd('pick');return true}const c=document.querySelector('section[data-v].on')?.dataset.v;if(BACKTO[c]){show(BACKTO[c]);return true}if(PARENT[c]){show(PARENT[c]);return true}if(c==='today'&&viewDay!==TODAY()){viewDay=TODAY();loadCalendar();render();return true}if(c&&c!=='today'){show('today');return true}return false};
+window.goBack=()=>{if(ask){closeAsk();return true}if(ks){closeKs();return true}if(pl){closePlan();return true}if(sh){closeShare();return true}if(ad){ad==='pick'?closeAdd():renderAdd('pick');return true}const c=document.querySelector('section[data-v].on')?.dataset.v;if(BACKTO[c]){show(BACKTO[c]);return true}if(PARENT[c]){show(PARENT[c]);return true}if(c==='today'&&viewDay!==TODAY()){viewDay=TODAY();loadCalendar();render();return true}if(c&&c!=='today'){show('today');return true}return false};
 function setView(d){viewDay=d;loadCalendar();render();scrollTo(0,0)}
 $('dPrev').addEventListener('click',()=>setView(addDays(viewDay,-7)));
 $('dNext').addEventListener('click',()=>setView(addDays(viewDay,7)));
@@ -2136,7 +2215,13 @@ const wdSet=(id,days)=>$(id).querySelectorAll('button').forEach(b=>b.classList.t
 wdPicker('rtDays');wdPicker('cDays');
 $('rSeasons').innerHTML=SEASONS.map(([k,l])=>`<button type="button" class="chip" data-season="${k}">${l}</button>`).join('');
 $('rSeasons').addEventListener('click',e=>{const b=e.target.closest('button');if(b)b.classList.toggle('on')});
-$('grSec').innerHTML=$('iSec').innerHTML=SECS.map(s=>`<option>${s}</option>`).join('');
+// house supplies, so paper towels never land with the food
+const HOUSE=[['Pet',/\b(dog|cat|puppy|kitten|pet)\b.*\b(food|treats?|litter|toys?|pads?)\b|\blitter\b/],['Laundry',/detergent|fabric softener|dryer sheet|bleach|stain remover|laundry/],
+ ['Bathroom',/toilet|tissue|kleenex|shampoo|conditioner|body wash|hand soap|bar soap|toothpaste|toothbrush|floss|deodorant|razor|lotion|cotton|q.?tips?|tampon|\bpads\b|band.?aid/],
+ ['Kitchen',/paper (towel|plate|cup)|napkin|(trash|garbage|storage|sandwich|freezer|ziploc|zip.?top) bag|dish|sponge|\bfoil\b|plastic wrap|parchment|cleaner|wipes|\bsoap\b|batter(y|ies)$|light ?bulb|candle|air freshener|coffee filter/]];
+const houseSec=t=>(HOUSE.find(([,re])=>re.test(String(t).toLowerCase()))||[])[0]||'';
+const secName=s=>s==='Kitchen'?'Kitchen supplies':s;
+$('iSec').innerHTML=SECS.map(s=>`<option value="${s}">${secName(s)}</option>`).join('');
 
 $('fTask').addEventListener('submit',e=>{e.preventDefault();const v=val('tText');if(!v)return;addTask({text:v,due:$('tDue').value||($('tTime').value?TODAY():''),time:$('tTime').value,pri:$('tPri').value});$('tText').value='';$('tTime').value='';$('tPri').value='2';$('tDue').value='';tOpen()});
 // date, time and priority show once you start a to-do
@@ -2192,12 +2277,9 @@ $('fLong').addEventListener('submit',e=>{e.preventDefault();const v=val('lText')
 $('grAll').addEventListener('click',()=>{all('grocery').filter(g=>!g.done).forEach(g=>toggleGrocery(g.id));$('grMsg').textContent=''});
 let groWipeArm=0;$('grWipe').addEventListener('click',()=>{const b=$('grWipe');if(Date.now()-groWipeArm>4000){groWipeArm=Date.now();b.textContent='Tap again to clear everything';setTimeout(()=>{b.textContent='Clear list'},4000);return}
   groWipeArm=0;b.textContent='Clear list';let n=0;all('grocery').forEach(g=>{items.delete(g.id);n++});saveLocal();render();$('grMsg').textContent=n?'Cleared '+plural(n,'item')+'.':'The list was already empty.'});
-$('pkList').addEventListener('click',e=>{const r=e.target.closest('[data-pk]');if(!r)return;const c=PK.c[+r.dataset.pk];c.on=!c.on;renderPicker()});
-$('pkAll').addEventListener('click',()=>{PK.c.forEach(c=>c.on=true);renderPicker()});
-$('pkNone').addEventListener('click',()=>{PK.c.forEach(c=>c.on=false);renderPicker()});
-$('pkAdd').addEventListener('click',()=>{const sel=PK.c.filter(c=>c.on);const n=addGroceries(sel);show(pkFrom==='gropick'?'meals':pkFrom);flash(n?'Added '+plural(n,'item')+' to your shopping list.':'Nothing was added.')});
+$('pkAdd').addEventListener('click',()=>{const n=addGroceries(PK.c.filter(c=>c.st==='buy'));show(pkFrom==='gropick'?'meals':pkFrom);if(n)flash('Added '+plural(n,'item')+' to your shopping list.')});
 for(const id of ['pkCancel','pkBack'])$(id).addEventListener('click',()=>show(pkFrom==='gropick'?'meals':pkFrom));
-$('fGro').addEventListener('submit',e=>{e.preventDefault();const v=val('grText');if(!v)return;addGroceries([v],$('grSec').value);$('grText').value=''});
+$('fGro').addEventListener('submit',e=>{e.preventDefault();const v=val('grText');if(!v)return;addGroceries([v],houseSec(v)||'Grocery');$('grText').value=''});
 $('grClear').addEventListener('click',()=>{all('grocery').filter(g=>g.done).forEach(g=>items.delete(g.id));saveLocal();render()});
 let jT=0;
 $('jText').addEventListener('input',()=>{jGrow();clearTimeout(jT);jT=setTimeout(()=>saveJournal({text:$('jText').value.slice(0,20000)},true),600)});
@@ -2280,17 +2362,17 @@ $('mWeek').addEventListener('click',e=>{if(e.target.closest('[data-mpast]')){pas
 $('mPrev').addEventListener('click',()=>{mOff--;renderMeals()});
 $('mNext').addEventListener('click',()=>{mOff++;renderMeals()});
 $('mCopy').addEventListener('click',()=>{const s=mStart();let n=0;for(let i=0;i<7;i++)for(const [k] of SLOTS){const d=addDays(s,i),src=mealText(addDays(d,-7),k),o=items.get(mealId(addDays(d,-7),k));if(src&&!mealText(d,k)){items.set(mealId(d,k),{id:mealId(d,k),kind:'meal',date:d,slot:k,text:src,...(o&&o.auto==='left'&&o.src?{auto:'left',lv:level(d),src:addDays(o.src,7),...(o.frozen?{frozen:true}:{})}:{})});n++}}mend();saveLocal();render();renderMeals();$('mMsg').textContent=n?'Copied '+plural(n,'meal')+' into empty slots.':'Nothing to copy from the week before.'});
-$('mGro').addEventListener('click',()=>{const s=mStart(),ing=[],miss=new Set();for(let i=0;i<7;i++)for(const [k] of SLOTS){const d=addDays(s,i),t=mealText(d,k);if(!t)continue;const e=fromPlan(d,k)?planEntry(d,k):null;if(e&&e.noShop)continue;const mi=items.get(mealId(d,k));if(d<TODAY()||mi&&(mi.fz||['left','easy','free'].includes(mi.auto)))continue;
-  [t,e&&e.side].filter(Boolean).forEach(name=>{if(/^Leftovers/i.test(name))return;const r=recipeByName(name);if(r)for(let z=mi&&mi.x2?2:1;z--;)ing.push(...r.ingredients.filter(x=>!(e&&e.have||[]).some(h=>x.toLowerCase().includes(h))));else miss.add(name)})}
+$('mGro').addEventListener('click',()=>{const {ing,miss}=planIngs(mStart(),7);
   if(!ing.length){$('mMsg').textContent=miss.size?'No saved recipes for this week\'s meals: '+[...miss].join(', ')+'.':'No meals with recipes this week.';return}
-  openPicker(ing,(mOff===0?"This week's":"That week's")+' meals'+(miss.size?'. No recipe saved for: '+[...miss].join(', '):''))});
+  openPicker(ing,(mOff===0?"For this week's":"For that week's")+' meals'+(miss.size?'. No recipe saved for: '+[...miss].join(', '):''))});
 let mClearArm=0;
-$('mClear').addEventListener('click',()=>{if(Date.now()-mClearArm>4000){mClearArm=Date.now();$('mClear').textContent='Tap again to clear';setTimeout(()=>$('mClear').textContent='Clear week',4000);return}const s=mStart();for(let i=0;i<7;i++)for(const [k] of SLOTS){const d=addDays(s,i),id=mealId(d,k);items.delete(id);if(planEntry(d,k))items.set(id,{id,kind:'meal',date:d,slot:k,text:'',skip:true})}mend();saveLocal();render();renderMeals();mClearArm=0;$('mClear').textContent='Clear week';$('mMsg').textContent='Week cleared.'});
+$('mClear').addEventListener('click',()=>{if(Date.now()-mClearArm>4000){mClearArm=Date.now();$('mClear').textContent='Tap again to clear';setTimeout(()=>$('mClear').textContent='Clear week',4000);return}const s=mStart();for(let i=0;i<7;i++)for(const [k] of SLOTS){const d=addDays(s,i),id=mealId(d,k);had=!!mealText(d,k);items.delete(id);if((had&&inSeason(d))||planEntry(d,k))items.set(id,{id,kind:'meal',date:d,slot:k,text:'',skip:true})}mend();saveLocal();render();renderMeals();mClearArm=0;$('mClear').textContent='Clear week';$('mMsg').textContent='Week cleared.'});
 // settings
 for(const [id,k] of [['sMorn','morn'],['sEve','eve'],['sHab','hab'],['sTask','task'],['sMeal','meal'],['sRev','rev'],['sStreak','streak'],['sThaw','thaw'],['wThaw','thaw'],['wTask','task'],['wDin','wDin']])$(id).addEventListener('change',e=>{setS({[k]:e.target.checked});$('remMsg').textContent='Saved.'});
 $('sCal').addEventListener('change',e=>setS({cal:e.target.checked}));
 $('sShowJobs').addEventListener('change',e=>setS({showJobs:e.target.checked}));
 for(const [id,k] of [['sSecTasks','tasks'],['sSecMeals','meals'],['sSecHome','home'],['sSecGoals','goals'],['sSecNotes','notes']])$(id).addEventListener('change',e=>setS({sec:{...(S().sec||{}),[k]:e.target.checked}}));
+$('sSecKit').addEventListener('change',e=>setKit({on:e.target.checked,hide:!e.target.checked}));
 $('sShowCycle').addEventListener('change',e=>setS({showCycle:e.target.checked}));
 $('sPlan').addEventListener('change',e=>{setS({plan:e.target.checked});renderMeals()});
 $('sCycStart').addEventListener('change',e=>{if(e.target.value){setS({cycStart:e.target.value});refit();render();renderMeals()}});
@@ -2311,7 +2393,12 @@ document.addEventListener('click',e=>{
   else if(d.gro)toggleGrocery(d.gro);
   else if(d.slot)toggleSlot(d.slot,d.d,+d.i);
   else if(d.hday)toggleDay(d.hday,d.d);
-  else if(d.thaw){const x=items.get(d.thaw);if(x)del(d.thaw);else put({id:d.thaw,kind:'thaw',done:true,date:TODAY()})}
+  else if(d.thaw){const x=items.get(d.thaw);if(x&&x.done){if(x.mv){if(x.mv.was)items.set(x.mv.was.id,x.mv.was);if(x.mv.prev)items.set(x.mv.id,x.mv.prev);else items.delete(x.mv.id)}del(d.thaw)}
+    else{const th=thawFor(viewDay).find(y=>y.id===d.thaw),f=th&&th.fk&&foods().find(y=>y.frozen&&y.lbs&&foodOpts(th.item).some(o=>o.key===y.key));let mv; // thawed meat moves to the fridge side of Kitchen
+      if(f){const n=f.lb!=null&&th.lb&&th.lb<f.lb-.05?th.lb:null;if(n)items.set(f.id,{...f,lb:f.lb-n});else items.delete(f.id);mv={...kitAdd(f.name,{frozen:false,lb:n||f.lb||0}),was:f}}
+      put({id:d.thaw,kind:'thaw',done:true,date:TODAY(),...(mv?{mv}:{})})}}
+  else if(d.thawx){const th=thawFor(viewDay).find(y=>y.id===d.thawx);if(th){put({id:th.id,kind:'thaw',off:true,item:th.item,date:TODAY()});flash('Reminder removed.')}}
+  else if(d.mdel){setMeal(d.mdel,d.slotk,'');renderMeals();flash('Removed. It stays empty until you add something or tap Fill my plan.')}
   else if(d.del){const x=items.get(d.del);if(x&&['habit','note','recipe','chore','inv'].includes(x.kind)){if(b.dataset.armed!=='1'){b.dataset.armed='1';b.textContent='?';b.setAttribute('aria-label','Tap again to delete');setTimeout(()=>{if(b.isConnected){b.dataset.armed='';b.textContent='×'}},3000);return}}del(d.del)}
   else if(d.tab){const [v,k]=d.tab.split(':');if(!document.querySelector(`section[data-v="${v}"].on`))show(v);setTab(v,k)}
   else if(d.vday)setView(d.vday);
@@ -2552,7 +2639,7 @@ function restoreText(t){
     if(d&&(d.type==='life-manager-recipes'||Array.isArray(d.recipes))){const m=importRecipes(d.recipes,d.replace);show('recipes');$('rMsg2').textContent=m;return}
     const arr=Array.isArray(d)?d:d.items;if(!Array.isArray(arr))throw 0;
     const m=new Map();arr.forEach(x=>{if(x&&typeof x.id==='string'&&KINDS.includes(x.kind))m.set(x.id,x)});
-    items=m;migrate();saveLocal();reTheme();render();renderMeals();say('Restored '+plural(m.size,'item')+' from backup.');
+    items=m;migrate();settle();saveLocal();reTheme();render();renderMeals();say('Restored '+plural(m.size,'item')+' from backup.');
   }catch(err){say('That file is not a '+APP+' backup.')}
 }
 $('bExport').addEventListener('click',()=>{
@@ -2612,14 +2699,379 @@ function handleLaunch(o){
 }
 window.onLaunch=o=>{try{handleLaunch(typeof o==='string'?JSON.parse(o):o)}catch(e){}};
 
+/* ================= Kitchen: food at home =================
+   A food is {kind:'food',key,name,g,days,lbs,lb,frozen,got}. Only meat has pounds (lb null = amount not set);
+   everything else is have it or don't. got = the day it came home ('' = unknown). Raw frozen food is a food
+   with frozen:true; cooked and frozen meals stay in 'frzm'. Nothing here nags until Kitchen is turned on. */
+// name, group, days it stays fresh (0 = keeps), words that mean it, extras. First match wins, so specific ones come first.
+const FOODS=[
+ ['Broth','pantry',0,/\b(broth|stock|bouillon)\b/],['Cream of chicken soup','pantry',0,/cream of \w+|condensed .*soup/],
+ ['Ranch mix','pantry',0,/ranch.*(mix|packet|seasoning)/],['Italian dressing mix','pantry',0,/italian dressing/],['Ranch dressing','pantry',0,/ranch/],
+ ['Taco seasoning','pantry',0,/(taco|fajita|chili) seasoning|seasoning.*(taco|chili)/],
+ ['Sloppy joe sauce','pantry',0,/sloppy joe/],['Pizza sauce','pantry',0,/pizza sauce/],['Tomato paste','pantry',0,/tomato paste/],['Tomato sauce','pantry',0,/tomato sauce/],
+ ['Pasta sauce','pantry',0,/marinara|(pasta|spaghetti|alfredo) sauce/],['Canned tuna','pantry',0,/tuna/],
+ ['Frozen meatballs','pantry',0,/meatball/,{fz:1}],['Frozen hash browns','pantry',0,/hash ?brown/,{fz:1}],['Frozen peas and carrots','pantry',0,/peas/,{fz:1}],
+ ['Tortellini','dairy',14,/tortellini|ravioli/],['Egg noodles','pantry',0,/egg noodle/],['Peanut butter','pantry',0,/peanut butter/],
+ ['Ground turkey','meat',2,/ground turkey/],['Ground beef','meat',2,/ground (beef|chuck|round|meat)|hamburger( meat)?$/],
+ ['Italian sausage','meat',2,/(italian|ground|breakfast) sausage/],['Smoked sausage','meat',7,/smoked sausage|kielbasa|andouille|polska|^sausage/,{each:.8}],
+ ['Cooked chicken','meat',3,/(rotisserie|cooked|canned|leftover|shredded) chicken|chicken nugget|chicken pattie/,{lbs:0}],
+ ['Whole chicken','meat',2,/whole chicken/,{each:4}],['Chicken thighs','meat',2,/chicken (thigh|leg|drumstick)/,{each:.3}],
+ ['Chicken breast','meat',2,/chicken (breast|tender|cutlet|strip)|\bchicken$/,{each:.5}],
+ ['Shrimp','meat',2,/shrimp|prawn/],['Salmon','meat',2,/salmon/,{each:.4}],['White fish','meat',2,/tilapia|\bcod\b|haddock|white fish|^fish|fish fillet/,{each:.4}],
+ ['Stew beef','meat',2,/stew (meat|beef)|beef stew/],['Chuck roast','meat',4,/(chuck|pot|beef|rump) roast/,{each:3}],
+ ['Beef strips','meat',2,/beef strip|stir.?fry beef|beef for stir/],['Steak','meat',4,/steak|sirloin|flank/,{each:.6}],
+ ['Pork shoulder','meat',4,/pork (shoulder|butt|roast)/,{each:3}],['Pork chops','meat',4,/pork chop/,{each:.5}],
+ ['Pepperoni','meat',14,/pepperoni(?!cini)/,{lbs:0}],['Bacon','meat',7,/\bbacon\b/,{lbs:0}],['Ham','meat',5,/\bham\b/,{lbs:0}],['Deli meat','meat',5,/\bdeli\b|salami|lunch ?meat|sliced turkey/,{lbs:0}],
+ ['Eggs','dairy',28,/\beggs?\b/],['Coconut milk','pantry',0,/(coconut|evaporated|condensed) milk/],['Milk','dairy',7,/\bmilk\b|buttermilk/],
+ ['Sour cream','dairy',12,/sour cream/],['Cream cheese','dairy',14,/cream cheese/],['Heavy cream','dairy',10,/heavy.*cream|whipping cream|half.and.half|^cream$/],
+ ['Parmesan','dairy',30,/parmesan/],['Mozzarella','dairy',14,/mozzarella/],['Ricotta or cottage cheese','dairy',7,/ricotta|cottage cheese/],
+ ['Sliced cheese','dairy',21,/sliced cheese|cheese slice|american cheese|provolone|swiss/],['Shredded cheese','dairy',14,/cheddar|colby|monterey|velveeta|\bcheese\b/],
+ ['Yogurt','dairy',10,/yogurt/],['Butter','dairy',60,/\bbutter\b|margarine/],
+ ['Green onions','veg',7,/(green|spring) onion|scallion/],['Onions','veg',30,/\bonions?\b(?! (powder|soup))/],['Garlic','veg',60,/\bgarlic\b(?! (powder|salt))/],
+ ['Pepperoncini','pantry',0,/pepperoncini/],['Canned tomatoes','pantry',0,/(canned|crushed|stewed|ro.?tel).*tomato|ro.?tel/],['Kidney or pinto beans','pantry',0,/(kidney|pinto|chili).*beans?/],
+ ['Black beans','pantry',0,/black beans?/],['White beans','pantry',0,/(white|cannellini|northern|navy).*beans?/],['Refried beans','pantry',0,/refried/],['Canned corn','pantry',0,/\bcorn\b(?! (flake|bread|tortilla|starch|syrup))/],
+ ['Bell peppers','veg',7,/(bell|green|red|yellow|sweet) peppers?(?! flake)|^peppers$/],['Sweet potatoes','veg',21,/sweet potato/],['Potatoes','veg',21,/potato/],
+ ['Carrots','veg',21,/carrot/],['Celery','veg',14,/celery(?! (salt|seed))/],['Spinach','veg',5,/spinach/],['Broccoli','veg',5,/broccoli/],['Coleslaw mix','veg',6,/coleslaw/],['Cabbage','veg',14,/cabbage/],
+ ['Lettuce','veg',6,/lettuce|romaine|salad mix|spring mix/],['Tomatoes','veg',6,/tomato/],['Mushrooms','veg',6,/mushroom/],['Green beans','veg',6,/green beans?/],['Zucchini','veg',6,/zucchini|squash/],['Asparagus','veg',4,/asparagus/],
+ ['Cucumber','veg',6,/cucumber/],['Avocado','veg',4,/avocado/],['Cilantro','veg',6,/cilantro/],['Lemons','veg',21,/\blemons?\b(?! pepper)/],['Limes','veg',21,/\blimes?\b/],['Apples','veg',28,/apple/],['Bananas','veg',5,/banana(?!s? pepper)/],['Berries','veg',4,/berr(y|ies)/],
+ ['Tortillas','pantry',14,/tortilla(?! chip)/],['Breadcrumbs','pantry',0,/bread ?crumb|panko/],['Buns or rolls','pantry',7,/\bbuns?\b|\brolls?\b/],['Bread','pantry',7,/\bbread\b/],
+ ['Rice','pantry',0,/\brice\b(?! (vinegar|wine|noodle|krispies))/],['Pasta','pantry',0,/pasta|spaghetti|penne|\bziti\b|rotini|macaroni|noodle|linguine|fettuccine|angel hair|rigatoni/],
+ ['Salsa','pantry',0,/salsa/],['Soy sauce','pantry',0,/soy sauce/],['Teriyaki sauce','pantry',0,/teriyaki/],['BBQ sauce','pantry',0,/barbecue|\bbbq\b/],['Mayo','pantry',0,/\bmayo/],['Ketchup','pantry',0,/ketchup/],['Mustard','pantry',0,/mustard(?! (powder|seed))/],
+ ['Worcestershire sauce','pantry',0,/worcestershire/],['Honey','pantry',0,/\bhoney\b/],['Brown sugar','pantry',0,/brown sugar/],['Sugar','pantry',0,/\bsugar\b/],['Flour','pantry',0,/\bflour\b/]
+].map(([name,g,days,re,x])=>({key:name.toLowerCase(),name,g,days,re,lbs:g==='meat'&&!(x&&x.lbs===0),each:x?.each||0,fz:!!x?.fz}));
+const F_GROUPS=[['meat','Meat and fish'],['dairy','Dairy and eggs'],['veg','Vegetables and fruit'],['pantry','Cans, pasta and bread'],['other','Other']];
+const READY=['Eggs','Milk','Butter','Shredded cheese','Onions','Garlic','Potatoes','Pasta','Pasta sauce','Rice','Bread','Tortillas','Canned tomatoes','Black beans','Broth','Soy sauce','Ketchup','Mayo','Flour','Sugar'];
+const lbTxt=n=>fmtQ(n)+' lb';
+const cleanFood=t=>{let s=String(t).toLowerCase().replace(/\([^)]*\)/g,' ').replace(/\b(boneless|skinless|bone.in|skin.on|lean|extra|raw|large|small|medium|fresh)\b,?/g,' ').replace(/\s+/g,' ').trim();return s};
+function foodOf(text){
+  const p=parseIng(text);let t=cleanFood(p.raw);const n=numAt(t);if(n)t=t.slice(n.len);
+  const w=t.match(/^([a-z.]+)\s+/);if(w&&UNITS.some(([r])=>r.test(w[1].replace(/\.$/,'')))){const u=w[1];t=t.slice(w[0].length);if(/^cans?$/.test(u))t='canned '+t}
+  t=t.replace(/^of /,'');const a=t.split(/,|;| for | to taste/)[0].trim()||t;
+  return FOODS.find(f=>f.re.test(a))||(a!==t&&FOODS.find(f=>f.re.test(t)))||{key:p.key,name:p.base.slice(0,60),g:'other',days:0,lbs:false,each:0,fz:/^frozen /.test(t)}}
+// "chicken thighs or breasts", "ground beef or Italian sausage": either one will do
+function foodOpts(text){const t=cleanFood(text);if(!/ or /.test(t))return[foodOf(text)];
+  const chk=/chicken/.test(t),out=[];t.split(/,(?! )| or /).forEach(x=>{const y=chk&&!/chicken/.test(x)?'chicken '+x:x,f=foodOf(y);if(FOODS.includes(f)&&!out.includes(f))out.push(f)});return out.length?out:[foodOf(text)]}
+// pounds of meat in an ingredient line; 0 = can't tell
+function lbOf(line,f,amts){const a=amts||parseIng(line).amts;let n=0;
+  for(const x of a){if(x.u==='lb')n+=x.q;else if(x.u==='oz')n+=x.q/16;else if(x.u==='kg')n+=x.q*2.2}
+  if(n)return n;const s=String(line).toLowerCase();let m=s.match(/([\d.]+)(?:\s*(?:-|to)\s*[\d.]+)?\s*(?:lbs?|pounds?)\b/);if(m)return +m[1];
+  const k=a.filter(x=>['','package','can'].includes(x.u)).reduce((t,x)=>t+x.q,0);m=s.match(/([\d.]+)(?:\s*(?:-|to)\s*[\d.]+)?[\s-]*(?:oz|ounces?)\b/);if(m)return +m[1]/16*(k||1);
+  return f&&f.each&&k?k*f.each:0}
+// the four basics everyone is assumed to have; other seasonings never count as missing, but flour, sugar, rice and butter do
+const BASICS=['Oil','Salt','Pepper','Garlic powder'];
+const basicOf=k=>/\boil\b|cooking spray/.test(k)&&!/sesame/.test(k)?'Oil':/^(kosher |sea )?salt$|^salt (and|&) (black )?pepper$/.test(k)?'Salt':/^(black )?pepper$/.test(k)?'Pepper':k==='garlic powder'?'Garlic powder':'';
+const COUNTS=/^(flour|sugar|brown sugar|granulated sugar)$/;
+const kitOn=()=>S().kit?.on===true;
+const kitOut=()=>S().kit?.out||[];
+const setKit=p=>setS({kit:{...(S().kit||{}),...p}});
+const SEASON=/(seasoning|salt|pepper|spice|parsley|thyme|basil|oregano|chives?|bay leaf|bay leaves|water)$/;
+const needMemo=new WeakMap();
+// what a recipe takes, without seasonings, water and toppings
+function needsOf(r){let N=needMemo.get(r);if(N)return N;N=[];
+  for(const x of r.ingredients){if(/^(toppings?|for serving|to serve|garnish|optional)\b/i.test(x.trim())||/\b(optional|for serving|for garnish)\b/i.test(x))continue;
+    const l=x.replace(/^[A-Za-z ]{3,20}:\s*(?=\S)/,''),p=parseIng(l);if(p.skip||basicOf(p.key)||(p.staple&&!COUNTS.test(p.key))||/:$/.test(l.trim()))continue;const o=foodOpts(l);if(!FOODS.includes(o[0])&&SEASON.test(o[0].key))continue;const e=N.find(x=>x.o[0].key===o[0].key),lb=o[0].lbs?lbOf(l,o[0]):0;
+    if(e)e.lb+=lb;else N.push({o,lb,line:l})}
+  needMemo.set(r,N);return N}
+const foods=()=>all('food');
+const shelf=f=>f.frozen||!f.got||!f.days?'':addDays(f.got,f.days);
+const daysLeft=(f,d=TODAY())=>{const s=shelf(f);return s?diffDays(d,s):99};
+const useSoon=(f,d)=>daysLeft(f,d)<=1;
+// raw meat well past its fridge days is never offered for a meal
+const tooOld=(f,d)=>f.g==='meat'&&daysLeft(f,d)<-1;
+// what is still free to use on day d, after the other planned dinners take their share
+function stockAt(d,skipPlan){const L=new Map();
+  if(!kitOn())return L;
+  for(const f of foods()){if(tooOld(f,d))continue;const e=L.get(f.key)||{lb:0,left:99,name:f.name};e.lb+=f.lbs?(f.lb==null?99:f.lb):1;e.left=Math.min(e.left,daysLeft(f,d));if(f.frozen)e.fz=(e.fz||0)+(f.lb==null?99:f.lb);L.set(f.key,e)}
+  if(!skipPlan&&L.size)for(let i=0;i<14;i++){const x=addDays(TODAY(),i);if(x===d)continue;const r=cookRec(x);if(!r)continue;
+    for(const n of needsOf(r)){if(!n.o[0].lbs)continue;const h=n.o.find(o=>L.get(o.key)?.lb>0);if(h&&(L.get(h.key).fz||L.get(h.key).left>=diffDays(d||TODAY(),x)-1)){const e=L.get(h.key);e.lb-=(n.lb||1)*(din(x)?.x2?2:1);if(e.lb<=.05)L.delete(h.key)}}}
+  return L}
+// the recipe being cooked on day d (not leftovers, not from the freezer)
+function cookRec(d){const m=din(d);if(m&&(m.skip||m.fz||['left','frz','easy','free'].includes(m.auto)))return null;const t=mealText(d,'d');if(!t||/^Leftovers/i.test(t))return null;const r=recipeByName(t.split(' + ')[0]);return r&&!r.needs?r:null}
+function matchRec(r,L,x2){const o={have:[],miss:[],soon:[],short:[]};
+  for(const n of needsOf(r)){const nm=n.o[0].name,want=n.lb*(x2?2:1),h=n.o.map(k=>[k,L.get(k.key)]).find(([,e])=>e);
+    if(!h){o.miss.push({name:nm,n});continue}const [k,e]=h;
+    if(k.lbs&&want&&e.lb<want-.05){o.miss.push({name:lbTxt(want-e.lb)+' more '+k.name.toLowerCase(),n,lb:want-e.lb,k});o.short.push(e.left);if(e.left<=1)o.soon.push(k.name);continue}
+    o.have.push({k,lb:want,of:e.lb,left:e.left});if(e.left<=1)o.soon.push(k.name)}
+  return o}
+const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+function kitAdd(name,o={}){const f=foodOf(name),frozen=o.frozen??f.fz,got=o.got===undefined?TODAY():o.got;
+  const id='fd_'+f.key.replace(/[^a-z0-9]+/g,'-').slice(0,50)+(frozen?'_f':f.lbs?'_'+(got||'0'):''),old=items.get(id);
+  const it={id,kind:'food',key:f.key,name:f.name,g:f.g,days:f.days,lbs:f.lbs,frozen:!!frozen,got,src:o.src||'',lb:null};
+  if(f.lbs){const a=o.lb>0?o.lb:null;it.lb=old&&old.lb!=null&&a!=null?old.lb+a:a??old?.lb??null}
+  items.set(id,it);return{id,prev:old||null}}
+const kitHas=k=>foods().some(f=>f.key===k);
+
+/* ----- Kitchen page ----- */
+const dayAgo=d=>d===TODAY()?'today':diffDays(d,TODAY())===1?'yesterday':diffDays(d,TODAY())<7?wdName(d):nice(d);
+function foodMeta(f){const o=[];if(f.lbs)o.push(f.lb==null?'Amount not set':lbTxt(f.lb));if(f.frozen){if(f.lbs)o.push('raw')}else if(f.got&&f.days&&f.days<=14)o.push((f.src==='shop'?'bought ':'added ')+dayAgo(f.got));
+  if(f.lbs&&!f.frozen&&f.got){const x=[...Array(14)].map((_,i)=>addDays(TODAY(),i)).find(d=>{const r=cookRec(d);return r&&needsOf(r).some(n=>n.o.some(k=>k.key===f.key))});
+    if(x&&daysLeft(f,x)<0&&!tooOld(f))o.push(`for ${wdName(x)}, so freeze it`)}
+  const t=o.join(', ');return t[0]?t[0].toUpperCase()+t.slice(1):''}
+function foodRow(f){const old=tooOld(f),pill=f.frozen?`<span class="pill ice" style="margin:0">${SNOW}Frozen</span>`:old?'<span class="pill amb" style="margin:0">Check it first</span>':useSoon(f)&&f.days<=14?'<span class="pill amb" style="margin:0">Use soon</span>':'';
+  return `<div class="row"><button class="rowbtn" data-fedit="${esc(f.id)}" aria-label="Change ${esc(f.name)}"><div class="txt"><b>${esc(f.name)}</b><div class="meta">${esc(foodMeta(f))}</div></div></button>${pill}<button class="btn2 small" data-fused="${esc(f.id)}" aria-label="Used ${esc(f.name)}">Used</button></div>`}
+function renderKitchen(){
+  const st=S(),k=st.kit||{},F=foods(),on=kitOn(),offer=!F.length&&!(k.hide&&!on);
+  $('kitOffer').style.display=offer?'':'none';$('kitNo').style.display=on?'none':'';$('kitMain').style.display=on&&F.length?'':'none';$('kitBasics').style.display=on&&F.length?'':'none';
+  $('kitTurn').style.display=!on&&!offer?'':'none';
+  const cold=F.filter(f=>f.frozen),fresh=F.filter(f=>!f.frozen&&f.got&&f.days&&f.days<=14).sort((a,b)=>daysLeft(a)-daysLeft(b)),rest=F.filter(f=>!f.frozen&&!fresh.includes(f)).sort((a,b)=>a.name.localeCompare(b.name));
+  $('kitUseBox').style.display=fresh.length?'':'none';$('lUse').innerHTML=fresh.map(foodRow).join('');
+  $('kitAlsoBox').style.display=on&&rest.length?'':'none';$('lAlso').innerHTML=rest.map(foodRow).join('');
+  $('lFreezer').innerHTML=(on?cold.map(foodRow).join(''):'')+list(freezer(),f=>{const B=frzB(f),n=frzN(f),p=frzPlanned(f.id),by=bestBy(f,B[0]);
+    return `<div class="row"><button class="rowbtn" data-zedit="${esc(f.id)}" aria-label="Change ${esc(f.name)}"><div class="txt"><b>${esc(f.name)}</b>${diffDays(TODAY(),by)<0?' <span class="pill amb">Past best-by</span>':''}<div class="meta">${plural(n,'dinner')}, cooked${p?` · ${p} planned`:''}</div></div></button><span class="pill ice" style="margin:0">${SNOW}Frozen</span><button class="btn2 small" data-frz="${esc(f.id)}" data-d="-1" aria-label="Used one ${esc(f.name)}">Used</button></div>`},on&&cold.length?'':'Nothing frozen yet.');
+  $('kBasics').innerHTML=BASICS.map(b=>{const out=kitOut().includes(b);return `<button class="chip ${out?'':'on'}" data-basic="${b}" aria-pressed="${!out}">${out?b+': out':'✓ '+b}</button>`}).join('')}
+const stepper=(v,k)=>`<span class="stp"><button type="button" data-ks="${k}-" aria-label="Half a pound less">−</button><b>${v==null?'? lb':lbTxt(v)}</b><button type="button" data-ks="${k}+" aria-label="Half a pound more">+</button></span>`;
+let ks=null;
+function closeKs(){ks=null;$('kitSheet').innerHTML=''}
+const sheet=(label,h)=>`<div class="dim" data-ks="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}">${h}</div>`;
+const DEST={kitchen:'Kitchen',freezer:'Freezer',house:'House inventory'};
+function openKitAdd(from){ks={t:'add',from,text:'',lb:1,dest:'',have:1,par:1,pick:false};renderKs();$('ksText').focus()}
+// where a typed thing goes: the word decides, and unknown words stay on the page you're on
+function destOf(t){if(ks.dest)return ks.dest;if(!t.trim())return ks.from;if(houseSec(t))return'house';const f=foodOf(t);if(ks.from==='freezer')return'freezer';if(FOODS.includes(f))return'kitchen';return ks.from}
+const isMealName=t=>{const r=recipeByName(t);return !!r||!FOODS.includes(foodOf(t))};
+function ksAddBody(){const t=ks.text,d=destOf(t),f=t.trim()?foodOf(t):null,cooked=d==='freezer'&&t.trim()&&(ks.cooked??isMealName(t));
+  return `${f&&f.lbs&&d!=='house'&&!cooked?`<div class="ksr"><span>How much?</span>${stepper(ks.lb,'lb')}</div>`:''}
+  ${d==='house'?`<div class="ksr"><span>How many do you have?</span><span class="stp"><button type="button" data-ks="have-" aria-label="One less">−</button><b>${ks.have}</b><button type="button" data-ks="have+" aria-label="One more">+</button></span></div><div class="ksr"><span>Keep at least</span><span class="stp"><button type="button" data-ks="par-" aria-label="One less">−</button><b>${ks.par}</b><button type="button" data-ks="par+" aria-label="One more">+</button></span></div>`:''}
+  ${d==='freezer'&&t.trim()?`<div class="chips" style="margin:12px 0 0"><button type="button" class="chip ${cooked?'on':''}" data-ks="cooked" aria-pressed="${!!cooked}">A meal I cooked</button><button type="button" class="chip ${cooked?'':'on'}" data-ks="raw" aria-pressed="${!cooked}">Food to cook with</button></div>`:''}
+  <div class="ksr"><span>Goes in <b>${DEST[d]}</b></span><button type="button" class="lnk" data-ks="pick">Change</button></div>
+  ${ks.pick?`<div class="chips">${Object.entries(DEST).map(([k,l])=>`<button type="button" class="chip ${k===d?'on':''}" data-ks="to:${k}" aria-pressed="${k===d}">${l}</button>`).join('')}</div>`:''}`}
+function renderKs(){
+  if(!ks){closeKs();return}let h='';
+  if(ks.t==='add')h=`<h3>What do you have?</h3><p class="meta" style="margin:4px 0 12px">Add something you have at home.</p><form id="fKs"><input class="f" type="text" id="ksText" maxlength="80" autocomplete="off" aria-label="What you have" placeholder="Like chicken breast" value="${esc(ks.text)}"><div id="ksBody">${ksAddBody()}</div><button class="btn full" style="margin-top:12px">Add</button>${ks.from==='house'?'':'<button type="button" class="btn2 full" data-ks="list" style="margin-top:10px">Tap from a list instead</button>'}<button type="button" class="btn2 full" data-ks="close" style="margin-top:10px">Close</button></form>`;
+  else if(ks.t==='left'){const f=items.get(ks.id);if(!f){closeKs();return}h=`<h3>How much ${esc(f.name.toLowerCase())} is left?</h3><div class="ksr" style="justify-content:center">${stepper(ks.lb,'lb')}</div><div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1" data-ks="saveleft">Save</button><button class="btn2" style="flex:1" data-ks="gone">All gone</button></div>`}
+  else if(ks.t==='edit'){const f=items.get(ks.id);if(!f){closeKs();return}
+    h=`<h3>${esc(f.name)}</h3>${f.lbs?`<div class="ksr"><span>How much?</span>${stepper(ks.lb,'lb')}</div>`:''}${f.frozen?'':`<div class="ksr"><label for="ksGot">Bought on</label><input type="date" class="sel" id="ksGot" max="${TODAY()}" value="${esc(ks.got)}"></div>`}
+    <button class="btn full" data-ks="saveedit" style="margin-top:12px">Save</button><button class="btn2 full" data-ks="move" style="margin-top:10px">${f.frozen?'Thawed: move to the fridge':SNOW+'Move to the freezer'}</button><button class="btn2 full" data-ks="remove" style="margin-top:10px">Take it off</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`}
+  else if(ks.t==='meal'){const f=items.get(ks.id);if(!f||!frzN(f)){closeKs();return}const o=frzB(f)[0];
+    h=`<h3>${esc(f.name)}</h3><p class="meta" style="margin:4px 0">Oldest frozen ${esc(nice(o.d))}, best by ${esc(nice(bestBy(f,o)))}. One is dinner for everyone you cook for.</p><div class="ksr"><span>How many?</span><span class="stp"><button data-frz="${esc(f.id)}" data-d="-1" aria-label="One less">−</button><b>${frzN(f)}</b><button data-frz="${esc(f.id)}" data-d="1" aria-label="One more">+</button></span></div>
+    <div class="ksr"><label for="ksMo">Best within</label><select class="sel" id="ksMo" data-frzmo="${esc(f.id)}">${[1,2,3,4,6,9,12].map(m=>`<option value="${m}" ${(f.months||FRZ_MONTHS)===m?'selected':''}>${plural(m,'month')}</option>`).join('')}</select></div><p class="note">Best-by dates are about taste. Food kept frozen solid stays safe longer.</p><button class="btn full" data-ks="close">Done</button>`}
+  else if(ks.t==='ai'){const m=aiText();h=`<h3>Ask an AI</h3><p class="meta" style="margin:4px 0 10px">This leaves the app. Only the message below is sent, to the app you pick. Its own privacy rules apply.</p><div class="pv" id="aiMsg" style="white-space:pre-wrap">${esc(m)}</div>
+    <div class="lbl">Tap one to leave it out</div><div class="chips wrap">${aiFoods().map(f=>`<button class="chip ${ks.off.has(f.key)?'':'on'}" data-ks="ai:${esc(f.key)}" aria-pressed="${!ks.off.has(f.key)}">${esc(f.name)}</button>`).join('')}</div>
+    <p class="note">AI can make mistakes. Check ingredients and cooking times, especially with allergies.${avoidWords().length?' Foods you leave out in Meal settings are not in the message, so check for those too.':''}</p>
+    <button class="btn full" data-ks="aigo">${AND||navigator.share?'Choose an AI app':'Copy the message'}</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`}
+  $('kitSheet').innerHTML=sheet('Kitchen',h)}
+const kitSay=(t,undo,buy)=>{$('kitMsg').innerHTML=esc(t)+(undo?` <button class="lnk" data-kundo="1">Undo</button>`:'')+(buy?` <button class="lnk" data-kbuy="${esc(buy)}">+ Shopping list</button>`:'');kitSay.u=undo||null};
+function afterKit(){saveLocal();render();renderKitchen()}
+function foodGone(f){items.delete(f.id);afterKit();kitSay(`Took ${f.name.toLowerCase()} off.`,()=>{items.set(f.id,f)},f.name)}
+$('kitSheet').addEventListener('input',e=>{if(e.target.id==='ksText'&&ks){ks.text=e.target.value;ks.cooked=undefined;$('ksBody').innerHTML=ksAddBody()}if(e.target.id==='ksGot'&&ks)ks.got=e.target.value});
+$('kitSheet').addEventListener('submit',e=>{e.preventDefault();if(!ks||!ks.text.trim()){$('ksText').focus();return}
+  const t=ks.text.trim(),d=destOf(t),from=ks.from,name=t[0].toUpperCase()+t.slice(1);let said='';
+  if(d==='house'){const k=parseIng(t).key,old=all('inv').find(v=>parseIng(v.name).key===k);if(old)items.set(old.id,{...old,have:(old.have||0)+ks.have});else{const id=uid('i');items.set(id,{id,kind:'inv',name:name.slice(0,80),sec:houseSec(t)||'Kitchen',have:ks.have,par:ks.par,created:Date.now()})}said=`${name} added to House inventory.`}
+  else if(d==='freezer'&&(ks.cooked??isMealName(t))){frzAdd(name,1);said=`${name} added to Freezer.`}
+  else{const r=kitAdd(t,{frozen:d==='freezer'?true:foodOf(t).fz,lb:foodOf(t).lbs?(lbOf(t,null)||ks.lb):0});if(!kitOn())items.set('settings',{...S(),kit:{...(S().kit||{}),on:true}});said=`${items.get(r.id).name} added to ${d==='freezer'?'Freezer':'Kitchen'}.`}
+  saveLocal();render();renderKitchen();ks={...ks,text:'',lb:1,dest:'',have:1,par:1,pick:false,cooked:undefined,from};renderKs();$('ksText').focus();$('ksBody').insertAdjacentHTML('beforebegin',`<p class="msg" role="status">${esc(said)}</p>`);flash(said)});
+$('kitSheet').addEventListener('click',e=>{const b=e.target.closest('[data-ks]');if(!b||!ks)return;const k=b.dataset.ks,f=ks.id&&items.get(ks.id);
+  if(k==='close'){closeKs();return}
+  if(/^(lb|have|par)[+-]$/.test(k)){const n=k.slice(0,-1),up=k.endsWith('+');if(n==='lb')ks.lb=Math.max(ks.t==='left'?0:.5,Math.min(50,(ks.lb??.5)+(up?.5:-.5)));else ks[n]=Math.max(n==='par'?1:0,Math.min(99,ks[n]+(up?1:-1)));
+    if(ks.t==='add')$('ksBody').innerHTML=ksAddBody();else renderKs();return}
+  if(k==='pick'){ks.pick=!ks.pick;$('ksBody').innerHTML=ksAddBody()}
+  else if(k.startsWith('to:')){ks.dest=k.slice(3);ks.pick=false;$('ksBody').innerHTML=ksAddBody()}
+  else if(k==='cooked'||k==='raw'){ks.cooked=k==='cooked';$('ksBody').innerHTML=ksAddBody()}
+  else if(k==='list'){closeKs();openKitList(false)}
+  else if(k==='saveleft'){if(!ks.lb){closeKs();foodGone(f);return}items.set(f.id,{...f,lb:ks.lb});closeKs();afterKit();kitSay(`${f.name}: ${lbTxt(items.get(f.id).lb)} left.`)}
+  else if(k==='gone'){closeKs();foodGone(f)}
+  else if(k==='remove'){closeKs();foodGone(f)}
+  else if(k==='saveedit'){const n={...f,lb:f.lbs?ks.lb:null,got:f.frozen?f.got:ks.got};items.set(f.id,n);closeKs();afterKit()}
+  else if(k==='move'){const lb=ks.lb;items.delete(f.id);kitAdd(f.name,{frozen:!f.frozen,lb:f.lbs?lb:0,src:f.src});closeKs();afterKit();kitSay(f.frozen?`${f.name} is in the fridge now. Use it in the next day or two.`:`${f.name} is in the freezer. You'll get a reminder to thaw it when it's on your plan.`)}
+  else if(k.startsWith('ai:')){const x=k.slice(3);ks.off.has(x)?ks.off.delete(x):ks.off.add(x);renderKs()}
+  else if(k==='aigo'){const m=aiText();closeKs();show('aiback');if(AND&&AND.shareText)AND.shareText(m,'Dinner ideas');else if(navigator.share)navigator.share({text:m}).catch(()=>{});else navigator.clipboard?.writeText(m).then(()=>flash('Copied. Paste it into any AI chat.')).catch(()=>{})}
+});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-fedit],[data-fused],[data-zedit],[data-basic],[data-kundo],[data-kbuy],[data-kitadd]');if(!b)return;const d=b.dataset;
+  if(d.kitadd)openKitAdd(d.kitadd);
+  else if(d.fedit){const f=items.get(d.fedit);if(f){ks={t:'edit',id:f.id,lb:f.lb,got:f.got};renderKs()}}
+  else if(d.zedit){ks={t:'meal',id:d.zedit};renderKs()}
+  else if(d.fused){const f=items.get(d.fused);if(!f)return;if(f.lbs){ks={t:'left',id:f.id,lb:Math.max(0,(f.lb??1)-1)};renderKs()}else foodGone(f)}
+  else if(d.kundo){if(kitSay.u){kitSay.u();afterKit();$('kitMsg').textContent=''}}
+  else if(d.kbuy){addGroceries([d.kbuy]);$('kitMsg').textContent=d.kbuy+' is on your shopping list.'}
+  else if(d.basic){const o=new Set(kitOut()),n=d.basic,open=all('grocery').filter(g=>!g.done&&g.why==='out'&&g.base===n);if(o.has(n)){o.delete(n);open.forEach(g=>items.delete(g.id))}else{o.add(n);if(!all('grocery').some(g=>!g.done&&groKey(g)===parseIng(n).key))addGroceries([{key:parseIng(n).key,base:n,amts:[],why:'out'}])}
+    setKit({out:[...o]});renderKitchen()}});
+
+/* ----- What do you have? checklist ----- */
+let kl=null;
+function openKitList(ready){kl={on:new Map(),ready,extra:[]};if(ready)READY.forEach(n=>kl.on.set(n.toLowerCase(),0));show('kitlist');renderKitList()}
+function renderKitList(){if(!kl)return;const have=new Set(foods().map(f=>f.key));
+  $('klSub').textContent=kl.ready?"These are common ones. Tap off anything you don't have.":"Tap everything you've got.";
+  const LIST=[...FOODS.filter(f=>!/^(cooked chicken|condensed|stew beef|coconut milk)/.test(f.key)),...kl.extra];
+  $('klBody').innerHTML=F_GROUPS.map(([g,l])=>{const A=LIST.filter(f=>f.g===g&&!have.has(f.key));if(!A.length)return'';const M=A.filter(f=>f.lbs&&kl.on.has(f.key));
+    return `<div class="secH" style="border:0">${l}</div><div class="chips">${A.map(f=>{const on=kl.on.has(f.key);return `<button class="chip ${on?'on':''}" data-kl="${esc(f.key)}" aria-pressed="${on}">${on?'✓ ':''}${esc(f.name)}</button>`}).join('')}</div>${M.length?`<div class="card" style="margin-bottom:12px">${M.map(f=>`<div class="row"><div class="txt"><b>${esc(f.name)}</b></div><span class="stp"><button data-klb="${esc(f.key)}" data-d="-1" aria-label="Half a pound less">−</button><b>${lbTxt(kl.on.get(f.key))}</b><button data-klb="${esc(f.key)}" data-d="1" aria-label="Half a pound more">+</button></span></div>`).join('')}</div>`:''}`}).join('');
+  const n=kl.on.size;$('klSave').textContent=n?`Save ${plural(n,'item')}`:'Save';$('klSave').disabled=!n}
+$('klBody').addEventListener('click',e=>{const b=e.target.closest('[data-kl],[data-klb]');if(!b)return;const f=[...FOODS,...kl.extra].find(x=>x.key===(b.dataset.kl||b.dataset.klb));
+  if(b.dataset.kl)kl.on.has(f.key)?kl.on.delete(f.key):kl.on.set(f.key,f.lbs?1:0);else kl.on.set(f.key,Math.max(.5,kl.on.get(f.key)+b.dataset.d*.5));renderKitList()});
+$('fKl').addEventListener('submit',e=>{e.preventDefault();const v=val('klText');if(!v||!kl)return;const f=foodOf(v);if(!FOODS.includes(f)&&!kl.extra.some(x=>x.key===f.key))kl.extra.push(f);kl.on.set(f.key,f.lbs?1:0);$('klText').value='';renderKitList()});
+$('klSave').addEventListener('click',()=>{if(!kl)return;const n=kl.on.size;for(const [k,lb] of kl.on){const f=[...FOODS,...kl.extra].find(x=>x.key===k);kitAdd(f.name,{lb,got:kl.ready&&READY.some(r=>r.toLowerCase()===k)?'':TODAY()})}
+  kl=null;setKit({on:true});show('kitchen');kitSay(`Added ${plural(n,'item')}.`)});
+$('kitReady').addEventListener('click',()=>openKitList(true));$('kitOwn').addEventListener('click',()=>openKitList(false));
+$('kitNo').addEventListener('click',()=>{setKit({hide:true,on:false});renderKitchen()});
+$('kitTurn').addEventListener('click',()=>{setKit({on:true,hide:false});renderKitchen()});
+
+/* ----- What can I make? ----- */
+let mkF='all';
+function makeList(){const L=stockAt('',true),t0=TODAY(),lv=level(t0),tm=workOn(addDays(t0,1)),n=folks();
+  return dinnerRecipes().filter(r=>mkF==='all'||r.method===mkF).map(r=>{const m=matchRec(r,L);return{r,m,s:m.soon.length*10+m.have.length-(m.miss.length*20)+(lv&&r.method==='quick'?6:0)+(tm&&cover(r)>0?4:0)}}).filter(x=>x.m.have.length).sort((a,b)=>b.s-a.s)}
+function renderMake(){
+  $('mkF').innerHTML=[['all','Everything'],['quick','Quick'],['slow','Slow cooker']].map(([k,l])=>`<button class="chip ${mkF===k?'on':''}" data-mkf="${k}" aria-pressed="${mkF===k}">${l}</button>`).join('');
+  const A=makeList(),go=A.filter(x=>!x.m.miss.length),al0=A.filter(x=>x.m.miss.length&&x.m.miss.length<=2),al=al0.length||go.length?al0:A.slice(0,3),tm=workOn(addDays(TODAY(),1));
+  const card=({r,m})=>{const mt=m.have.find(h=>h.k.lbs&&h.of<90&&h.lb),P=[];
+    if(m.soon.length)P.push(`<span class="pill amb">Use soon: ${esc(andList(m.soon.map(x=>x.toLowerCase())))}</span>`);
+    if(!m.miss.length&&tm&&cover(r)>0)P.push('<span class="pill good">Leftovers for your shift tomorrow</span>');
+    if(m.miss.length)P.push(`<span class="pill gray">Missing ${m.miss.length}</span>`);
+    const meta=m.miss.length?'You need: '+m.miss.map(x=>x.lb?x.name:x.name.toLowerCase()).join(', '):mt?`Uses ${fmtQ(mt.lb)} of your ${lbTxt(mt.of)} of ${mt.k.name.toLowerCase()}`:METHODS[r.method]||'';
+    return `<div class="box"><b style="font-size:17px">${esc(r.name)}</b><div class="meta">${esc(meta)}</div><div>${P.join('')}</div><div class="acts" style="margin:10px 0 0">${m.miss.length?`<button class="btn2" data-mkbuy="${esc(r.id)}">+ Shopping list</button>`:`<button class="btn" data-rplan="${esc(r.id)}">Put on my plan</button>`}<button class="btn2" data-rview="${esc(r.id)}">See recipe</button></div></div>`};
+  $('lMake').innerHTML=(go.length?`<h2>Ready to cook</h2><p class="sub">You have everything but maybe a seasoning.</p>${go.slice(0,20).map(card).join('')}`:'')+(al.length?`<h2>${al0.length?'Almost there':'Closest matches'}</h2>${al.slice(0,15).map(card).join('')}`:'')||'<div class="box empty">Nothing matches yet. Add more of what you have to Kitchen, or ask an AI below.</div>'}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-mkf],[data-mkbuy]');if(!b)return;if(b.dataset.mkf){mkF=b.dataset.mkf;renderMake();return}
+  const r=items.get(b.dataset.mkbuy);if(!r)return;const m=matchRec(r,stockAt('',true)),n=buyMissing(m.miss);$('mkMsg').textContent=n?`${plural(n,'item')} added to your shopping list.`:'Those are already on your shopping list.';render()});
+function buyMissing(M){const have=new Set(all('grocery').filter(g=>!g.done).map(g=>foodOf(g.base||g.text).key));
+  const L=M.filter(x=>!have.has((x.k||x.n.o[0]).key)).map(x=>{if(x.lb){return{key:parseIng(x.k.name).key,base:x.k.name,amts:[{q:Math.ceil(x.lb*4-.01)/4,u:'lb'}]}}return parseIng(x.n.line)});return L.length?addGroceries(L):0}
+
+/* ----- Ask an AI: only what the message shows, only when they send it ----- */
+const aiFoods=()=>{const s=new Map();foods().filter(f=>!tooOld(f)).forEach(f=>{const e=s.get(f.key);if(!e)s.set(f.key,{...f});else if(f.lb!=null&&e.lb!=null)e.lb+=f.lb});return [...s.values()]};
+function aiText(){const n=folks(),F=aiFoods().filter(f=>!ks.off.has(f.key)).map(f=>f.name.toLowerCase()+(f.lb!=null&&f.lbs?` (${lbTxt(f.lb)})`:'')),B=BASICS.filter(b=>!kitOut().includes(b)).map(b=>b.toLowerCase());
+  return `Give me one simple dinner recipe for ${n===1?'1 person':(n>=8?'8 or more':n)+' people'}. ${F.length?`Use only these: ${F.join(', ')}. `:''}${B.length?`I also have ${andList(B)}. `:''}Don't add anything else. Start with the recipe name. Then write "Ingredients" and list them with amounts, one per line. Then write "Steps" and number them, with cooking times and safe temperatures.`}
+document.addEventListener('click',e=>{if(e.target.closest('[data-askai]')){ks={t:'ai',off:new Set()};renderKs()}});
+let aiGot=null;
+$('aiRead').addEventListener('click',()=>{const t=$('aiPaste').value.replace(/[*#`]+/g,'').trim();if(!t){$('aiPaste').focus();return}
+  const r=parseRecipeText(t);aiGot=r;const box=$('aiCard');box.style.display='';
+  if(r.ingredients.length<2||!r.steps.length){box.innerHTML='<b>I couldn\'t find a recipe in that.</b><div class="meta">Copy the whole answer, with its ingredients and steps, and paste it again.</div>';aiGot=null;return}
+  const m=matchRec({...r},stockAt('',true)),A=avoidWords().filter(w=>(r.name+' '+r.ingredients.join(' ')).toLowerCase().includes(w));
+  aiGot.miss=m.miss;box.innerHTML=`<b style="font-size:17px">${esc(r.name)}</b>${A.length?`<div><span class="pill bad">Has ${esc(andList(A))}, which you leave out</span></div>`:''}${m.miss.length?`<div><span class="pill amb">You don't have: ${esc(m.miss.map(x=>x.name.toLowerCase()).join(', '))}</span></div><div class="meta" style="margin-top:6px">Skip it, or buy it.</div>`:'<div class="meta">You have everything it needs.</div>'}<div class="acts" style="margin:10px 0 0"><button class="btn" id="aiSave">Save recipe</button>${m.miss.length?'<button class="btn2" id="aiBuy">+ Shopping list</button>':''}</div>`});
+$('aiCard').addEventListener('click',e=>{if(!aiGot)return;if(e.target.id==='aiSave'){const r=aiGot;aiGot=null;$('aiPaste').value='';$('aiCard').style.display='none';fillRecipeForm(r,'Check the amounts, times and temperatures, then tap Save recipe.')}
+  else if(e.target.id==='aiBuy'){const n=buyMissing(aiGot.miss);flash(n?`${plural(n,'item')} added to your shopping list.`:'Already on your shopping list.')}});
+
+/* ----- after dinner: what got used ----- */
+let ate=null;
+function renderAte(){const box=$('ateBox'),t0=TODAY(),r=kitOn()&&viewDay===t0&&S().ate!==t0&&S().sec?.meals!==false&&new Date().getHours()>=16?cookRec(t0):null;
+  const N=r?needsOf(r).flatMap(n=>{const o=n.o.find(k=>foods().some(f=>f.key===k.key&&!tooOld(f)));return o?[{k:o,lb:n.lb*(din(t0)?.x2?2:1)}]:[]}):[];
+  if(!N.length){box.style.display='none';ate=null;return}
+  if(!ate||ate.id!==r.id)ate={id:r.id,gone:new Set(),lb:{}};
+  const sum=k=>foods().filter(f=>f.key===k).reduce((s,f)=>s+(f.lb??1),0),M=N.filter(x=>x.k.lbs),O=N.filter(x=>!x.k.lbs);M.forEach(x=>{if(ate.lb[x.k.key]==null)ate.lb[x.k.key]=Math.max(0,Math.round((sum(x.k.key)-(x.lb||1))*2)/2)});
+  box.style.display='';box.innerHTML=`<h3>Did you make ${esc(r.name)}?</h3>${O.length?`<p style="margin:0 0 6px">Tap anything that's all gone.</p><div class="chips">${O.map(x=>{const on=ate.gone.has(x.k.key);return `<button class="chip ${on?'on':''}" data-ate="${esc(x.k.key)}" aria-pressed="${on}">${on?'✓ ':''}${esc(x.k.name)}</button>`}).join('')}</div>`:''}${M.map(x=>`<div class="ksr"><span>${esc(x.k.name)} left</span><span class="stp"><button data-atel="${esc(x.k.key)}" data-d="-1" aria-label="Half a pound less">−</button><b>${ate.lb[x.k.key]?lbTxt(ate.lb[x.k.key]):'None'}</b><button data-atel="${esc(x.k.key)}" data-d="1" aria-label="Half a pound more">+</button></span></div>`).join('')}<div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1" data-ate="done">Done</button><button class="btn2" data-ate="no">Didn't make it</button></div>`}
+// leave this much of a food, using the oldest first
+function setLeft(k,lb){const F=foods().filter(f=>f.key===k).sort((a,b)=>a.frozen-b.frozen||(a.got<b.got?-1:1));let use=Math.max(0,F.reduce((s,f)=>s+(f.lb??1),0)-lb);
+  if(lb<=0){F.forEach(f=>items.delete(f.id));return}for(const f of F){const h=f.lb??1,u=Math.min(h,use);use-=u;if(h-u<=.05)items.delete(f.id);else items.set(f.id,{...f,lb:h-u})}}
+$('ateBox').addEventListener('click',e=>{const b=e.target.closest('[data-ate],[data-atel]');if(!b||!ate)return;const d=b.dataset;
+  if(d.atel){ate.lb[d.atel]=Math.max(0,ate.lb[d.atel]+d.d*.5);renderAte();return}
+  if(d.ate==='done'){ate.gone.forEach(k=>foods().filter(f=>f.key===k).forEach(f=>items.delete(f.id)));Object.entries(ate.lb).forEach(([k,v])=>setLeft(k,v));setS({ate:TODAY()});flash('Kitchen updated.')}
+  else if(d.ate==='no')setS({ate:TODAY()});
+  else{ate.gone.has(d.ate)?ate.gone.delete(d.ate):ate.gone.add(d.ate);renderAte()}});
+
+/* ================= what a plan needs from the store ================= */
+// ingredients for n days from a date, with double batches, skipping leftovers and freezer meals
+function planIngs(s,n){const ing=[],miss=new Set(),t0=TODAY();for(let i=0;i<n;i++)for(const [k] of SLOTS){const d=addDays(s,i),t=mealText(d,k);if(!t||d<t0)continue;const e=fromPlan(d,k)?planEntry(d,k):null;if(e&&e.noShop)continue;const mi=items.get(mealId(d,k));if(mi&&(mi.fz||['left','easy','free'].includes(mi.auto)))continue;
+  if(k==='d'&&d===t0&&S().ate===t0)continue;
+  [t,e&&e.side].filter(Boolean).forEach(name=>{if(/^Leftovers/i.test(name))return;const r=recipeByName(name);if(r)for(let z=mi&&mi.x2?2:1;z--;)ing.push(...r.ingredients.filter(x=>!(e&&e.have||[]).some(h=>x.toLowerCase().includes(h))));else miss.add(name)})}return{ing,miss}}
+// sort each ingredient into: buy, already covered, or a basic. Only the missing pounds are bought.
+function coverList(lines){const on=kitOn(),L=stockAt('',true),open=all('grocery').filter(g=>!g.done).map(g=>({g,key:groKey(g),f:foodOf(g.base||g.text)})),I=all('inv'),got=S().got||{},t0=TODAY();
+  return mergeLines(lines).map(x=>{const f=foodOpts(x.raw),b=basicOf(x.key),as=(st,note,amts)=>({...x,st,note:note||'',...(amts?{amts}:{})});
+    if((b&&!kitOut().includes(b))||(!b&&x.staple&&!(on&&COUNTS.test(x.key))))return as('base','',[]);
+    if(b)x={...x,base:b,amts:[]};const list=open.find(o=>o.key===x.key||f.some(k=>FOODS.includes(k)&&k.key===o.f.key)),want=f[0].lbs?lbOf(x.raw,f[0],x.amts):0;
+    const h=f.find(k=>L.get(k.key)),e=h&&L.get(h.key);
+    if(want){let left=want,note=[];
+      if(e&&h.lbs){const u=Math.min(e.lb,left);if(e.lb>=90)left=0;else{left-=u;e.lb-=u;if(e.lb<=.05)L.delete(h.key)}note.push(e.lb>=90?'In Kitchen':`You have ${lbTxt(u)}`)}
+      if(left>.05&&list){const l=lbOf(list.g.text,f[0],list.g.amts||[]);if(!l)left=0;else{list.used=(list.used||0);const u=Math.min(l-list.used,left);left-=Math.max(0,u);list.used+=Math.max(0,u)}if(left<=.05)note=['On your list']}
+      if(left<=.05)return as('have',note[0]==='On your list'?note[0]:'In Kitchen');
+      if(left<want-.05)return as('buy',note.join(', '),[{q:Math.ceil(left*4-.01)/4,u:'lb'}])}
+    else if(e)return as('have','In Kitchen');
+    if(!want&&list)return as('have','On your list');
+    const v=I.find(v=>parseIng(v.name).key===x.key);if(v&&v.have>0)return as('have','In House inventory');
+    if(!on&&got[x.key]&&diffDays(got[x.key],t0)<=6)return as('have','Bought '+dayAgo(got[x.key]));
+    return as('buy')})}
+let PK={c:[],t:''},pkFrom='meals';
+function openPicker(lines,title){PK={t:title,c:coverList(lines),open:{}};if(!PK.c.length){flash('No ingredients to add.');return}renderPicker();show('gropick');scrollTo(0,0)}
+function renderPicker(){const B=PK.c.filter(c=>c.st==='buy'),H=PK.c.filter(c=>c.st==='have'),Z=PK.c.filter(c=>c.st==='base');
+  $('pkH').textContent=B.length?plural(B.length,'thing')+' to buy':'Nothing to buy';$('pkSub').textContent=PK.t+(B.length?'. Tap × to leave one off.':'. You have what you need.');
+  const row=(c,b)=>`<div class="row"><div class="txt"><div class="t"><b>${esc(groText(c.base,c.amts))}</b></div>${c.note?`<div class="tag">${esc(c.note)}</div>`:''}</div>${b?`<button class="del" data-pkx="${PK.c.indexOf(c)}" aria-label="Leave off ${esc(c.base)}">×</button>`:`<button class="lnk" data-pkadd="${PK.c.indexOf(c)}" aria-label="Add ${esc(c.base)}">+ Add</button>`}</div>`;
+  const fold=(k,t,s,A)=>A.length?`<button class="mpast" data-pkf="${k}" aria-expanded="${!!PK.open[k]}"><span>${t} (${A.length})</span><b>${PK.open[k]?'Hide':'Show'}</b></button>${PK.open[k]?`<p class="sub">${s}</p><div class="card" style="margin-bottom:14px">${A.map(c=>row(c)).join('')}</div>`:''}`:'';
+  $('pkList').style.display=B.length?'':'none';$('pkList').innerHTML=B.map(c=>row(c,true)).join('');
+  $('pkMore').innerHTML=fold('have','Already covered','You have these, or they\'re on your list.',H)+fold('base','Basics','Add one only if you\'re out.',Z);
+  $('pkAdd').textContent=B.length?'Put on my shopping list':'Done'}
+$('gropickBox').addEventListener('click',e=>{const b=e.target.closest('[data-pkx],[data-pkadd],[data-pkf]');if(!b)return;const d=b.dataset;
+  if(d.pkf)PK.open[d.pkf]=!PK.open[d.pkf];else if(d.pkx){const c=PK.c[+d.pkx];c.st='have';c.note='Left off'}else{PK.c[+d.pkadd].st='buy';PK.c[+d.pkadd].note=''}renderPicker()});
+// checking something off the list puts it where it belongs; tapping again takes it back out
+function toggleGrocery(id){
+  const g=items.get(id);if(!g)return;const done=!g.done,n={...g,done,doneAt:done?Date.now():0},key=groKey(g),name=g.base||g.text;
+  if(done){const v=(g.invId&&items.get(g.invId))||all('inv').find(v=>parseIng(v.name).key===key);
+    if(v){n.hit={id:v.id,prev:v.have||0};const have=g.invId?Math.max(v.have||0,v.par||0):(v.have||0)+Math.max(1,Math.round(g.amts?.find(a=>!a.u)?.q||1));items.set(v.id,{...v,have});n.where=`House inventory: now ${have}`}
+    else if(!houseSec(name)){const b=basicOf(key);
+      if(b&&kitOut().includes(b)){items.set('settings',{...S(),kit:{...S().kit,out:kitOut().filter(x=>x!==b)}});n.bas=b;n.where='Back in Basics'}
+      else if(kitOn()&&!b&&!(g.sec&&g.sec!=='Grocery')){const f=foodOf(name);n.fd=kitAdd(name,{lb:f.lbs?lbOf(g.text,f,g.amts):0,src:'shop'});n.where='Added to '+(items.get(n.fd.id).frozen?'Freezer':'Kitchen')}}
+    items.set('settings',{...S(),got:{...Object.fromEntries(Object.entries(S().got||{}).filter(([,d])=>diffDays(d,TODAY())<=7)),[key]:TODAY()}})}
+  else{const v=g.hit?items.get(g.hit.id):g.invId&&items.get(g.invId),pv=g.hit?g.hit.prev:g.prevHave;if(v&&pv!=null)items.set(v.id,{...v,have:pv});
+    if(g.fd){if(g.fd.prev)items.set(g.fd.id,g.fd.prev);else items.delete(g.fd.id)}
+    if(g.bas)items.set('settings',{...S(),kit:{...S().kit,out:[...kitOut(),g.bas]}});
+    const got={...(S().got||{})};delete got[key];items.set('settings',{...S(),got});for(const k of ['hit','fd','bas','where','prevHave'])delete n[k]}
+  items.set(id,n);
+  // the open twin a low item made while this one was checked off
+  if(!done&&g.invId)all('grocery').forEach(x=>{if(x.id!==id&&x.invId===g.invId&&!x.done)items.delete(x.id)});
+  saveLocal();render()}
+function renderShop(){const GR=all('grocery').sort((a,b)=>SECS.indexOf(a.sec||'Grocery')-SECS.indexOf(b.sec||'Grocery')||a.created-b.created),op=GR.filter(g=>!g.done),dn=GR.filter(g=>g.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));let last='';
+  $('grActs').style.display=GR.length?'':'none';$('grClear').style.display=dn.length?'':'none';$('grAll').style.display=op.length?'':'none';
+  const row=g=>`<div class="row ${g.done?'done':''}"><button class="chk ${g.done?'on':''}" data-gro="${esc(g.id)}" aria-label="Got it: ${esc(g.text)}" aria-pressed="${!!g.done}"></button><div class="txt"><b>${esc(g.text)}</b>${g.qty>1?` <span class="meta">× ${g.qty}</span>`:''}${g.done?(g.where?`<div class="meta">${esc(g.where)}</div>`:''):g.invId?'<div class="meta">Low in House inventory</div>':g.why==='out'?'<div class="meta">Marked out in Kitchen</div>':''}</div><button class="del" data-del="${esc(g.id)}" aria-label="Delete">×</button></div>`;
+  $('lGro').innerHTML=op.length?op.map(g=>{const s=g.sec||'Grocery',hd=s!==last?`<div class="secH">${esc(secName(s))}</div>`:'';last=s;return hd+row(g)}).join(''):'<div class="empty">Nothing to buy.</div>';
+  $('gotBox').style.display=dn.length?'':'none';$('lGot').innerHTML=dn.map(row).join('');
+  $('tShop').textContent=op.length?plural(op.length,'item')+' to buy':'Nothing to buy';
+  if(document.querySelector('section[data-v="shop"].on')){const P=planIngs(TODAY(),7),n=P.ing.length?coverList(P.ing).filter(c=>c.st==='buy').length:0;$('needBox').style.display=n?'':'none';if(n)$('needT').textContent=`You need ${plural(n,'thing')} for this week`;$('needS').textContent=kitOn()?'Checked against your plan, Kitchen and House inventory.':'Checked against your plan and House inventory.'}}
+$('needGo').addEventListener('click',()=>{const P=planIngs(TODAY(),7);openPicker(P.ing,'For the next 7 days'+(P.miss.size?'. No recipe saved for: '+[...P.miss].join(', '):''))});
+
+/* ================= questions after planning: servings, then double batches ================= */
+let ask=null,noDbl=false;
+const knownServ=r=>/\d/.test(r.servings||'');
+function askMeals(days,o={}){if(ask)return;const S0=new Map();
+  if(MP().n&&!o.quiet)days.forEach(d=>{const r=din(d)&&cookRec(d);if(r&&!knownServ(r)&&!r.noServ&&(r.cat==='main'||r.cat==='soup'))S0.set(r.id,0)});
+  if(S0.size){ask={t:'serv',L:[...S0.keys()].map(id=>({id,v:0})),days};renderAsk();return}askDbl(days)}
+function askDbl(days){const n=folks(),L=[];[...new Set(days)].sort().forEach(d=>{const m=din(d),r=cookRec(d);if(!m||!r||m.dbl||d<TODAY()||!(r.cat==='main'||r.cat==='soup'))return;const s=servesN(r),small=MP().n&&(knownServ(r))&&s<n;
+    if(small||m.x2)L.push({d,yes:true,small,s,r:r.name,slow:r.method==='slow',to:depsOf(d).map(x=>x.date)})});
+  if(L.length){ask={t:'dbl',L};renderAsk()}else ask=null}
+function closeAsk(){ask=null;$('askSheet').innerHTML=''}
+function renderAsk(){if(!ask){closeAsk();return}let h='';const n=folks(),N=n>=8?'8 or more':n;
+  if(ask.t==='serv')h=`<h2>${ask.L.length>1?'About how many does each one feed?':`About how many does ${esc(items.get(ask.L[0].id).name)} feed?`}</h2><p class="meta" style="margin:0 0 10px">So we know if you'll have leftovers. You only answer once.</p>${ask.L.map((x,i)=>`<div class="askr">${ask.L.length>1?`<b>${esc(items.get(x.id)?.name||'')}</b>`:''}<div class="chips" style="margin:6px 0 0">${[2,4,6,8,10].map(v=>`<button class="chip ${x.v===v?'on':''}" data-ask="s:${i}:${v}" aria-pressed="${x.v===v}">${v===10?'10+':v}</button>`).join('')}</div></div>`).join('')}<div class="acts" style="margin:14px 0 0"><button class="btn" style="flex:1" data-ask="sok" ${ask.L.some(x=>x.v)?'':'disabled'}>Save</button><button class="btn2" data-ask="skip">Skip</button></div>`;
+  else{const info=x=>{const after=x.s*2<n?` That's still short of ${N}.`:'';return x.small?`Makes ${x.s}. Doubled, it makes ${x.s*2}.${after}`:`Doubling gives you leftovers for ${dayList([...new Set(x.to)])||'your next work day'}.`},slow=x=>x.slow?' Check that your slow cooker is big enough.':'';
+    if(ask.L.length===1){const x=ask.L[0];h=`<h2>Make a double batch?</h2><p style="margin:0 0 6px;font-size:16px">You're cooking for <b>${N}</b>. ${esc(x.r)} makes <b>${x.s}</b> servings.</p><p class="meta" style="margin:0 0 16px">${esc(x.small?`A double batch makes ${x.s*2}.${x.s*2<n?` That's still short of ${N}.`:''}`:info(x))}${slow(x)} Only the ingredients for ${esc(x.r)} get doubled on your shopping list.</p><button class="btn full" data-ask="y1">Yes, double it</button><button class="btn2 full" style="margin-top:10px" data-ask="n1">No, keep it as is</button>`}
+    else h=`<h2>Make double batches?</h2><p style="margin:0 0 8px;font-size:16px">You're cooking for <b>${N}</b>. Pick yes or no for each one.</p>${ask.L.map((x,i)=>`<div class="askr"><b style="font-size:17px">${esc(x.r)}, ${esc(wdName(x.d))}</b><div class="meta" style="margin:2px 0 10px">${esc(info(x))}${slow(x)}</div><div style="display:flex;gap:8px"><button class="chip ${x.yes?'on':''}" style="flex:1" data-ask="d:${i}:1" aria-pressed="${x.yes}">${x.yes?'✓ ':''}Yes, double</button><button class="chip ${x.yes?'':'on'}" style="flex:1" data-ask="d:${i}:" aria-pressed="${!x.yes}">${x.yes?'':'✓ '}No</button></div></div>`).join('')}<p class="meta" style="margin:10px 0 14px">Only the recipes you double get extra ingredients on your shopping list.</p><button class="btn full" data-ask="done">Done</button>`}
+  $('askSheet').innerHTML=`<div class="dim"></div><div class="popup" role="dialog" aria-modal="true" aria-label="Question">${h}</div>`}
+// new servings change how far a dinner stretches, so its leftovers are worked out again
+function recount(days){const ch=[];days.forEach(d=>{const m=din(d),r=cookRec(d);if(m&&r&&m.cv!=null)items.set(m.id,{...m,cv:cover(r,m.x2)})});const was=$('mMsg').textContent;ch.push(...mend());saveLocal();render();renderMeals();if(was)$('mMsg').textContent=was;return ch}
+function saveDbl(L){L.forEach(x=>{const m=din(x.d),r=cookRec(x.d);if(!m||!r)return;const o={...m,dbl:1,cv:cover(r,x.yes)};if(x.yes)o.x2=true;else delete o.x2;items.set(m.id,o)});
+  const was=$('mMsg').textContent;closeAsk();const ch=mend();saveLocal();render();renderMeals();if(was)$('mMsg').textContent=was;if(ch.length){$('mMsg').textContent=mendMsg(ch);askDbl(ch)}}
+$('askSheet').addEventListener('click',e=>{const b=e.target.closest('[data-ask]');if(!b||!ask)return;const [k,i,v]=b.dataset.ask.split(':');
+  if(k==='s'){ask.L[+i].v=+v;renderAsk()}
+  else if(k==='sok'||k==='skip'){const days=ask.days;ask.L.forEach(x=>{const r=items.get(x.id);if(r)items.set(r.id,x.v&&k==='sok'?{...r,servings:String(x.v)}:{...r,noServ:true})});closeAsk();const ch=recount(futureAuto().map(m=>m.date).concat(days));askDbl([...days,...ch])}
+  else if(k==='d'){ask.L[+i].yes=!!v;renderAsk()}
+  else if(k==='y1'||k==='n1'){ask.L[0].yes=k==='y1';saveDbl(ask.L)}
+  else if(k==='done')saveDbl(ask.L)});
+
+/* ================= home screen widget (Android): the page works out the rows, the phone draws them ================= */
+const WG=[['shift','Work shift','',1],['dinner','Dinner','',1],['thaw','What to thaw','',1],['todo','To-dos',"How many, and what's next",1],['shop','Shopping list','',0],['soon','Food to use soon','',0],['event','Next calendar event','',0],['habit','Habits left today','Shows habit names, like a medicine',0],['chore','Chores due','',0]];
+const wgOn=k=>{const v=(S().wg||{})[k];return v==null?!!WG.find(x=>x[0]===k)[3]:v};
+function wgRows(d){const st=S(),sec=st.sec||{},i=diffDays(TODAY(),d),meals=sec.meals!==false,src=[];
+  const add=(k,ic,name,n,L,unit)=>{if(wgOn(k))src.push({k,ic,name,n,L,unit})};
+  if(meals){const t=dinnerShown(d),why=whyNight(d);add('dinner','dinner','Dinner',1,[{l:'Dinner',t:t||'Not planned'},...(t&&why?[{l:'Good to know',t:why}]:[])]);
+    const T=thawFor(d).filter(x=>!items.get(x.id)?.done).map(x=>({l:'For '+wdName(x.meal),t:x.item[0].toUpperCase()+x.item.slice(1),f:', for '+wdName(x.meal)}));add('thaw','ice','Thaw tonight',T.length,T,'total')}
+  if(tasksOn()){const T=tasks().filter(t=>!t.done&&(!t.due||t.due<=d)).sort(byScore).map(t=>({l:(!t.due?'No date':t.due<d?'Overdue':'Due today')+(t.time&&t.due===d?', '+tfmt(t.time):''),t:t.text}));add('todo','check','To do',T.length,T,'total')}
+  if(meals){const G=all('grocery').filter(g=>!g.done).sort((a,b)=>a.created-b.created).map(g=>({l:'To buy',t:g.text}));add('shop','bag','Shopping',G.length,G,'to buy');
+    const F=kitOn()?foods().filter(f=>useSoon(f,d)&&f.days<=14&&!tooOld(f,d)).map(f=>({l:'Use soon',t:f.name})):[];add('soon','clock','Use soon',F.length,F,'total')}
+  {const E=eventsOn(d).map(e=>({l:e.allDay?'All day':tms(e.begin),t:e.title||'(No title)',x:e.allDay?0:e.end||e.begin}));add('event','clock','Calendar',E.length,E,'today')}
+  if(tasksOn()){const H=slotsFor(d).filter(s=>i>0||!slotDone(s.h,d,s.i)).map(s=>({l:s.time?tfmt(s.time):'Any time',t:s.h.name}));add('habit','check','Habits',H.length,H,'left')}
+  if(sec.home!==false){const C=chores().filter(c=>choreDueOn(c,d)&&c.last!==d).map(c=>({l:'Chore',t:c.name}));add('chore','check','Chores',C.length,C,'due')}
+  const w=workOn(d),wi=w&&shInfo(w),pill=wgOn('shift')&&st.plan?(wi?wi.name+(wi.hours?' '+wi.hours.replace(/:00/g,'').replace(/ – /,' to '):''):'Day off'):'';
+  // one thing picked: its next three. Several: one line each, with the total and what's next.
+  if(src.length===1){const s=src[0],R=s.L.slice(0,3).map(x=>({i:s.ic,l:x.l,t:x.t,...(x.x?{x:x.x}:{})}));return{pill:pill||(s.k==='dinner'?'':s.n+' '+(s.unit==='total'?s.name.toLowerCase():s.unit)),rows:R.length?R:[{i:s.ic,l:s.name,t:'Nothing left today'}],more:Math.max(0,s.L.length-3)}}
+  const R=src.filter(s=>s.n).map(s=>s.k==='dinner'?{i:s.ic,...s.L[0]}:s.k==='event'?{i:s.ic,l:s.name,t:'',alts:s.L}:{i:s.ic,l:`${s.name}, ${s.n} ${s.unit}`,t:s.k==='thaw'?s.L[0].t+s.L[0].f:'Next: '+s.L[0].t});
+  return{pill,rows:R.length?R:src.length?[{i:'check',l:'Today',t:'All clear'}]:[{i:'clock',l:'Work',t:pill||'Pick what to show in the app'}],more:0}}
+function widgetData(){const t0=TODAY(),cs=document.documentElement.style,c={};['head','headInk','card','ink','mute','acc','lav','lavInk'].forEach(k=>c[k]=cs.getPropertyValue('--'+k).trim());
+  const D=[...Array(8)].map((_,i)=>addDays(t0,i)),short=d=>parse(d).toLocaleDateString(undefined,{weekday:'short'});
+  return{c,days:D.map(d=>({d,name:wdName(d),...wgRows(d)})),week:[...Array(14)].map((_,i)=>addDays(t0,i)).map(d=>({d,n:short(d),t:S().sec?.meals===false?'':dinnerShown(d)||'Not planned',w:S().plan&&workOn(d)?1:0}))}}
+function renderWidget(){$('wgList').innerHTML=WG.map(([k,t,m])=>`<div class="set"><input type="checkbox" id="wg_${k}" data-wg="${k}" ${wgOn(k)?'checked':''}><label for="wg_${k}"><b>${t}</b>${m?`<br><span class="meta">${m}</span>`:''}</label></div>`).join('');
+  const x=wgRows(TODAY());$('wgPrev').innerHTML=`<div class="wgh"><b>${esc(wdName(TODAY()))}</b>${x.pill?`<span>${esc(x.pill)}</span>`:''}</div><div class="wgb">${x.rows.map(r=>r.alts?{...r,l:r.l+', '+r.alts.length+' today',t:'Next: '+r.alts[0].l+' '+r.alts[0].t}:r).map(r=>`<div><span class="meta">${esc(r.l)}</span><b>${esc(r.t)}</b></div>`).join('')}${x.more?`<span class="meta">+ ${x.more} more</span>`:''}</div>`}
+$('wgList').addEventListener('change',e=>{const k=e.target.dataset.wg;if(k){setS({wg:{...(S().wg||{}),[k]:e.target.checked}});renderWidget()}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-wgadd]');if(!b)return;const ok=AND&&AND.addWidget&&AND.addWidget(b.dataset.wgadd);$('wgMsg').textContent=ok?'':'Press and hold an empty spot on your home screen, tap Widgets, then find '+APP+'.'});
+
 /* ================= public edition: schedule editor, setup, starter plan ================= */
 let calMonth=TODAY().slice(0,7);
 function refit(){ // after a schedule change, clear planned dinners whose day changed; the leftovers from them go too
   const t0=TODAY();for(const m of futureAuto())if(m.lv==null?!PERSONAL:m.lv!==level(m.date))items.delete(m.id);
-  mend(false);saveLocal()}
+  mend(false);settle();saveLocal()}
 function schSet(p){setS({sch:{mode:'week',week:[],...(S().sch||{}),...p}});refit();render();renderSched();renderMeals()}
 function renderSched(){
-  const c=S().sch||{mode:''},m=c.mode;
+  const c=S().sch||{mode:''},m=c.mode;document.body.classList.toggle('weekMode',m!=='tap');
   $('schMode').innerHTML=[['week','Same days each week'],['rot','Repeating rotation'],['tap',"I'll tap my days"]].map(([k,l])=>`<button class="chip ${m===k?'on':''}" data-schmode="${k}">${l}</button>`).join('');
   $('schWeek').style.display=m==='week'?'':'none';$('schRot').style.display=m==='rot'?'':'none';$('schTap').style.display=m==='tap'?'':'none';
   $('schWeekDays').innerHTML=DAYN.map((n,i)=>`<button class="chip ${(c.week||[])[i]?'on':''}" data-schwd="${i}">${n}</button>`).join('');
@@ -2676,12 +3128,20 @@ $('icsFile').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   if(!S().sch)items.set('settings',{...S(),sch:{mode:'tap'}});
   saveLocal();refit();render();renderMeals();calMonth=days.find(d=>d>=t0)?.slice(0,7)||calMonth;renderSched();
   $('icsMsg').textContent=`Added ${plural(days.length,'work day')}, ${nice(days[0])} to ${nice(days[days.length-1])}.`});
-$('setNext').addEventListener('click',()=>{$('setup1').style.display='none';$('setup2').style.display='';scrollTo(0,0)});
-$('setSkip').addEventListener('click',()=>{$('setup1').style.display='none';$('setup2').style.display='';scrollTo(0,0)});
-$('setBack').addEventListener('click',()=>{$('setup2').style.display='none';$('setup1').style.display='';scrollTo(0,0)});
-$('setNext2').addEventListener('click',()=>{$('setup2').style.display='none';$('setup3').style.display='';scrollTo(0,0)});
-$('setBack2').addEventListener('click',()=>{$('setup3').style.display='none';$('setup2').style.display='';scrollTo(0,0)});
-$('setDone').addEventListener('click',()=>{setS({setupDone:true,sec:{tasks:$('uTasks').checked,meals:$('uMeals').checked,home:$('uHome').checked,goals:$('uGoals').checked,notes:$('uNotes').checked}});show($('uMeals').checked?'meals':'today');flash($('uMeals').checked?'All set. Tap "Fill my plan" to put starter recipes on your nights.':'All set.')});
+// first run: three short screens, then dinners are already there
+const setStep=n=>{[1,2,3].forEach(i=>$('setup'+i).style.display=i===n?'':'none');const two=!$('uMeals').checked;$('setN1').textContent='Step 1 of '+(two?2:3);$('setN2').textContent='Step 2 of '+(two?2:3);$('setNext2').textContent=two?'Done':'Next';
+  if(n===2&&!S().sch)schSet({mode:'week'});if(n===3&&!MP().n)setMP({n:2});scrollTo(0,0)};
+const setEnd=()=>{const m=$('uMeals').checked,k=$('uKit').checked;setS({setupDone:true,...(k?{kit:{on:true}}:{}),sec:{tasks:$('uTasks').checked,meals:m,home:$('uHome').checked,goals:$('uGoals').checked,notes:$('uGoals').checked}});
+  if(!m){show('today');flash('All set. Turn on more any time in More, then Sections.');return}
+  noDbl=true;try{fillPlan()}finally{noDbl=false}show('meals');$('mMsg').textContent='Your dinners are ready. Tap Swap on any night to change it.';askMeals(filled)};
+$('uMeals').addEventListener('change',()=>setStep(1));
+$('setNext').addEventListener('click',()=>setStep(2));
+const set3=()=>$('uMeals').checked?setStep(3):setEnd();
+$('setNext2').addEventListener('click',set3);
+$('setSkip').addEventListener('click',()=>{const c=S().sch;if(c&&c.mode==='week'&&!(c.week||[]).some(Boolean))setS({sch:null});set3()});
+$('setBack').addEventListener('click',()=>setStep(1));
+$('setBack2').addEventListener('click',()=>setStep(2));
+$('setDone').addEventListener('click',setEnd);
 const IDEAS=[['Beef stew','slow'],['Pulled pork sandwiches','slow'],['Chicken tortilla soup','slow'],['Pot roast with carrots','slow'],['Butter chicken','slow'],['Beef and broccoli','quick'],['Shrimp fried rice','quick'],['Breakfast for dinner','quick'],['Quesadillas','quick'],['Burgers and fries','quick'],['BLTs and tomato soup','quick'],['Teriyaki chicken bowls','quick'],['Shepherd\'s pie','big'],['Lasagna','big'],['Enchiladas','big'],['Meatloaf and mashed potatoes','big'],['Stuffed peppers','big'],['Chicken pot pie','big'],['Jambalaya','big'],['Sausage and peppers','quick']];
 function renderIdeas(){$('lIdeas').innerHTML=IDEAS.filter(([n])=>!recipeByName(n)).map(([n,m],i)=>`<div class="row"><div class="txt"><b>${esc(n)}</b><div class="meta">${esc(METHODS[m])}</div></div><button class="btn2 small" data-idea="${i}">Add</button></div>`).join('')||'<div class="empty">All ideas added.</div>'}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-idea]');if(!b)return;const [n,m]=IDEAS[+b.dataset.idea];importRecipes([{name:n,category:'main',method:m}]);renderIdeas();flash('Saved "'+n+'". Open it in your recipes to add how you make it.')});
@@ -2689,18 +3149,11 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-idea]');if
 const planWk=()=>[1,2,3,4].includes(S().planWk)?S().planWk:2;
 function renderWks(){$('mWks').innerHTML=[1,2,3,4].map(n=>`<button class="chip ${n===planWk()?'on':''}" data-wks="${n}" aria-pressed="${n===planWk()}">${plural(n,'week')}</button>`).join('')}
 $('mWks').addEventListener('click',e=>{const b=e.target.closest('[data-wks]');if(b){setS({planWk:+b.dataset.wks});renderWks()}});
-function renderFreezer(){const t0=TODAY();
-  $('lFreezer').innerHTML=list(freezer(),f=>{const B=frzB(f),n=frzN(f),p=frzPlanned(f.id),o=B[0],by=bestBy(f,o),left=diffDays(t0,by);
-    const pill=left<0?'<span class="pill amb">Past best-by</span>':left<=21?'<span class="pill amb">Use soon</span>':'';
-    const when=B.length>1?`oldest frozen ${esc(nice(o.d))}, best by ${esc(nice(by))}`:`frozen ${esc(nice(o.d))}, best by ${esc(nice(by))}`;
-    const mo=[1,2,3,4,6,9,12].map(m=>`<option value="${m}" ${(f.months||FRZ_MONTHS)===m?'selected':''}>Keeps ${m} month${m>1?'s':''}</option>`).join('');
-    return `<div class="row"><div class="txt"><b>${esc(f.name)}</b> ${pill}<div class="meta">${plural(n,'portion')}${p?` · ${p} planned`:''} · ${when}</div><select class="sel" data-frzmo="${esc(f.id)}" aria-label="How long ${esc(f.name)} keeps" style="margin-top:6px;min-height:36px;font-size:14px">${mo}</select></div><button class="nb" data-frz="${esc(f.id)}" data-d="-1" aria-label="One less ${esc(f.name)}">−</button><button class="nb" data-frz="${esc(f.id)}" data-d="1" aria-label="One more ${esc(f.name)}">+</button></div>`},'Nothing in the freezer yet. After cooking, tap Froze a portion on Today.')}
-document.addEventListener('change',e=>{const s=e.target.closest('[data-frzmo]');if(!s)return;const f=items.get(s.dataset.frzmo);if(f){items.set(f.id,{...f,b:frzB(f),months:+s.value});saveLocal();renderFreezer()}});
+document.addEventListener('change',e=>{const s=e.target.closest('[data-frzmo]');if(!s)return;const f=items.get(s.dataset.frzmo);if(f){items.set(f.id,{...f,b:frzB(f),months:+s.value});saveLocal();renderKitchen();renderKs()}});
 document.addEventListener('click',e=>{const a=e.target.closest('[data-frzadd]');if(a){const t0=TODAY(),nm=a.dataset.frzadd,z=depsOf(t0).find(m=>m.frozen);
     if(z)putNight(z.date,{text:nm,auto:'frz',fz:frzId(nm),src:t0}); // the planned portion is now a real one
     frzAdd(nm,1);flash('Added a portion of '+a.dataset.frzadd+' to the freezer.');return}
-  const b=e.target.closest('[data-frz]');if(b){const f=items.get(b.dataset.frz);if(f)frzAdd(f.name,+b.dataset.d)}});
-$('fFrz').addEventListener('submit',e=>{e.preventDefault();const v=$('frzName').value.trim();if(!v)return;frzAdd(v,1);$('frzName').value=''});
+  const b=e.target.closest('[data-frz]');if(b){const f=items.get(b.dataset.frz);if(f){frzAdd(f.name,+b.dataset.d);if(ks&&ks.t==='meal')renderKs()}}});
 if(!PERSONAL)document.body.classList.add('pub');
 if(!AND)document.body.classList.add('web');
 document.title=APP;document.body.classList.add('onToday');for(const k in curTab)setTab(k,curTab[k]);
@@ -2725,10 +3178,13 @@ try{localStorage.setItem(LS+'.t','1');localStorage.removeItem(LS+'.t')}catch(e){
 loadLocal();if(migrate())saveLocal();
 if(PERSONAL&&(!(S().plans&&S().plans.winter)||(S().plans.winter.rev||1)<WINTER_PLAN.rev)){items.set('settings',{...S(),plans:{...(S().plans||{}),winter:WINTER_PLAN}});saveLocal()}
 if(all('meal').some(m=>m.auto==='left'&&m.src&&!m.frozen&&!m.skip&&m.date>=TODAY()&&fridgeSrc(m.date)!==m.src)){mend();saveLocal()}
+// recipes added to the starter set later (rev) reach people who already have the app, once
+try{const sd=JSON.parse($('seedRecipes').textContent),v=sd.rev||1,had=S().seedRev||(S().setupDone||all('meal').length||all('task').length?1:v);if(!PERSONAL&&had<v)importRecipes(sd.recipes.filter(r=>(r.rev||1)>had&&!recipeByName(r.name)));if(S().seedRev!==v)items.set('settings',{...S(),seedRev:v})}catch(e){}
+if(settle())saveLocal();
 reTheme();loadCalendar();head();rtReset();cReset();render();renderMeals();syncSoon();
 let lastDay=TODAY();
 const busy=()=>document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
-setInterval(()=>{head();if(TODAY()!==lastDay){if(viewDay===lastDay)viewDay=TODAY();lastDay=TODAY();loadCalendar();renderMeals();syncSoon()}if(!busy())render()},60000);
+setInterval(()=>{head();if(TODAY()!==lastDay){if(viewDay===lastDay)viewDay=TODAY();lastDay=TODAY();if(settle())saveLocal();loadCalendar();renderMeals();syncSoon()}if(!busy())render()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){head();loadCalendar();if(!busy())render()}});
 setInterval(()=>{if(!document.hidden){loadCalendar();if(!busy())render()}},15*60000);
 try{if(AND&&AND.takeLaunch){const s=AND.takeLaunch();if(s)handleLaunch(JSON.parse(s))}}catch(e){}
