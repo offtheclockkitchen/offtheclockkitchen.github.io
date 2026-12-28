@@ -429,7 +429,7 @@ window.applyTheme=function(name,style,mode){
     <div class="wk"><button class="nb" id="mPrev" aria-label="Previous week">‹</button><h2 id="mTitle">This week</h2><button class="nb" id="mNext" aria-label="Next week">›</button></div>
     <p class="sub" id="mSub">Type over any meal to change just that one.</p>
     <div class="box" id="mFillRow" style="display:none"><div class="txt"><b id="mFillT"></b><div class="meta" id="mFillS"></div></div><button class="btn2 small" id="mFillOpen">Change</button></div>
-    <div class="box" id="mFillBox"><div style="display:flex;justify-content:space-between;align-items:center"><b>Fill my meal plan</b><button class="lnk" id="mHide">Hide</button></div><div class="meta" style="margin:4px 0 8px">Plans dinner for every empty night around your work days. <span class="pubOnly">Anything you typed stays as it is.</span></div><div class="meta" id="mpSum" style="margin-bottom:8px"></div><div id="mpAsk" style="display:none;margin-bottom:12px"><b>First, how many people are you cooking for?</b><div class="chips" id="mpAskN" style="margin:8px 0 0"></div></div><div class="lbl" style="margin-top:0">How far ahead?</div><div class="chips" id="mWks" style="margin:0 0 12px"></div><div class="acts" style="margin:0"><button class="btn" id="mFill">Fill my plan</button><button class="btn2" id="mRedo" style="display:none">Redo my plan</button></div></div>
+    <div class="box" id="mFillBox"><div style="display:flex;justify-content:space-between;align-items:center"><b>Fill my meal plan</b><button class="lnk" id="mHide">Hide</button></div><div class="meta" style="margin:4px 0 8px">Plans dinner for every empty night around your work days. Anything you typed stays as it is.</div><div class="meta" id="mpSum" style="margin-bottom:8px"></div><div id="mpAsk" style="display:none;margin-bottom:12px"><b>First, how many people are you cooking for?</b><div class="chips" id="mpAskN" style="margin:8px 0 0"></div></div><div class="lbl" style="margin-top:0">How far ahead?</div><div class="chips" id="mWks" style="margin:0 0 12px"></div><div class="acts" style="margin:0"><button class="btn" id="mFill">Fill my plan</button><button class="btn2" id="mRedo" style="display:none">Redo my plan</button></div></div>
     <div class="acts"><button class="btn2" id="mGro" style="flex:1">See what I need to buy</button><button class="btn2" id="mDots" aria-label="More choices" aria-expanded="false" aria-controls="mMore">⋯</button></div>
     <div class="acts" id="mMore" style="display:none"><button class="btn2" id="mFill2" style="flex:1 1 100%;display:none">Fill my plan</button><button class="btn2" id="mCopy" style="flex:1">Copy last week</button><button class="btn2" id="mClear" style="flex:1">Clear week</button></div>
     <button class="btn2 full webOnly" id="icsNudge" data-go="reminders" style="display:none;margin-bottom:12px"></button>
@@ -977,7 +977,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.16 (Dec 28)':'Test version 0.18 (Dec 28)';
+const VER=PERSONAL?'Version 5.17 (Dec 28)':'Test version 0.19 (Dec 28)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1266,11 +1266,16 @@ const WRAP={t:''},SUB={t:''},CSAL={t:''};
 const WINTER_PLAN={rev:0,from:'2099-01-01',days:[]};
 const seasonOf=d=>{const m=parse(d).getMonth()+1;return m===12||m<=2?'winter':m<=5?'spring':m<=8?'summer':'fall'};
 const SEASON_NAME={winter:'Winter',spring:'Spring',summer:'Summer',fall:'Fall'};
-function planRaw(d,k='d'){const st=S();if(!st.plan||!st.plans)return null;const p=st.plans[seasonOf(d)];if(!p||!Array.isArray(p.days)||d<p.from)return null;let e=p.days[cycIdx(d)];if(e&&k!=='d')e=e[k];return e&&e.t?e:null}
+function planRaw(d,k='d'){const st=S();if(!st.season||!st.plan||!st.plans)return null;const p=st.plans[seasonOf(d)];if(!p||!Array.isArray(p.days)||d<p.from)return null;let e=p.days[cycIdx(d)];if(e&&k!=='d')e=e[k];return e&&e.t?e:null}
 // A freezer or leftovers entry in a seasonal plan is only a wish. settle() turns it into a real meal.
 const asWish=t=>/from the freezer/i.test(t)||/^leftovers?\b/i.test(t);
 function planEntry(d,k='d'){const e=planRaw(d,k);return e&&!asWish(e.t)?e:null}
-const inSeason=d=>{const st=S(),p=st.plan&&st.plans&&st.plans[seasonOf(d)];return !!(p&&Array.isArray(p.days)&&p.days.length&&d>=p.from)};
+const inSeason=d=>{const st=S(),p=st.season&&st.plan&&st.plans&&st.plans[seasonOf(d)];return !!(p&&Array.isArray(p.days)&&p.days.length&&d>=p.from)};
+// Seasonal plans are switched off (settings.season isn't true). The plans stay saved, so setting it to true brings them back.
+// Once, when that first happens: seasonal dinners already behind her are saved as eaten, and every dinner the app planned from today on is cleared. What she typed stays.
+function seasonOff(){const st=S();if(!PERSONAL||st.season!=null||!st.plans)return;const t0=TODAY(),put=v=>items.set('settings',{...S(),season:v});put(true);
+  for(let i=60;i>0;i--)for(const [k] of SLOTS){const d=addDays(t0,-i),e=planEntry(d,k),id=mealId(d,k);if(e&&!items.has(id))items.set(id,{id,kind:'meal',date:d,slot:k,text:e.t})}
+  put(false);all('meal').filter(m=>m.date>=t0&&(m.auto||m.skip)&&!m.used).forEach(m=>items.delete(m.id));saveLocal()}
 // a seasonal plan never leaves a dinner open: leftovers, then the freezer, then something to cook. Cleared meals stay clear.
 function settle(){const t0=TODAY();let n=0;
   for(let i=0;i<28;i++){const d=addDays(t0,i);if(inSeason(d)&&!items.has(mealId(d,'d'))&&!planEntry(d)){fillNight(d,{first:true});n++}}
@@ -1386,6 +1391,13 @@ const avoided=r=>{const t=(r.name+'\n'+r.ingredients.join('\n')).toLowerCase();r
 const dinnerRecipes=()=>recipes().filter(r=>(r.cat==='main'||r.cat==='soup')&&!r.needs&&!avoided(r));
 const lateThaw=(r,d)=>!!r.thaw&&diffDays(TODAY(),d)<(r.thaw.nights||1)&&mustThaw(r.thaw.item,r,d);
 // the best recipe for a night: enough food, time to thaw, not eaten lately, different from the nights around it
+// how well a recipe uses what's at home (-9 to 16). The protein decides: wasting garlic is fine, wasting chicken isn't.
+const PROT=h=>h.k.lbs;
+function homeScore(m){const P=m.have.filter(PROT),soon=Math.min(99,...P.map(h=>h.left)),part=m.short.length;
+  const meat=P.length?(soon<=2?13:soon<=5?10:7):part?(Math.min(...m.short)<=2?6:3):0;
+  const rest=Math.min(3,m.have.filter(h=>!PROT(h)).reduce((t,h)=>t+.25+(h.left<=2?1:h.left<=5?.5:0),0));
+  const buy=m.miss.filter(x=>!x.lb&&x.n.o[0].lbs).length,small=m.miss.length-buy-part;
+  return Math.min(16,meat+rest)-Math.min(6,buy*6)-Math.min(3,small*.5+part)}
 function bestFor(d,pool,o={}){
   pool=pool.filter(r=>!o.ex||!o.ex.has(r.name.toLowerCase()));if(!pool.length)return null;
   const inTime=pool.filter(r=>!lateThaw(r,d)),P=inTime.length?inTime:pool;
@@ -1405,8 +1417,8 @@ function bestFor(d,pool,o={}){
     if(r.seasons?.length&&!r.seasons.includes(seasonOf(d)))s-=20;
     if(MP().n&&servesN(r)*(x2?2:1)<folks())s-=25; // too small for everyone
     if(level(d)===2)s-=Math.min(6,r.ingredients.length*.5); // long shift: the least work
-    // use up what's at home, soonest first. Kept smaller than a missed leftover night, so work comes first.
-    if(st.size){const m=matchRec(r,st,x2),k=need>0?1.3:2,meat=m.have.some(h=>h.k.lbs),u=m.have.filter(h=>h.left<=5).reduce((t,h)=>t+(h.left<=2?6:3),0);s+=k*(Math.min(16,u+m.short.filter(l=>l<=2).length*4+(meat?3:0)+m.have.length*.5)-Math.min(4,m.miss.length))}
+    // use up what's at home, protein first. Kept smaller than a missed leftover night, so work comes first.
+    if(st.size)s+=(need>0?1.3:2)*homeScore(matchRec(r,st,x2));
     // then plan first, shop after: fresh food early in the week, and share what gets opened
     {let f=0,h=0;for(const n of needsOf(r)){const o=n.o[0];if(!st.has(o.key)&&o.g==='veg'&&o.days<=7&&i0%7>=o.days-1)f++;if(share.has(o.key))h++}s+=Math.min(4,h*1.5)-Math.min(5,f*2.5)}
     s+=Math.random()*6;if(!best||s>best.s)best={s,r,x2,cv:c}}
@@ -2640,7 +2652,7 @@ function restoreText(t){
     if(d&&(d.type==='life-manager-recipes'||Array.isArray(d.recipes))){const m=importRecipes(d.recipes,d.replace);show('recipes');$('rMsg2').textContent=m;return}
     const arr=Array.isArray(d)?d:d.items;if(!Array.isArray(arr))throw 0;
     const m=new Map();arr.forEach(x=>{if(x&&typeof x.id==='string'&&KINDS.includes(x.kind))m.set(x.id,x)});
-    items=m;migrate();settle();saveLocal();reTheme();render();renderMeals();say('Restored '+plural(m.size,'item')+' from backup.');
+    items=m;migrate();seasonOff();settle();saveLocal();reTheme();render();renderMeals();say('Restored '+plural(m.size,'item')+' from backup.');
   }catch(err){say('That file is not a '+APP+' backup.')}
 }
 $('bExport').addEventListener('click',()=>{
@@ -2780,7 +2792,7 @@ function handleLaunch(o){
   const text=String(o.data).trim(),subj=String(o.subject||'').trim();
   const got=readShared(text);if(got){receiveShared(got);return}
   let data=null;try{data=JSON.parse(text)}catch(e){}
-  if(data&&data.type==='life-manager-plan'&&data.season&&Array.isArray(data.days)){setS({plans:{...(S().plans||{}),[data.season]:{from:data.from||TODAY(),days:data.days.slice(0,28)}}});show('meals');renderMeals();$('mMsg').textContent=`${SEASON_NAME[data.season]||data.season} meal plan loaded.`;return}
+  if(data&&data.type==='life-manager-plan'&&data.season&&Array.isArray(data.days)){setS({season:true,plans:{...(S().plans||{}),[data.season]:{from:data.from||TODAY(),days:data.days.slice(0,28)}}});show('meals');renderMeals();$('mMsg').textContent=`${SEASON_NAME[data.season]||data.season} meal plan loaded.`;return}
   if(data&&data.type==='life-manager-house'){const l=v=>Array.isArray(v)?v:[];openHouse(l(data.items),l(data.food));return}
   if(data&&data.app==='life-manager'){say('That is a '+APP+' backup. Use "Restore from backup file" below to load it.');return}
   if(data&&(data.type==='life-manager-recipes'||Array.isArray(data.recipes))){const m=importRecipes(data.recipes||[],data.replace);show('recipes');$('rMsg2').textContent=m;return}
@@ -3023,8 +3035,11 @@ $('kitTurn').addEventListener('click',()=>{setKit({on:true,hide:false});renderKi
 
 /* ----- What can I make? ----- */
 let mkF='all';
+// protein first here too: what's about to turn, then any protein at home, then how little is missing
+function makeScore(m){const P=m.have.filter(PROT),v=m.have.filter(h=>!PROT(h));
+  return P.filter(h=>h.left<=1).length*20+(P.length?15:0)+v.filter(h=>h.left<=1).length*2+v.length*.5-m.miss.reduce((t,x)=>t+(x.lb||x.n.o[0].lbs?25:10),0)}
 function makeList(){const L=stockAt('',true),t0=TODAY(),lv=level(t0),tm=workOn(addDays(t0,1)),n=folks();
-  return dinnerRecipes().filter(r=>mkF==='all'||r.method===mkF).map(r=>{const m=matchRec(r,L);return{r,m,s:m.soon.length*10+m.have.length-(m.miss.length*20)+(lv&&r.method==='quick'?6:0)+(tm&&cover(r)>0?4:0)}}).filter(x=>x.m.have.length).sort((a,b)=>b.s-a.s)}
+  return dinnerRecipes().filter(r=>mkF==='all'||r.method===mkF).map(r=>{const m=matchRec(r,L);return{r,m,s:makeScore(m)+(lv&&r.method==='quick'?6:0)+(tm&&cover(r)>0?4:0)}}).filter(x=>x.m.have.length).sort((a,b)=>b.s-a.s)}
 function renderMake(){
   $('mkF').innerHTML=[['all','Everything'],['quick','Quick'],['slow','Slow cooker']].map(([k,l])=>`<button class="chip ${mkF===k?'on':''}" data-mkf="${k}" aria-pressed="${mkF===k}">${l}</button>`).join('');
   const A=makeList(),go=A.filter(x=>!x.m.miss.length),al0=A.filter(x=>x.m.miss.length&&x.m.miss.length<=2),al=al0.length||go.length?al0:A.slice(0,3),tm=workOn(addDays(TODAY(),1));
@@ -3295,6 +3310,7 @@ function head(){
 try{localStorage.setItem(LS+'.t','1');localStorage.removeItem(LS+'.t')}catch(e){warnStore()}
 loadLocal();if(migrate())saveLocal();
 if(PERSONAL&&(!(S().plans&&S().plans.winter)||(S().plans.winter.rev||1)<WINTER_PLAN.rev)){items.set('settings',{...S(),plans:{...(S().plans||{}),winter:WINTER_PLAN}});saveLocal()}
+seasonOff();
 if(all('meal').some(m=>m.auto==='left'&&m.src&&!m.frozen&&!m.skip&&m.date>=TODAY()&&fridgeSrc(m.date)!==m.src)){mend();saveLocal()}
 // recipes added to the starter set later (rev) reach people who already have the app, once
 try{const sd=JSON.parse($('seedRecipes').textContent),v=sd.rev||1,had=S().seedRev||(S().setupDone||all('meal').length||all('task').length?1:v);if(!PERSONAL&&had<v)importRecipes(sd.recipes.filter(r=>(r.rev||1)>had&&!recipeByName(r.name)));if(S().seedRev!==v)items.set('settings',{...S(),seedRev:v})}catch(e){}
