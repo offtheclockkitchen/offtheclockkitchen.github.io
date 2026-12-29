@@ -245,6 +245,8 @@ body.insetup nav{display:none}body.insetup .noSetup,body.insetup.weekMode .calBo
 .tl{background:var(--card);border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.13)}
 .tl>h2{display:flex;align-items:center;margin:0;padding:6px 14px;background:var(--lav);color:var(--lavInk);font-size:20px;gap:10px!important;min-height:42px;box-sizing:border-box}
 .tl>h2 svg{width:20px;height:20px;flex:none}.tl>h2 i{margin-left:auto;font:400 13px Helvetica,Arial,sans-serif}
+.mv{display:flex;flex:none;order:10;margin:-6px -8px -6px 0}.mv button{border:0;background:none;color:inherit;padding:0;width:32px;height:40px;display:flex;align-items:center;justify-content:center}.mv svg,.tl>h2 .mv svg,.tlf .mv svg{width:17px;height:17px}.mv button:disabled{opacity:.28}.dt .mv{margin:0;justify-content:center}
+.tlf>button{display:flex;align-items:center;gap:10px;flex:1;min-width:0;min-height:42px;margin:-6px 0;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:0}
 .tl>h2 .fold{order:9;margin:0!important;padding:0 0 0 4px;color:inherit;font-size:13px;min-width:38px;min-height:30px;text-align:right;letter-spacing:0}
 .tlf{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;border:0;border-radius:14px;margin-bottom:12px;padding:6px 14px;background:var(--lav);color:var(--lavInk);font:400 20px Marcellus,Georgia,serif;text-align:left;box-shadow:0 1px 6px rgba(0,0,0,.13)}.tlf svg{width:20px;height:20px;flex:none}.tlf span{margin-left:auto;font:700 13px Helvetica,Arial,sans-serif}
 .dt .fold{display:block;width:100%;margin-top:4px;border:0;background:none;color:inherit;font:700 13px Helvetica,Arial,sans-serif;min-height:36px;padding:0}
@@ -383,7 +385,6 @@ window.applyTheme=function(name,style,mode){
     <div class="card" id="lJobsToday"></div></div>
 
     <div data-tk="soon" id="lSoon"></div></div>
-    <button class="btn2 full" id="ordGo" style="margin-top:4px">Change order</button>
   </section>
 
   <!-- ============ PLAN ============ -->
@@ -1009,7 +1010,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.27 (Dec 29)':'Test version 0.29 (Dec 29)';
+const VER=PERSONAL?'Version 5.28 (Dec 29)':'Test version 0.30 (Dec 29)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2207,8 +2208,8 @@ function render(){
     return `<div style="margin-top:6px"><button class="btn2 small" data-frzadd="${esc(r.name)}">${SNOW}Froze a portion</button> <span class="meta">${f&&frzN(f)?plural(frzN(f),'portion')+' in the freezer':''}</span></div>`};
   ordPut();
   const FI={'today:lMealsToday':['Meals','<path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M9 3v6M17 21v-7M17 14c-2.500 0-3-3-3-5s1-6 3-6z"/>'],'today:lSoon':['Tomorrow','<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>']},folded=k=>!!(st.fold||{})[k],
-    shut=k=>`<button class="tlf" data-fold="${k}" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FI[k][1]}</svg>${FI[k][0]}<span>Show</span></button>`;
-  const dtc=(d,k)=>`<div class="dt ${workOn(d)?'w':''}"><button data-seeplan="${d}" aria-label="Open ${esc(wdName(d))} on your plan"><b>${d===t0?'Today':wdName(d).slice(0,3)}</b><strong>${parse(d).getDate()}</strong>${st.plan?esc(shLabel(d)):''}</button><button class="fold" data-fold="${k}" aria-expanded="true" aria-label="Hide ${FI[k][0]}">Hide</button></div>`;
+    tk=k=>k==='today:lSoon'?'soon':'meals',shut=k=>`<div class="tlf"><button data-fold="${k}" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FI[k][1]}</svg>${FI[k][0]}<span>Show</span></button>${mvBtns(tk(k))}</div>`;
+  const dtc=(d,k)=>`<div class="dt ${workOn(d)?'w':''}"><button data-seeplan="${d}" aria-label="Open ${esc(wdName(d))} on your plan"><b>${d===t0?'Today':wdName(d).slice(0,3)}</b><strong>${parse(d).getDate()}</strong>${st.plan?esc(shLabel(d)):''}</button><button class="fold" data-fold="${k}" aria-expanded="true" aria-label="Hide ${FI[k][0]}">Hide</button>${mvBtns(tk(k))}</div>`;
   $('lMealsToday').innerHTML=folded('today:lMealsToday')?shut('today:lMealsToday'):`<div class="mday">${dtc(vd,'today:lMealsToday')}<div class="mb">${ml.length?[...ml].sort((a,b)=>(b[0]==='d')-(a[0]==='d')).map(([k,l,t])=>`<div class="mt mrow">${k==='d'?'':`<span class="ml">${l}</span>`}<div>${k==='d'?`<b>${linked(t)}</b>`:linked(t)}${note(k)}${frzBtn(k,t)}</div>${vd<t0?'':`<button class="del" data-mdel="${vd}" data-slotk="${k}" aria-label="Remove ${l.toLowerCase()}">×</button>`}</div>`).join(''):`<div class="empty" style="text-align:left">No meals planned. <button class="lnk" data-seeplan="${vd}">Open my plan</button></div>`}</div></div>`;
   // jobs + coming up (today only)
   const JB=jobs(),nNew=JB.filter(j=>j.status==='new').length,nAp=JB.filter(j=>j.status==='applied').length,nSk=JB.filter(j=>j.status==='skip').length;
@@ -2283,6 +2284,7 @@ function render(){
   {const sec=st.sec||{};document.body.classList.toggle('noMeals',sec.meals===false);document.body.classList.toggle('noTasks',sec.tasks===false);document.body.classList.toggle('noHome',sec.home===false)}
   $('foot').innerHTML='<b>'+APP+'</b>'+VER+'<div class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>Your data is stored on this phone. No account, no ads.</div><button class="lnk" data-go="backup">Privacy details</button>';
   document.querySelectorAll('h2[data-c]').forEach(h=>{const box=$(h.dataset.c),n=[...box.querySelectorAll('.row,.rcard')].filter(r=>!r.querySelector('.full')).length;h.querySelector('i').textContent=n?(h.parentElement.classList.contains('tl')?String(n):' ('+n+')'):'';if(h.hasAttribute('data-hide'))h.parentElement.style.display=box.innerHTML?'':'none'});
+  ordEnds();
 }
 
 // one meal is one line; tapping it (mOpen = 'date:slot') shows the box to type in, Swap and Remove
@@ -3306,12 +3308,16 @@ function foodRow(f){const old=tooOld(f),pill=f.frozen?`<span class="pill ice" st
 /* ----- order of the sections on Today (settings.ord), changed with arrows ----- */
 const TKN={thaw:'Thaw tonight',sched:'Schedule',todo:'To do',hab:'Habits',home:'Home',meals:'Meals',jobs:'Job hunt',soon:'Tomorrow'},TORD=PERSONAL?['thaw','sched','todo','hab','home','jobs','soon','meals']:['thaw','sched','todo','hab','home','meals','jobs','soon'];
 const ordOf=()=>{const o=(S().ord||[]).filter(k=>TKN[k]);return[...new Set([...o,...TORD])]};
-const ordSeen=()=>{const st=S(),off=k=>(st.sec||{})[k]===false;return ordOf().filter(k=>k==='jobs'?PERSONAL&&st.showJobs:k==='todo'||k==='hab'?!off('tasks'):k==='home'?!off('home'):k==='meals'||k==='thaw'?!off('meals'):true)};
+// only what's really on the page, so one tap always moves past something
+const ordSeen=()=>{const st=S();return ordOf().filter(k=>{const e=$('tiles').querySelector(`[data-tk="${k}"]`);return e&&e.style.display!=='none'&&e.innerHTML!==''&&(!e.dataset.sec||(st.sec||{})[e.dataset.sec]!==false)&&(k!=='jobs'||PERSONAL&&st.showJobs)})};
+const mvBtns=k=>`<span class="mv">${[['up','6 15l6-6 6 6'],['down','6 9l6 6 6-6']].map(([d,p])=>`<button type="button" data-mv="${k}" data-dir="${d}" aria-label="Move ${TKN[k]} ${d}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M${p}"/></svg></button>`).join('')}</span>`;
+function ordEnds(){const L=ordSeen();$('tiles').querySelectorAll('[data-mv]').forEach(b=>{b.disabled=b.dataset.mv===(b.dataset.dir==='up'?L[0]:L[L.length-1])})}
 function ordPut(){const T=$('tiles'),o=ordOf();if([...T.children].map(x=>x.dataset.tk).join()!==o.join())o.forEach(k=>T.appendChild(T.querySelector(`[data-tk="${k}"]`)))}
-function ordSheet(){const L=ordSeen();return `<h3>Change the order</h3><p class="meta" style="margin:4px 0 10px">Use the arrows to move a section up or down on Today.</p>${L.map((k,i)=>`<div class="ksr" style="margin:0;min-height:52px;border-bottom:1px solid var(--line)"><span>${TKN[k]}</span><span class="stp"><button type="button" data-ks="up:${k}" aria-label="Move ${TKN[k]} up" ${i?'':'disabled style="opacity:.3"'}>↑</button><button type="button" data-ks="dn:${k}" aria-label="Move ${TKN[k]} down" ${i<L.length-1?'':'disabled style="opacity:.3"'}>↓</button></span></div>`).join('')}<button class="btn full" data-ks="close" style="margin-top:14px">Done</button>`}
-// moves past the next section the user can see, so one tap always does something
-function ordMove(k,d){const L=ordSeen(),to=L[L.indexOf(k)+d];if(!to)return;const o=ordOf().filter(x=>x!==k);o.splice(o.indexOf(to)+(d>0?1:0),0,k);setS({ord:o});renderKs();const b=$('kitSheet').querySelector(`[data-ks="${d<0?'up':'dn'}:${k}"]`);(b.disabled?$('kitSheet').querySelector(`[data-ks="${d<0?'dn':'up'}:${k}"]`):b).focus({preventScroll:true})}
-$('ordGo').addEventListener('click',()=>{ks={t:'ord'};renderKs()});
+// the section stays under the finger, so it can be tapped again
+function ordMove(k,d){const L=ordSeen(),to=L[L.indexOf(k)+d];if(!to)return;const at=()=>$('tiles').querySelector(`[data-mv="${k}"][data-dir="${d<0?'up':'down'}"]`),y=at().getBoundingClientRect().top;
+  const o=ordOf().filter(x=>x!==k);o.splice(o.indexOf(to)+(d>0?1:0),0,k);setS({ord:o});const b=at();scrollBy(0,b.getBoundingClientRect().top-y);(b.disabled?b.parentElement.querySelector('button:not([disabled])'):b)?.focus({preventScroll:true})}
+$('tiles').addEventListener('click',e=>{const b=e.target.closest('[data-mv]');if(b)ordMove(b.dataset.mv,b.dataset.dir==='up'?-1:1)});
+$('tiles').querySelectorAll('.tl[data-tk]').forEach(g=>g.querySelector('h2').insertAdjacentHTML('beforeend',mvBtns(g.dataset.tk)));
 
 let kitFoldAll=[];
 function renderKitchen(){
@@ -3359,7 +3365,6 @@ function renderKs(){
   else if(ks.t==='sort')h=sortSheet();
   else if(ks.t==='many')h=manySheet();
   else if(ks.t==='sec')h=secSheet();
-  else if(ks.t==='ord')h=ordSheet();
   else if(ks.t==='house'){const T=ks.L.length+ks.M.length,old=ks.L.filter(houseOld).length+ks.M.filter(x=>items.has(x.id)).length,ln=(a,b)=>`<div class="ksr" style="min-height:34px;margin:0"><span>${esc(a)}</span><span class="meta">${esc(b)}</span></div>`;
     h=`<h3>${ks.M.length&&ks.L.length?'Add to Kitchen and House?':ks.M.length?'Add to Kitchen?':'Add to House inventory?'}</h3><p class="meta" style="margin:4px 0 8px">${T>old?plural(T-old,'new item'):'No new items'}${old?`. ${old} already there, and will be set to these amounts`:''}. Nothing else changes.</p>
     <button class="btn full" data-ks="addhouse">Add these</button><button class="btn2 full" data-ks="close" style="margin:10px 0 6px">Cancel</button>
@@ -3369,7 +3374,7 @@ function renderKs(){
     <div class="lbl">Tap one to leave it out</div><div class="chips wrap">${aiFoods().map(f=>`<button class="chip ${ks.off.has(f.k)?'':'on'}" data-ks="ai:${esc(f.k)}" aria-pressed="${!ks.off.has(f.k)}">${esc(f.name)}</button>`).join('')}</div>
     <p class="note">AI can make mistakes. Check ingredients and cooking times, especially with allergies.${avoidWords().length?' Foods you leave out in Meal settings are not in the message, so check for those too.':''}</p>
     <button class="btn full" data-ks="aigo">${AND||navigator.share?'Choose an AI app':'Copy the message'}</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`}
-  const old=$('kitSheet').querySelector('.sheet'),y=['sort','many','edit'].includes(ks.t)&&renderKs.t===ks.t&&old?old.scrollTop:0;renderKs.t=ks.t;$('kitSheet').innerHTML=sheet(ks.t==='ord'?'Change the order':ks.from==='house'?'House inventory':'Kitchen',h);if(y)$('kitSheet').querySelector('.sheet').scrollTop=y}
+  const old=$('kitSheet').querySelector('.sheet'),y=['sort','many','edit'].includes(ks.t)&&renderKs.t===ks.t&&old?old.scrollTop:0;renderKs.t=ks.t;$('kitSheet').innerHTML=sheet(ks.from==='house'?'House inventory':'Kitchen',h);if(y)$('kitSheet').querySelector('.sheet').scrollTop=y}
 /* ----- Move several: Kitchen to House, or between House sections and Kitchen ----- */
 function openMany(from,ids){const A=from==='house'?inv():foods().sort((a,b)=>a.name.localeCompare(b.name));let on=ids||[],sec='';
   if(from==='kitchen'){const hit=A.filter(f=>on.length?on.includes(f.id):houseSec(f.name));sec=hit.length&&houseSec(hit[0].name)||'';if(!on.length)on=hit.filter(f=>houseSec(f.name)===sec).map(f=>f.id)}
@@ -3424,7 +3429,6 @@ $('kitSheet').addEventListener('click',e=>{const b=e.target.closest('[data-ks]')
   if(ks.t==='add'&&secPick(k,v=>{ks.sec=v;ks.pick=false},()=>{$('ksBody').innerHTML=ksAddBody()}))return;
   if(ks.t==='many'){manyClick(k);return}
   if(ks.t==='sec'){secClick(k);return}
-  if(ks.t==='ord'){ordMove(k.slice(3),k.startsWith('up:')?-1:1);return}
   if(k==='tohouse'){openMany('kitchen',[f.id]);return}
   if(k==='pick'){ks.pick=!ks.pick;$('ksBody').innerHTML=ksAddBody()}
   else if(k.startsWith('to:')){ks.dest=k.slice(3);ks.pick=false;$('ksBody').innerHTML=ksAddBody()}
