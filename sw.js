@@ -1,5 +1,5 @@
 // Keeps the app working offline. Nothing is sent anywhere: it only stores this app's own files.
-const C='otck-0.23';
+const C='otck-0.24';
 // The screenshot reader is big and never changes, so it's saved the first time it's used and kept.
 const R='ocr-1',READER=/\/(ocr-(main|worker|core)\.js|eng\.traineddata\.gz)$/;
 const FILES=['./','index.html','manifest.webmanifest','icon-192.png','icon-512.png','icon-180.png'];
