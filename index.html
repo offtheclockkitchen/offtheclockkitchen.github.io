@@ -355,7 +355,7 @@ window.applyTheme=function(name,style,mode){
     <div class="glance" id="glance"></div>
     <div class="next" id="next"></div>
     <div class="box" id="ateBox" style="display:none;margin-top:14px"></div><div class="box" id="chkBox" style="display:none;margin-top:14px"></div>
-    <div class="box" id="bkBox" style="display:none;margin-top:14px"><h3>Time for a backup</h3><p>Your data is only on this phone. It's been a month since your last backup file.</p><div class="acts" style="margin:0"><button class="btn" id="bkGo" style="flex:1">Save a backup</button><button class="btn2" id="bkLater">Next week</button></div></div>
+    <div class="box" id="bkBox" style="display:none;margin-top:14px"><h3 id="bkT">Time for a backup</h3><p id="bkP"></p><div class="acts" style="margin:0"><button class="btn" id="bkGo" style="flex:1">Save a backup</button><button class="btn2" id="bkLater">Not now</button></div></div>
 
     <div id="tiles"><div class="grp tl" data-sec="meals"><h2 data-c="lThaw" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800"/></svg>Thaw tonight<i></i></h2>
     <div class="card" id="lThaw"></div></div>
@@ -784,6 +784,8 @@ window.applyTheme=function(name,style,mode){
         <div class="set"><input type="checkbox" id="uGoals"><label for="uGoals"><b>Goals and notes</b></label></div>
       </div>
       <button class="btn full" id="setNext" style="margin-top:16px">Next</button>
+      <button class="btn2 full" id="setBk" style="margin-top:10px">I have a backup</button><input type="file" id="setBkF" accept=".json,application/json" aria-label="Choose backup file" style="display:none">
+      <p class="msg" id="setBkM" role="status"></p>
     </div>
     <div id="setup2" style="display:none">
       <p class="stepn" id="setN2">Step 2 of 3</p>
@@ -932,7 +934,7 @@ window.applyTheme=function(name,style,mode){
     <p class="msg" id="msg" role="status"></p>
     <div class="box">
       <h3>What stays on this phone</h3>
-      <p>Everything you enter: tasks, habits, meals, recipes, notes and inventory. It's saved privately inside the app and excluded from Google's cloud backup. No account, no cloud.</p>
+      <p>Everything you enter: tasks, habits, meals, recipes, notes and inventory. It's saved privately inside the app and excluded from Google's own phone backup. No account.<span class="andOnly"> It's copied somewhere else only if you save a backup file or turn on Automatic backup below, which keeps a copy in the place you pick, such as your own Google Drive.</span></p>
       <p><b>When the app uses the internet:</b> to download a recipe page you share to it, and to download the community recipe list if you open Community. That list is stored on GitHub, which can see your phone's internet address. Nothing else you've entered is sent. If you search for a recipe online, your search words go to Brave Search in your browser.</p>
       <p><b>Sharing a recipe:</b> nothing is shared unless you tap Share on a recipe. Send to a friend uses the app you pick. Share to community opens an email to us with the recipe and your nickname, if you add one, and we'll see your email address. An automatic helper in our Gmail reads recipe emails, and we may reply to tell you if yours was approved. If we approve it, the recipe and nickname become public. Your notes are never included.</p>
       <p><b>Sending a meal plan or shopping list:</b> only when you tap Send. It goes as plain text through the app you pick. The meal plan shows your meals and which days you work.</p>
@@ -943,9 +945,18 @@ window.applyTheme=function(name,style,mode){
       <button class="btn2 full pubOnly" id="ppOpen" style="margin-bottom:12px">Read the full privacy policy</button>
       <p id="storeWarn" style="color:var(--acc);display:none">Warning: the app couldn't save. Your entries may be lost when you close it.</p>
     </div>
+    <div class="box andOnly" id="abBox">
+      <h3>Automatic backup</h3>
+      <p id="abS"></p>
+      <div id="abOff"><p>Keeps a copy of everything you enter in your own Google Drive, about once a day when you open the app. If you lose your phone, you can get it all back. We never see it.</p>
+        <p><b>On the next screen:</b><br>1. Tap ☰ at the top left.<br>2. Tap <b>Drive</b>, then <b>My Drive</b>.<br>3. Tap <b>Save</b>.</p>
+        <p class="meta">The file has no password, so anyone who can open your Google Drive can read it.</p>
+        <button class="btn full" id="abGo">Turn on</button></div>
+      <div id="abOn" style="display:none"><button class="btn full" id="abNow">Back up now</button><div class="acts" style="margin:10px 0 0"><button class="btn2" id="abMove" style="flex:1">Choose another place</button><button class="btn2" id="abStop">Turn off</button></div></div>
+    </div>
     <div class="box">
-      <h3>Back up</h3>
-      <p>Save a backup file before each app update, and now and then. If you reinstall the app or change phones, you can restore from it.</p>
+      <h3>Back up a file yourself</h3>
+      <p>Save a backup file now and then. If you reinstall the app or change phones, you can restore from it.</p>
       <button class="btn full" id="bExport">Save backup file</button>
       <p style="margin:12px 0 8px">Restore from a backup (replaces what's here):</p>
       <button class="btn2 full" id="bRestore" style="display:none">Restore from backup file</button>
@@ -992,7 +1003,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.24 (Dec 29)':'Test version 0.26 (Dec 29)';
+const VER=PERSONAL?'Version 5.25 (Dec 29)':'Test version 0.27 (Dec 29)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1041,7 +1052,8 @@ Object.assign(DT,{easy:'Easy night',free:'Night off',own:'Your pick',open:'Not p
 let items=new Map();
 const LS='lifeManager.v1';
 function saveLocal(){syncInv();try{localStorage.setItem(LS,JSON.stringify([...items.values()]))}catch(e){warnStore()}syncSoon()}
-function loadLocal(){try{(JSON.parse(localStorage.getItem(LS)||'[]')).forEach(x=>{if(x&&x.id)items.set(x.id,x)})}catch(e){warnStore()}}
+let firstRun=false;
+function loadLocal(){try{firstRun=!localStorage.getItem(LS);(JSON.parse(localStorage.getItem(LS)||'[]')).forEach(x=>{if(x&&x.id)items.set(x.id,x)})}catch(e){warnStore()}}
 function warnStore(){$('storeWarn').style.display='';status('The app is not saving your data. See More → Privacy & backup.')}
 function put(it){items.set(it.id,it);saveLocal();render()}
 function del(id){items.delete(id);saveLocal();render()}
@@ -2447,7 +2459,7 @@ function show(v){
   if(v==='setup'||v==='sched'){$(v==='setup'?'schSlotSetup':'schSlotMore').appendChild($('schEd'));$('schEd').style.display='';renderSched()}
   if(v==='setup'||v==='mealprefs'){$(v==='setup'?'mpSlotSetup':'mpSlotMore').appendChild($('mpEd'));$('mpEd').style.display='';$('mpMsg').textContent='';renderPrefs()}
   if(v==='recipes'){if(!was)comView='mine';renderIdeas();renderCom()}if(v==='kitchen'){$('kitMsg').textContent='';renderKitchen()}if(v==='kitlist'&&!kl){show('kitchen');return}if(v==='make'){$('mkMsg').textContent='';renderMake()}if(v==='shop')renderShop();if(v==='widget'){$('wgMsg').textContent='';renderWidget()}if(v!=='gropick')pkFrom=v;
-  if(v==='meals'){renderMeals();requestAnimationFrame(growAll)}if(v==='reminders')permUI();if(v==='calendar'){loadCalendar();render()}
+  if(v==='backup')renderAb();if(v==='meals'){renderMeals();requestAnimationFrame(growAll)}if(v==='reminders')permUI();if(v==='calendar'){loadCalendar();render()}
   if(v!=='recipe')curRecipe='';
   if(v!=='journal'&&v!=='jentry'&&S().jPin)jOpen=false;
   if(v==='journal'&&!window.__jkeep)jDay='';
@@ -2918,20 +2930,48 @@ if(AND){$('bImport').style.display='none';$('bRestore').style.display=''}
 $('bRestore').addEventListener('click',()=>{if(AND)AND.openBackup()});
 // settings.bkD = the last backup; a month later Today reminds once a week
 const bkSaved=()=>setS({bkD:TODAY()}),bkDue=()=>addDays(S().bkD||TODAY(),30);
-const renderBk=()=>{$('bkBox').style.display=S().bk&&S().bkD&&bkDue()<=TODAY()&&viewDay===TODAY()?'':'none'};
-$('bkGo').addEventListener('click',()=>show('backup'));$('bkLater').addEventListener('click',()=>setS({bkD:addDays(TODAY(),-23)}));
+// Today asks when a month went by with no backup, when automatic backup stopped working, or when a restored phone has it off
+function renderBk(){const i=abInfo(),q=(S().abX||'')<=TODAY(),k=q&&(i.on?abLate(i)||abSmall(i,bkJson()):AND&&S().ab)?(i.on?'fix':'new'):PERSONAL&&AND&&S().nb===TODAY()&&!all('task').length&&!all('meal').some(m=>m.auto)?'fresh':S().bk&&S().bkD&&bkDue()<=TODAY()?'old':'';
+  $('bkBox').style.display=k&&viewDay===TODAY()?'':'none';if(!k)return;$('bkBox').dataset.k=k;
+  $('bkT').textContent={fix:'Your backup needs a look',new:'Turn on automatic backup',old:'Time for a backup',fresh:'New phone?'}[k];
+  $('bkP').textContent={fix:"Automatic backup hasn't worked lately.",new:"It isn't on for this phone yet.",old:"Your data is only on this phone. It's been a month since your last backup.",fresh:'If you have a backup, you can put everything back.'}[k];
+  $('bkGo').textContent={fix:'See why',new:'Turn it on',old:'Back up',fresh:'Restore'}[k]}
+$('bkGo').addEventListener('click',()=>{if($('bkBox').dataset.k==='fresh')AND.openBackup();else show('backup')});$('bkLater').addEventListener('click',()=>setS($('bkBox').dataset.k==='old'?{bkD:addDays(TODAY(),-23)}:{abX:addDays(TODAY(),7),nb:0}));
 window.onBackupSaved=ok=>{const k=saveKind;if(ok&&k!=='recipes')bkSaved();saveKind='backup';const t=ok===null?'Cancelled.':ok?(k==='recipes'?'Recipes saved. You can attach the file in a chat with Claude.':'Backup saved. Keep it somewhere safe.'):'Could not save the file.';say(t)};
 window.restoreBackup=t=>restoreText(t);
+// Automatic backup (Android). AutoBackup.kt keeps the place and the dates; S().ab = it was on, so a new phone can ask to turn it on again
+const abInfo=()=>{try{return AND&&AND.autoInfo?JSON.parse(AND.autoInfo()):{on:false}}catch(e){return{on:false}}};
+const bkJson=()=>JSON.stringify({app:'life-manager',version:4,saved:new Date().toISOString(),items:[...items.values()]});
+const abDay=t=>ds(new Date(t)),abWhen=t=>(abDay(t)===TODAY()?'today':abDay(t)===addDays(TODAY(),-1)?'yesterday':parse(abDay(t)).toLocaleDateString(undefined,{month:'short',day:'numeric'}))+' at '+new Date(t).toLocaleTimeString([],{hour:'numeric',minute:'2-digit'});
+let abBusy=false;
+// a copy that shrank a lot (the phone lost the app's data) must never replace a good backup by itself
+const abSmall=(i,s)=>i.len>20000&&s.length<i.len*.4;
+const abLate=i=>i.on&&diffDays(abDay(i.at||i.since),TODAY())>=3;
+function abRun(force){const i=abInfo();if(!i.on||abBusy)return;const s=bkJson();if(!force&&(i.tried&&abDay(i.tried)===TODAY()&&!i.err)){if(i.waiting){abBusy=true;AND.autoCheck()}renderAb();return}
+  if(!force&&abSmall(i,s)){renderAb();return}abBusy=true;renderAb();AND.autoSave(s)}
+window.onAuto=()=>{abBusy=false;const i=abInfo();if(i.on&&!i.local&&i.at&&abDay(i.at)>(S().bkD||''))setS({bkD:abDay(i.at)});renderAb();renderBk()};
+window.onAutoPicked=ok=>{if(ok){setS({ab:1});abRun(true)}renderAb();if(ok===false)$('abS').textContent="That place won't let the app update the file later. Try Google Drive."};
+function renderAb(){const i=abInfo(),L=[];$('abOff').style.display=i.on?'none':'';$('abOn').style.display=i.on?'':'none';$('abNow').disabled=abBusy;$('abNow').textContent=abBusy?'Backing up…':i.on&&abSmall(i,bkJson())?'Back up anyway':'Back up now';
+  if(i.on){L.push(`On. Saving to ${i.where}.`);L.push(i.at?'Last backed up: '+abWhen(i.at)+'.':abBusy?'':'Not backed up yet.');
+    if(abBusy);else if(abSmall(i,bkJson()))L.push('Paused: there is much less in the app than in your backup. If something went missing, tap Restore from backup file below. Tap Back up anyway only if this looks right.');
+    else if(i.err==='gone')L.push("The app can't use that file anymore. Tap Choose another place.");else if(i.err)L.push("The last try didn't work. It will try again next time you open the app.");
+    else if(i.waiting)L.push(`Sent, but ${i.where} hasn't confirmed it yet. The app will check again.`);
+    if(i.local)L.push('This file is on this phone, so you would lose it with the phone. Tap Choose another place and pick Drive.')}
+  else if(S().ab)L.push("It isn't on for this phone yet.");
+  $('abS').innerHTML=L.filter(Boolean).map(esc).join('<br>');$('abS').style.display=L.length?'':'none'}
+const abName=()=>(PERSONAL?'life-manager':'off-the-clock-kitchen')+'-auto-backup.json';
+$('abGo').addEventListener('click',()=>{if(AND&&AND.autoPick)AND.autoPick(abName())});$('abMove').addEventListener('click',()=>AND.autoPick(abName()));$('abNow').addEventListener('click',()=>abRun(true));
+$('abStop').addEventListener('click',()=>{AND.autoOff();abBusy=false;setS({ab:0});renderAb();$('abS').style.display='';$('abS').textContent='Turned off. Your last backup file is still where you saved it.'});
 function restoreText(t){
   try{const d=JSON.parse(t);
     if(d&&(d.type==='life-manager-recipes'||Array.isArray(d.recipes))){const m=importRecipes(d.recipes,d.replace);show('recipes');$('rMsg2').textContent=m;return}
     const arr=Array.isArray(d)?d:d.items;if(!Array.isArray(arr))throw 0;
     const m=new Map();arr.forEach(x=>{if(x&&typeof x.id==='string'&&KINDS.includes(x.kind))m.set(x.id,x)});
-    items=m;migrate();seasonOff();settle();saveLocal();reTheme();render();renderMeals();say('Restored '+plural(m.size,'item')+' from backup.');
-  }catch(err){say('That file is not a '+APP+' backup.')}
+    if(!m.size)throw 0;items=m;migrate();seasonOff();settle();saveLocal();reTheme();render();renderMeals();if(!S().setupDone)setS({setupDone:true});say('Restored '+plural(m.size,'item')+' from backup.');
+  }catch(err){const t='That file is not a '+APP+' backup.';if(document.querySelector('section[data-v="setup"].on')){$('setBkM').textContent=t;return}say(t)}
 }
 $('bExport').addEventListener('click',()=>{
-  const data=JSON.stringify({app:'life-manager',version:4,saved:new Date().toISOString(),items:[...items.values()]});
+  const data=bkJson();
   const fname='life-manager-backup-'+TODAY()+'.json';
   if(AND){saveKind='backup';AND.saveBackup(data,fname);return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);bkSaved();say('Backup saved to your Downloads folder.');
@@ -2956,7 +2996,7 @@ $('bCopy').addEventListener('click',async()=>{
 let wipeArm=0;
 $('bWipe').addEventListener('click',()=>{
   if(Date.now()-wipeArm>4000){wipeArm=Date.now();$('bWipe').textContent='Tap again to erase everything';setTimeout(()=>$('bWipe').textContent='Erase all data',4000);return}
-  items=new Map();items.set('settings',{...DEF,v:4});book=null;if(AND&&AND.helperOff)AND.helperOff();try{localStorage.removeItem(BK)}catch(e){}saveLocal();reTheme();render();renderMeals();$('bWipe').textContent='Erase all data';wipeArm=0;say('All data erased from this phone.');
+  items=new Map();items.set('settings',{...DEF,v:4});book=null;if(AND&&AND.helperOff)AND.helperOff();if(AND&&AND.autoOff)AND.autoOff();try{localStorage.removeItem(BK)}catch(e){}saveLocal();reTheme();render();renderMeals();$('bWipe').textContent='Erase all data';wipeArm=0;say('All data erased from this phone.');
 });
 
 /* ================= things shared or opened into the app ================= */
@@ -3643,6 +3683,7 @@ const setEnd=()=>{const m=$('uMeals').checked,k=$('uKit').checked;setS({setupDon
   noDbl=true;try{fillPlan()}finally{noDbl=false}show('meals');$('mMsg').textContent='Your dinners are ready. Tap Swap on any night to change it.';askMeals(filled)};
 $('uMeals').addEventListener('change',()=>setStep(1));
 $('setNext').addEventListener('click',()=>setStep(2));
+$('setBk').addEventListener('click',()=>{$('setBkM').textContent='';if(AND&&AND.openBackup)AND.openBackup();else $('setBkF').click()});$('setBkF').addEventListener('change',async e=>{const f=e.target.files[0];if(f)restoreText(await f.text());e.target.value=''});
 const set3=()=>$('uMeals').checked?setStep(3):setEnd();
 $('setNext2').addEventListener('click',set3);
 $('setSkip').addEventListener('click',()=>{const c=S().sch;if(c&&c.mode==='week'&&!(c.week||[]).some(Boolean))setS({sch:null});set3()});
@@ -3705,14 +3746,15 @@ if(!S().seasSet){let K=new Map();try{K=new Map(JSON.parse($('seedRecipes').textC
   all('recipe').forEach(r=>{if(r.seasons?.length)return;const a=K.get(r.name.trim().toLowerCase())||seasList(seasonGuess(r));if(a.length)items.set(r.id,{...r,seasons:a})});items.set('settings',{...S(),seasSet:1});saveLocal()}
 // once: food in the fridge with no date starts from the day of this update, so it can be used before it turns
 if(!S().kitD){let was=TODAY(),own=()=>'';foods().filter(f=>!f.frozen&&f.g!=='pantry'&&keepOf(f)[0]).forEach(f=>{const got=own(f)||f.got||was;if(got!==f.got)items.set(f.id,{...f,got})});items.set('settings',{...S(),kitD:TODAY()});saveLocal()}
+if(firstRun)items.set('settings',{...S(),nb:TODAY()}); // nothing saved yet: Life Manager offers to restore a backup
 if(!S().chkD||!S().bkD)items.set('settings',{...S(),chkD:S().chkD||TODAY(),bkD:S().bkD||TODAY()});
 if(kitOn()){takeMeals();guessMade()}autoUse();saveLocal();
 if(settle())saveLocal();
-reTheme();loadCalendar();head();rtReset();cReset();render();renderMeals();syncSoon();
+reTheme();loadCalendar();head();rtReset();cReset();render();renderMeals();syncSoon();setTimeout(()=>abRun(),4000);
 let lastDay=TODAY();
 const busy=()=>document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
 setInterval(()=>{head();takeMeals();if(TODAY()!==lastDay){if(viewDay===lastDay)viewDay=TODAY();lastDay=TODAY();guessMade();autoUse();saveLocal();if(settle())saveLocal();loadCalendar();renderMeals();syncSoon()}if(!busy())render()},60000);
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){head();loadCalendar();if(!busy())render()}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden){head();loadCalendar();if(!busy())render();setTimeout(()=>abRun(),4000)}});
 setInterval(()=>{if(!document.hidden){loadCalendar();if(!busy())render()}},15*60000);
 try{if(AND&&AND.takeLaunch){const s=AND.takeLaunch();if(s)handleLaunch(JSON.parse(s))}}catch(e){}
 if(!PERSONAL&&!S().setupDone)show('setup');
