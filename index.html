@@ -428,10 +428,11 @@ window.applyTheme=function(name,style,mode){
     <div class="ftabs" role="tablist"><button role="tab" data-go="meals" class="on" aria-selected="true">Plan</button><button role="tab" data-go="recipes" class="" aria-selected="false">Recipes<span id="tRec"></span></button><button role="tab" data-go="kitchen" class="" aria-selected="false">Kitchen</button><button role="tab" data-go="shop" class="" aria-selected="false">Shopping<span id="tShop"></span></button></div>
     <div class="wk"><button class="nb" id="mPrev" aria-label="Previous week">‹</button><h2 id="mTitle">This week</h2><button class="nb" id="mNext" aria-label="Next week">›</button></div>
     <p class="sub" id="mSub">Type over any meal to change just that one.</p>
+    <div style="text-align:center;margin:-4px 0 8px"><button class="lnk" id="mClear"></button></div>
     <div class="box" id="mFillRow" style="display:none"><div class="txt"><b id="mFillT"></b><div class="meta" id="mFillS"></div></div><button class="btn2 small" id="mFillOpen">Change</button></div>
-    <div class="box" id="mFillBox"><div style="display:flex;justify-content:space-between;align-items:center"><b>Fill my meal plan</b><button class="lnk" id="mHide">Hide</button></div><div class="meta" style="margin:4px 0 8px">Plans around your work days. Anything you typed stays as it is.</div><div class="meta" id="mpSum" style="margin-bottom:8px"></div><div id="mpAsk" style="display:none;margin-bottom:12px"><b>First, how many people are you cooking for?</b><div class="chips" id="mpAskN" style="margin:8px 0 0"></div></div><div class="lbl" style="margin-top:0">What should it fill?</div><div class="chips" id="mWhat" style="margin:0 0 12px"></div><div class="lbl" style="margin-top:0">How many weeks?</div><div class="chips" id="mWks" style="margin:0 0 12px"></div><div class="acts" style="margin:0"><button class="btn" id="mFill" style="flex:1 1 auto">Fill my plan</button><button class="btn2" id="mRedo" style="display:none;flex:1 1 auto">Redo my plan</button></div></div>
+    <div class="box" id="mFillBox"><div style="display:flex;justify-content:space-between;align-items:center"><b>Fill my meal plan</b><button class="lnk" id="mHide">Hide</button></div><div class="meta" style="margin:4px 0 8px">Plans around your work days. Anything you typed stays as it is.</div><div class="meta" id="mpSum" style="margin-bottom:8px"></div><div id="mpAsk" style="display:none;margin-bottom:12px"><b>First, how many people are you cooking for?</b><div class="chips" id="mpAskN" style="margin:8px 0 0"></div></div><div class="lbl" style="margin-top:0">What should it fill?</div><div class="chips" id="mWhat" style="margin:0 0 12px"></div><div class="meta" id="mBfAsk" style="display:none;margin:-4px 0 12px">Breakfast comes from your own list. <button class="lnk" data-go="mealprefs">Add my breakfasts</button></div><div class="lbl" style="margin-top:0">How many weeks?</div><div class="chips" id="mWks" style="margin:0 0 12px"></div><div class="acts" style="margin:0"><button class="btn" id="mFill" style="flex:1 1 auto">Fill my plan</button><button class="btn2" id="mRedo" style="display:none;flex:1 1 auto">Redo my plan</button></div></div>
     <div class="acts"><button class="btn2" id="mGro" style="flex:1">See what I need to buy</button><button class="btn2" id="mDots" aria-label="More choices" aria-expanded="false" aria-controls="mMore">⋯</button></div>
-    <div class="acts" id="mMore" style="display:none"><button class="btn2" id="mFill2" style="flex:1 1 100%;display:none">Fill my plan</button><button class="btn2" id="mCopy" style="flex:1">Copy last week</button><button class="btn2" id="mClear" style="flex:1">Clear week</button></div>
+    <div class="acts" id="mMore" style="display:none"><button class="btn2" id="mFill2" style="flex:1 1 100%;display:none">Fill my plan</button><button class="btn2" id="mCopy" style="flex:1">Copy last week</button></div>
     <button class="btn2 full webOnly" id="icsNudge" data-go="reminders" style="display:none;margin-bottom:12px"></button>
     <p class="msg" id="mMsg" role="status"></p>
     <datalist id="recipeNames"></datalist>
@@ -757,6 +758,7 @@ window.applyTheme=function(name,style,mode){
     <div class="box noSetup"><b>How often do you want to cook on days off?</b><div class="meta" style="margin:4px 0 8px">The day before work always gets a cooked meal, so there are leftovers for your shifts.</div><div class="chips" id="mpCook" style="margin-bottom:0"></div></div>
     <div class="box noSetup"><b>How many days are leftovers good in the fridge?</b><div class="meta" style="margin:4px 0 8px">They go on the nights right after the meal, with no gaps. Frozen portions can wait for a later work night.</div><div class="chips" id="mpKeep" style="margin-bottom:0"></div></div>
     <div class="box noSetup"><b>What works for dinner on work days?</b><div class="meta" style="margin:4px 0 8px">Leftovers come first, then freezer meals. On shifts of 10 hours or more, cooking is only a last resort.</div><div class="chips" id="schWd" style="margin-bottom:0"></div></div>
+    <div class="box" id="bfBox"><b>My breakfasts</b><div class="meta" style="margin:4px 0 4px">Fill my plan only picks from this list.</div><div id="bfList"></div><div class="acts" style="margin:10px 0 0"><input type="text" class="f" id="bfNew" maxlength="80" autocomplete="off" enterkeyhint="done" aria-label="Add a breakfast" placeholder="Type a breakfast" style="flex:1;margin:0;min-width:0"><button class="btn2" id="bfAdd">Add</button></div><div id="bfTips"></div><div class="meta" style="margin-top:8px">Ideas you tap and names that match your recipes add their ingredients to your shopping list. Others don't.</div></div>
     <div class="box"><b>Anything to leave out?</b><div class="meta" style="margin:4px 0 8px">Separate with commas, like shrimp, mushrooms. This only matches words in your recipes, so still check labels for allergies.</div><input type="text" class="f" id="mpAvoid" maxlength="300" autocomplete="off" aria-label="Foods to leave out" placeholder="Nothing to leave out"></div>
     <div class="box noSetup"><div class="set" style="border:0;padding:0 0 10px"><input type="checkbox" id="mpFill"><label for="mpFill"><b>Show Fill my plan</b><br><span class="meta">The box at the top of your meal plan</span></label></div><div class="set" style="padding-bottom:0"><input type="checkbox" id="mpFree"><label for="mpFree"><b>One night off a week</b><br><span class="meta">Keeps a day off free for takeout or eating out</span></label></div></div>
   </div>
@@ -977,7 +979,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.18 (Dec 28)':'Test version 0.20 (Dec 28)';
+const VER=PERSONAL?'Version 5.19 (Dec 29)':'Test version 0.21 (Dec 29)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1299,8 +1301,9 @@ const LUNCHES=[
   dish('Grilled cheese and soup',['Bread','Sliced cheese','Butter',[2,'cans','tomato soup']],'About 10 minutes.'),
   dish('Peanut butter sandwich',['Bread','Peanut butter'],'No cooking.'),
   dish('Tuna sandwich',[[2,'cans','tuna'],'Mayo','Bread'],'No cooking.')];
-// go = quick enough for a work day
+// ideas to tap in Meal settings; Fill only ever uses the user's own list (settings.mp.bl: t name, w '' any day, 'work' or 'off')
 const BREAKFASTS=[
+  dish('Sausage and eggs',[[1,'lb','breakfast sausage'],[8,'','eggs']],'Cook the sausage to 160°F.'),dish('Biscuits and gravy',[[1,'can','biscuits'],[1,'lb','breakfast sausage'],[.25,'cup','flour'],[2,'cups','milk']],'Bake the biscuits. Brown the sausage to 160°F, stir in the flour, then the milk until thick.'),
   dish('Yogurt and fruit',['Yogurt','Berries'],'Grab and go.',{go:1}),dish('Peanut butter toast',['Bread','Peanut butter'],'2 minutes.',{go:1}),
   dish('Cereal and milk',['Cereal','Milk'],'2 minutes.',{go:1}),dish('Banana and a granola bar',['Bananas','Granola bars'],'Grab and go.',{go:1}),
   dish('Toast and a hard boiled egg',['Bread',[4,'','eggs']],'Boil the eggs the night before.',{go:1}),dish('Oatmeal',['Oatmeal','Brown sugar'],'3 minutes in the microwave.',{go:1}),
@@ -1309,28 +1312,39 @@ const BREAKFASTS=[
 const ideaByName=t=>{const k=String(t).trim().toLowerCase();return LUNCHES.find(x=>x.name.toLowerCase()===k)||BREAKFASTS.find(x=>x.name.toLowerCase()===k)};
 // what an idea takes for this many servings: cans and eggs whole, pounds and cups by the quarter
 const ideaIngs=(x,sc)=>x.L.map(a=>{if(!Array.isArray(a))return a;const q=a[0]*sc/4,v=a[1]==='can'||a[1]==='cans'||!a[1]||a[1]==='oz'?Math.ceil(q-.01):Math.ceil(q*4-.01)/4;return fmtQ(v)+(a[1]?' '+a[1]:'')+' '+a[2]});
-const nearMeals=(d,k)=>new Map([-4,-3,-2,-1,1,2,3].map(j=>[mealText(addDays(d,j),k).replace(/^Leftovers: /,'').toLowerCase(),Math.abs(j)]).reverse());
+const nearMeals=(d,k)=>new Map([-4,-3,3,-2,2,-1,1].map(j=>[mealText(addDays(d,j),k).replace(/^Leftovers: /,'').toLowerCase(),Math.abs(j)]));
 // the one that fits best: food at home (protein first), not the same as the days around it
 function bestSmall(d,k,pool,ex){const L=stockAt(d),near=nearMeals(d,k),A=pool.filter(r=>!avoided(r)&&!lateThaw(r,d)&&!(ex&&ex.has(r.name.toLowerCase())));
   return A.map(r=>{const m=L.size?matchRec(r,L):null,g=near.get(r.name.toLowerCase());
-    return{r,s:(m?m.have.reduce((t,h)=>t+(PROT(h)?4:1.5),0)-m.miss.reduce((t,x)=>t+(x.lb||x.n.o[0].lbs?5:2),0):0)-(g?g===1?14:g===2?9:5:0)+(r.go&&workOn(d)?6:0)+(r.idea?0:1)+Math.random()*4}}).sort((a,b)=>b.s-a.s)[0]?.r}
+    return{r,s:(m?m.have.reduce((t,h)=>t+(PROT(h)?4:1.5),0)-m.miss.reduce((t,x)=>t+(x.lb||x.n.o[0].lbs?5:2),0):0)-(g?g===1?(k==='b'?24:14):g===2?9:5:0)+(r.off?3:0)+(r.idea?0:1)+Math.random()*4}}).sort((a,b)=>b.s-a.s)[0]?.r}
 const lunchLeft=d=>{const p=items.get(mealId(addDays(d,-1),'l')),s=p&&!p.skip?p.auto==='lunch'?p:p.auto==='prep'?items.get(mealId(p.ps,'l')):null:null;return s&&s.auto==='lunch'&&!s.skip&&diffDays(s.date,d)<(s.n||1)?s:null};
 const spare=s=>s&&capOf(s)-given(s)>0;
+const foodName=t=>String(t).replace(/^Leftovers: /,'').split(' + ')[0].trim().toLowerCase(),dinFood=d=>foodName(mealText(d,'d'));
+// the dinner whose spare portion can be lunch on day d: never the same food as that day's dinner
+const dinLeft=d=>{const s=fridgeSrc(d);return s&&spare(s)&&dinFood(s)!==dinFood(d)?s:''};
+// takes out planned lunches that turned into the same food as that day's dinner, and the second day of any such lunch
+function dropSame(){const out=[],bad=m=>m.date>=TODAY()&&!m.skip&&m.slot==='l'&&['left','prep','lunch'].includes(m.auto)&&m.text&&foodName(m.text)===dinFood(m.date);
+  all('meal').filter(bad).forEach(m=>{items.delete(m.id);out.push(m.date);if(m.auto==='lunch')all('meal').filter(x=>x.auto==='prep'&&x.ps===m.date&&x.date>=TODAY()).forEach(x=>{items.delete(x.id);out.push(x.date)})});return[...new Set(out)]}
 function fillLunch(d,o={}){const id=mealId(d,'l'),put=x=>items.set(id,{id,kind:'meal',date:d,slot:'l',...x});
-  if(!o.noLeft){const p=lunchLeft(d);if(p)return put({text:'Leftovers: '+p.text,auto:'prep',ps:p.date});
-    const s=fridgeSrc(d);if(spare(s))return put({text:'Leftovers: '+mealText(s,'d').split(' + ')[0],auto:'left',src:s})}
+  if(!o.noLeft){const p=lunchLeft(d);if(p&&foodName(p.text)!==dinFood(d))return put({text:'Leftovers: '+p.text,auto:'prep',ps:p.date});
+    const s=dinLeft(d);if(s)return put({text:'Leftovers: '+mealText(s,'d').split(' + ')[0],auto:'left',src:s})}
   // make it for the next day too only when that day is open, is being planned, and won't already have dinner's extra portion
-  const nx=addDays(d,1),two=!!o.days&&o.days.has(nx)&&!mealText(nx,'l')&&!spare(d)&&!items.get(mealId(nx,'l'))?.skip,n=folks();
-  const mine=recipes().filter(r=>r.cat==='lunch'&&!r.needs),big=r=>!r.idea&&cover(r)>0,can=r=>r.idea?(two||!r.prep):two||!big(r);
-  const P=[...mine,...LUNCHES].filter(can),A=two?P.filter(r=>r.prep||big(r)):P,r=bestSmall(d,'l',A,o.ex)||bestSmall(d,'l',P,o.ex);
+  const nx=addDays(d,1),two=!!o.days&&o.days.has(nx)&&!mealText(nx,'l')&&!dinLeft(nx)&&!items.get(mealId(nx,'l'))?.skip,n=folks();
+  const mine=recipes().filter(r=>r.cat==='lunch'&&!r.needs),big=r=>!r.idea&&cover(r)>0,ex=new Set([...(o.ex||[]),dinFood(d),...(two?[dinFood(nx)]:[])]),can=r=>r.idea?(two||!r.prep):two||!big(r);
+  const P=[...mine,...LUNCHES].filter(can),A=two?P.filter(r=>r.prep||big(r)):P,r=bestSmall(d,'l',A,ex)||bestSmall(d,'l',P,ex);
   const days=r&&two&&(r.prep||big(r))?2:1;put(r?{text:r.name,auto:'lunch',n:days,sc:n*days}:{text:'Something easy',auto:'easy'})}
-function fillBreakfast(d,o={}){const id=mealId(d,'b'),r=bestSmall(d,'b',workOn(d)?BREAKFASTS.filter(x=>x.go):BREAKFASTS,o.ex);items.set(id,{id,kind:'meal',date:d,slot:'b',...(r?{text:r.name,auto:'bf',n:1,sc:folks()}:{text:'Something easy',auto:'easy'})})}
+const myBf=()=>MP().bl.filter(x=>x&&x.t);
+const bfPool=d=>myBf().filter(x=>!x.w||(x.w==='work')===!!workOn(d)).map(x=>({...(recipeByName(x.t)||ideaByName(x.t)||{ingredients:[]}),name:x.t,go:0,idea:true,off:x.w?1:0})).filter(r=>!avoided(r));
+function fillBreakfast(d,o={}){const id=mealId(d,'b'),r=bestSmall(d,'b',bfPool(d),o.ex);if(!r)return false;items.set(id,{id,kind:'meal',date:d,slot:'b',text:r.name,auto:'bf',n:1,sc:folks()});return true}
+// planned breakfasts that aren't on the list any more are picked again
+function syncBf(){const B=all('meal').filter(m=>m.slot==='b'&&['bf','easy'].includes(m.auto)&&!m.skip&&m.date>=TODAY()&&!bfPool(m.date).some(r=>r.name===m.text)).sort((a,b)=>a.date<b.date?-1:1);B.forEach(m=>items.delete(m.id));B.forEach(m=>fillBreakfast(m.date));return B.length}
 // the short line under a planned lunch or breakfast
 function smallNote(d,k){const m=items.get(mealId(d,k));if(!m||m.skip||!m.auto)return'';if(m.auto==='left'&&m.src)return`From ${wdName(m.src)}'s dinner`;if(m.auto==='prep')return`Made ${wdName(m.ps)}`;
   const x=ideaByName(m.text),h=x&&!recipeByName(m.text)?x.how:'';return[m.n>1?`Make enough for ${wdName(addDays(d,1))} too.`:'',h].filter(Boolean).join(' ')}
 const smallSwapped={};
 function swapSmall(d,k){const id=mealId(d,k),cur=mealText(d,k).replace(/^Leftovers: /,'').toLowerCase(),ex=smallSwapped[id]||(smallSwapped[id]=new Set());ex.add(cur);const deps=all('meal').filter(m=>m.auto==='prep'&&m.ps===d&&m.date>=TODAY());
-  if(k==='l')deps.forEach(m=>items.delete(m.id));const days=new Set(deps.map(m=>m.date)),go=()=>{items.delete(id);k==='l'?fillLunch(d,{ex,noLeft:true,days}):fillBreakfast(d,{ex})};go();if(items.get(id).auto==='easy'&&ex.size>1){ex.clear();ex.add(cur);go()}
+  if(k==='l')deps.forEach(m=>items.delete(m.id));const days=new Set(deps.map(m=>m.date)),go=()=>{items.delete(id);k==='l'?fillLunch(d,{ex,noLeft:true,days}):fillBreakfast(d,{ex})};const old=items.get(id);go();if((items.get(id)?.auto||'easy')==='easy'&&ex.size>1){ex.clear();ex.add(cur);go()}
+  if(!items.has(id)){if(old)items.set(id,old);$('mMsg').textContent='No other breakfast on your list for that day. Add more in Meal settings.';return}
   if(k==='l')deps.forEach(m=>{if(!items.has(m.id))fillLunch(m.date)});const ch=mend();saveLocal();render();renderMeals();$('mMsg').textContent=`${wdName(d)}'s ${k==='l'?'lunch':'breakfast'} is now ${mealText(d,k)}. ${mendMsg(ch)}`}
 const fromPlan=(d,k='d')=>!items.has(mealId(d,k))&&!!planEntry(d,k);
 const mealText=(d,k)=>{const it=items.get(mealId(d,k));if(it)return it.skip?'':it.text||'';const e=planEntry(d,k);return e?e.t:''};
@@ -1340,7 +1354,7 @@ function setMeal(d,k,text){text=String(text).replace(/\s*\n\s*/g,' ').trim().sli
   if(e&&text===e.t)items.delete(id);else if(text)items.set(id,{id,kind:'meal',date:d,slot:k,text});
   else if(e||old)items.set(id,{id,kind:'meal',date:d,slot:k,text:'',skip:true}); // cleared on purpose, so it stays clear
   const ch=k==='d'||k==='l'?mend():[];
-  saveLocal();render();
+  saveLocal();render();renderClear();
   if(ch.length)setTimeout(()=>{const f=document.activeElement?.id;renderMeals();if(f&&$(f))$(f).focus({preventScroll:true});$('mMsg').textContent=mendMsg(ch);flash(mendMsg(ch))},300);
   if(k==='d'&&text)setTimeout(()=>askMeals([d,...ch]),350)}
 /* ----- freezer: homemade portions ----- */
@@ -1389,7 +1403,7 @@ function thawFor(d){
    Each planned night is saved with what it is (auto) and, for leftovers, which night it came from (src),
    so a change to one night can only touch the leftovers that depended on it.
    Order: cover work nights with leftovers, then the freezer; cooking on a long shift is the last resort. */
-const MP=()=>({n:0,cook:'other',keep:1,free:false,avoid:'',l:PERSONAL,b:PERSONAL,...(S().mp||{})});
+const MP=()=>({n:0,cook:'other',keep:1,free:false,avoid:'',l:PERSONAL,b:PERSONAL,bl:PERSONAL?[{t:'Sausage and eggs',w:''},{t:'Bacon and eggs',w:''},{t:'Biscuits and gravy',w:'off'}]:[],...(S().mp||{})});
 const folks=()=>MP().n||2;
 const AHEAD=7; // a frozen portion can be planned for a work night up to a week later
 const freezable=d=>!!recipeByName(mealText(d,'d').split(' + ')[0])?.freezes;
@@ -1456,7 +1470,7 @@ function bestFor(d,pool,o={}){
   for(const r of P){let c=cover(r),x2=false;const F=c=>Math.min(c,W.f),Z=c=>r.freezes?Math.min(c-F(c),W.z):0,got=c=>F(c)+Z(c);
     // a slow cooker only holds one batch; other dishes can be doubled when one batch won't reach
     if(!noDbl&&r.method!=='slow'&&need>0&&servesN(r)<=12&&((c<1&&W.f>0)||(got(c)<need&&o.pre)))if(got(cover(r,true))>got(c)){x2=true;c=cover(r,true)}
-    let s=-30*(W.f-F(c))-18*(W.z-Z(c))-(x2?9:0);const extra=c-got(c)-(MP().l&&!mealText(addDays(d,1),'l')?1:0);if(extra>0)s+=r.freezes?4:-4*Math.min(extra,3);
+    let s=-30*(W.f-F(c))-18*(W.z-Z(c))-(x2?9:0);const extra=c-got(c)-(MP().l&&(!W.f||W.f<MP().keep)&&!mealText(addDays(d,W.f+1),'l')?1:0);if(extra>0)s+=r.freezes?4:-4*Math.min(extra,3);
     const g=near.get(r.name.toLowerCase());if(g)s-=(g<7?70:0)+(g<21?(21-g)*3:0);
     const K=kindsOf(r);by.forEach(([a,k])=>k.forEach(z=>{if(K.includes(z))s-=(a===1?15:a===2?9:4)}));
     if(o.big&&r.method==='quick')s-=14;
@@ -1512,7 +1526,7 @@ function mend(refill=true,out){
     const t='Leftovers: '+mealText(m.src,'d').split(' + ')[0];if(t!==m.text||frozen!==!!m.frozen){items.set(m.id,{...m,text:t,frozen});ch.push(m.date)}});
   all('meal').filter(m=>m.auto==='prep'&&m.date>=t0&&!m.skip).forEach(m=>{const p=items.get(mealId(m.ps,'l'));if(!p||p.skip||p.auto!=='lunch'||diffDays(m.ps,m.date)>=(p.n||1)){items.delete(m.id);lunch.push(m.date)}else if(m.text!=='Leftovers: '+p.text)items.set(m.id,{...m,text:'Leftovers: '+p.text})});
   if(out){out.d=redo;out.l=lunch}
-  if(refill){redo.forEach(d=>fillNight(d));{const days=new Set(lunch);lunch.sort().forEach(d=>{if(!mealText(d,'l'))fillLunch(d,{days})})}settle();
+  if(refill){redo.forEach(d=>fillNight(d));lunch.push(...dropSame());{const days=new Set(lunch);lunch.sort().forEach(d=>{if(!mealText(d,'l'))fillLunch(d,{days})})}settle();
     // a 2-day lunch nobody eats the second day goes back to one day, so nothing is left over
     all('meal').forEach(m=>{if(m.auto==='lunch'&&m.n>1&&m.date>=t0){const y=items.get(mealId(addDays(m.date,1),'l'));if(!y||y.auto!=='prep'||y.ps!==m.date||y.skip)items.set(m.id,{...m,n:1,sc:folks()})}})}return[...ch,...redo].sort()}
 const dayList=a=>a.map(d=>parse(d).toLocaleDateString(undefined,{weekday:'short'})).join(', ').replace(/, ([^,]*)$/,' and $1');
@@ -1568,9 +1582,9 @@ function fillPlan(){
   const N=[...new Set([...D,...out.d,...was.filter(d=>d>=TODAY()&&!mealText(d,'d')&&!din(d)?.skip)])].sort();
   for(const d of N){if(mealText(d,'d'))continue;fillNight(d);filled.push(d);const a=din(d).frozen?'frz':din(d).auto;c[a]=(c[a]||0)+1;n++}
   // dinners first, so they get their leftovers; then lunches in order
-  const LD=[...new Set([...(MP().l?D:[]),...out.l])].sort(),days=new Set(LD);
+  const LD=[...new Set([...(MP().l?D:[]),...out.l,...dropSame()])].sort(),days=new Set(LD);
   for(const d of LD){if(mealText(d,'l'))continue;fillLunch(d,{days});l++;if(/^(left|prep)$/.test(items.get(mealId(d,'l')).auto))lf++}
-  if(MP().b)for(const d of D){if(mealText(d,'b'))continue;fillBreakfast(d);b++}
+  if(MP().b)for(const d of D){if(!mealText(d,'b')&&fillBreakfast(d))b++}
   setFd([...was,...D]);settle();saveLocal();render();renderMeals();const sp=spanTxt(D);
   if(!n&&!l&&!b)return sp+' is already planned. To start over, tap Redo my plan.';
   const k=(c.cook||0)+(c.quick||0)+(c.slow||0);
@@ -1584,9 +1598,9 @@ $('mFill2').addEventListener('click',()=>askFolks(doFill));
 $('mHide').addEventListener('click',()=>{mpOpen=false;setS({hideFill:true});renderFillRow();$('mMsg').textContent='Hidden. Fill my plan is under ⋯ now. To bring the box back, go to Meal settings.'});
 // once dinners are planned, the setup box shrinks to one line
 const planGap=()=>oldFd().filter(d=>d>=TODAY()&&!mealText(d,'d')&&!din(d)?.skip).length;
-function renderFillRow(){const D=[...Array(7)].map((_,i)=>addDays(fillFrom(),i)),has=(d,k)=>mealText(d,k)||items.get(mealId(d,k))?.skip,small=mOff<0||!mpOpen&&!planGap()&&D.every(d=>has(d,'d')&&(!MP().l||has(d,'l'))&&(!MP().b||has(d,'b')));
+function renderFillRow(){const D=[...Array(7)].map((_,i)=>addDays(fillFrom(),i)),has=(d,k)=>mealText(d,k)||items.get(mealId(d,k))?.skip,small=mOff<0||!mpOpen&&!planGap()&&D.every(d=>has(d,'d')&&(!MP().l||has(d,'l'))&&(!MP().b||has(d,'b')||!bfPool(d).length));
   $('mFill').textContent=$('mFill2').textContent='Fill '+spanTxt(fillDays());$('mWhat').innerHTML=`<button class="chip on" disabled style="opacity:1">✓ Dinner</button>`+[['l','Lunch'],['b','Breakfast']].map(([k,t])=>`<button class="chip ${MP()[k]?'on':''}" data-mwhat="${k}" aria-pressed="${!!MP()[k]}">${MP()[k]?'✓ ':''}${t}</button>`).join('');
-  const hid=!!S().hideFill&&!mpOpen;$('mFill2').style.display=S().hideFill?'':'none';$('mHide').style.display=S().hideFill?'none':'';
+  $('mBfAsk').style.display=MP().b&&!myBf().length?'':'none';const hid=!!S().hideFill&&!mpOpen;$('mFill2').style.display=S().hideFill?'':'none';$('mHide').style.display=S().hideFill?'none':'';
   $('mFillRow').style.display=small&&!hid?'flex':'none';$('mFillBox').style.display=small||hid?'none':'';
   $('mFillT').textContent=mOff<0?'This week is over':spanTxt(D)+' is planned';$('mFillS').textContent=MP().n?'Cooking for '+(MP().n===8?'8 or more':MP().n):'Fill empty nights or change settings'}
 let mpOpen=false;$('mFillOpen').addEventListener('click',()=>{mpOpen=true;renderFillRow()});
@@ -1605,10 +1619,19 @@ function renderPrefs(){const p=MP(),wd=workOpts(),chips=(k,L,v)=>L.map(([x,l])=>
   const F=[1,2,3,4,5,6,7,8].map(n=>[n,n===8?'8+':String(n)]);$('mpN').innerHTML=chips('n',F,p.n);$('mpAskN').innerHTML=chips('n',F,p.n);
   $('mpCook').innerHTML=chips('cook',[['less','As little as possible'],['other','About every other day'],['most','Most days']],p.cook);
   $('mpKeep').innerHTML=chips('keep',[[1,'Next day only'],[2,'2 days'],[3,'3 days'],[4,'4 days']],p.keep);
-  $('mpFill').checked=!S().hideFill;$('mpFree').checked=p.free;if(document.activeElement!==$('mpAvoid'))$('mpAvoid').value=p.avoid;
+  renderBf();$('mpFill').checked=!S().hideFill;$('mpFree').checked=p.free;if(document.activeElement!==$('mpAvoid'))$('mpAvoid').value=p.avoid;
   $('schWd').innerHTML=[['left','Leftovers'],['frz','Freezer meals'],['quick','Quick meals'],['slow','Slow cooker']].map(([k,l])=>`<button class="chip ${wd[k]?'on':''}" data-schwdo="${k}" aria-pressed="${!!wd[k]}">${l}</button>`).join('');
   $('mpSum').innerHTML=p.n?`Cooking for ${p.n===8?'8 or more':p.n} · <button class="lnk" data-go="mealprefs">Meal settings</button>`:'<button class="lnk" data-go="mealprefs">Meal settings</button>';
   {const D=new Set(fillDays());$('mRedo').style.display=mOff>=0&&all('meal').some(m=>m.auto&&D.has(m.date))?'':'none'}renderFillRow()}
+function renderBf(){const L=myBf(),on=new Set(L.map(x=>x.t.toLowerCase())),T=BREAKFASTS.filter(x=>!on.has(x.name.toLowerCase())&&!avoided(x));
+  $('bfList').innerHTML=L.map((x,i)=>`<div class="askr"><div style="display:flex;align-items:center;justify-content:space-between"><b>${esc(x.t)}</b><button class="del" data-bfx="${i}" aria-label="Remove ${esc(x.t)}">×</button></div><div class="chips" style="margin:2px 0 0">${[['','Any day'],['work','Work days'],['off','Days off']].map(([w,l])=>`<button class="chip sm ${(x.w||'')===w?'on':''}" data-bfw="${i}:${w}" aria-pressed="${(x.w||'')===w}">${l}</button>`).join('')}</div></div>`).join('');
+  $('bfTips').innerHTML=T.length?`<div class="lbl">Tap to add</div><div class="chips" style="margin:0">${T.map(x=>`<button class="chip sm" data-bft="${esc(x.name)}">+ ${esc(x.name)}</button>`).join('')}</div>`:''}
+function setBf(L){setS({mp:{...MP(),bl:L}});const n=syncBf();if(n)saveLocal();render();renderMeals();$('mpMsg').textContent=n?`Saved. ${plural(n,'planned breakfast')} changed to match.`:'Saved.'}
+function addBf(t){t=String(t).trim().replace(/\s+/g,' ').slice(0,80);if(!t)return;const L=myBf();if(L.some(x=>x.t.toLowerCase()===t.toLowerCase())){$('mpMsg').textContent=t+' is already on your list.';return}setBf([...L,{t:ideaByName(t)?.name||t,w:''}])}
+$('bfAdd').addEventListener('click',()=>{addBf($('bfNew').value);$('bfNew').value=''});
+$('bfNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$('bfAdd').click()}});
+$('bfBox').addEventListener('click',e=>{const b=e.target.closest('[data-bfx],[data-bfw],[data-bft]');if(!b)return;const L=myBf().map(x=>({...x}));if(b.dataset.bft)return addBf(b.dataset.bft);
+  if(b.dataset.bfx){L.splice(+b.dataset.bfx,1);return setBf(L)}const [i,w]=b.dataset.bfw.split(':');if(L[+i]){L[+i].w=w;setBf(L)}});
 // a food just added to the leave-out list comes out of every meal the app planned, in every week
 function dropAvoided(){const bad=all('meal').filter(m=>m.auto&&!m.skip&&!m.used&&m.date>=TODAY()&&m.text&&(r=>r&&avoided(r))(recipeByName(m.text.replace(/^Leftovers: /,'').split(' + ')[0])||ideaByName(m.text.replace(/^Leftovers: /,''))));
   if(!bad.length)return'';bad.forEach(m=>items.delete(m.id));const D=k=>[...new Set(bad.filter(m=>m.slot===k).map(m=>m.date))].sort(),l=D('l'),days=new Set(l);
@@ -2107,7 +2130,7 @@ function render(){
 const smallMore=(d,k,past)=>{const m=items.get(mealId(d,k));if(past||!m||!m.auto||m.skip||!m.text)return'';const n=smallNote(d,k);return `<div class="why">${n?`<span>${esc(n)}</span> `:''}<button class="lnk" data-swapsm="${d}:${k}" aria-label="Swap ${k==='l'?'lunch':'breakfast'} for ${esc(nice(d))}">Swap</button></div>`};
 function renderMeals(){
   const s=mStart(),t0=TODAY(),st=S();
-  $('mTitle').textContent=mOff===0?'This week':mOff===1?'Next week':mOff===-1?'Last week':nice(s)+' – '+nice(addDays(s,6));
+  renderClear();$('mTitle').textContent=mOff===0?'This week':mOff===1?'Next week':mOff===-1?'Last week':nice(s)+' – '+nice(addDays(s,6));
   $('mSub').style.display=st.plan?'':'none';
   const cards=[...Array(7)].map((_,i)=>{const d=addDays(s,i),past=d<t0,snack=mealText(d,'s')||snackOpen.has(d),ty=dinnerType(d);
     const pe=fromPlan(d)?planEntry(d):null,pl=fromPlan(d,'l')?planEntry(d,'l'):null;
@@ -2451,7 +2474,14 @@ $('mGro').addEventListener('click',()=>{const {ing,miss}=planIngs(mStart(),7);
   if(!ing.length){$('mMsg').textContent=miss.size?'No saved recipes for this week\'s meals: '+[...miss].join(', ')+'.':'No meals with recipes this week.';return}
   openPicker(ing,(mOff===0?"For this week's":"For that week's")+' meals'+(miss.size?'. No recipe saved for: '+[...miss].join(', '):''))});
 let mClearArm=0;
-$('mClear').addEventListener('click',()=>{if(Date.now()-mClearArm>4000){mClearArm=Date.now();$('mClear').textContent='Tap again to clear';setTimeout(()=>$('mClear').textContent='Clear week',4000);return}const s=mStart();for(let i=0;i<7;i++)for(const [k] of SLOTS){const d=addDays(s,i),id=mealId(d,k);had=!!mealText(d,k);items.delete(id);if((had&&inSeason(d))||planEntry(d,k))items.set(id,{id,kind:'meal',date:d,slot:k,text:'',skip:true})}if(S().fd||futureAuto().length)setFd(oldFd().filter(d=>d<s||d>addDays(s,6)));mend();saveLocal();render();renderMeals();mClearArm=0;$('mClear').textContent='Clear week';$('mMsg').textContent='Week cleared.'});
+const clearDays=()=>[...Array(7)].map((_,i)=>addDays(mStart(),i)).filter(d=>d>=TODAY());
+const clearName=()=>mOff===0?'Clear this week':mOff===1?'Clear next week':'Clear '+spanTxt([mStart(),addDays(mStart(),6)]);
+function renderClear(){mClearArm=0;$('mClear').textContent=clearName();$('mClear').style.display=clearDays().some(d=>SLOTS.some(([k])=>mealText(d,k)))?'':'none'}
+// clears only the week on the screen, from today on; days already past stay as a record
+$('mClear').addEventListener('click',()=>{if(Date.now()-mClearArm>4000){const a=mClearArm=Date.now();$('mClear').textContent='Tap again to clear every meal';setTimeout(()=>{if(mClearArm===a)renderClear()},4000);return}
+  const D=clearDays(),done=mOff===0?'This week':mOff===1?'Next week':spanTxt([mStart(),addDays(mStart(),6)]);if(S().fd||futureAuto().length)setFd(oldFd().filter(d=>!D.includes(d)));
+  for(const d of D)for(const [k] of SLOTS){const id=mealId(d,k),had=!!mealText(d,k);items.delete(id);if((had&&inSeason(d))||planEntry(d,k))items.set(id,{id,kind:'meal',date:d,slot:k,text:'',skip:true})}
+  mend();mpOpen=false;saveLocal();render();renderMeals();$('mMsg').textContent=done+' is cleared. Other weeks stay.'});
 // settings
 for(const [id,k] of [['sMorn','morn'],['sEve','eve'],['sHab','hab'],['sTask','task'],['sMeal','meal'],['sRev','rev'],['sStreak','streak'],['sThaw','thaw'],['wThaw','thaw'],['wTask','task'],['wDin','wDin']])$(id).addEventListener('change',e=>{setS({[k]:e.target.checked});$('remMsg').textContent='Saved.'});
 $('sCal').addEventListener('change',e=>setS({cal:e.target.checked}));
@@ -3162,7 +3192,7 @@ $('ateBox').addEventListener('click',e=>{const b=e.target.closest('[data-ate],[d
 // ingredients for n days from a date, with double batches, skipping leftovers and freezer meals
 function planIngs(s,n){const ing=[],miss=new Set(),t0=TODAY();for(let i=0;i<n;i++)for(const [k] of SLOTS){const d=addDays(s,i),t=mealText(d,k);if(!t||d<t0)continue;const e=fromPlan(d,k)?planEntry(d,k):null;if(e&&e.noShop)continue;const mi=items.get(mealId(d,k));if(mi&&(mi.fz||['left','easy','free','prep'].includes(mi.auto)))continue;
   if(k==='d'&&d===t0&&S().ate===t0)continue;
-  [t,e&&e.side].filter(Boolean).forEach(name=>{if(/^Leftovers/i.test(name))return;const r=recipeByName(name);if(r)for(let z=mi&&mi.x2?2:1;z--;)ing.push(...r.ingredients.filter(x=>!(e&&e.have||[]).some(h=>x.toLowerCase().includes(h))));else{const x=ideaByName(name);if(x)ing.push(...ideaIngs(x,mi&&mi.sc||folks()));else miss.add(name)}})}return{ing,miss}}
+  [t,e&&e.side].filter(Boolean).forEach(name=>{if(/^Leftovers/i.test(name))return;const r=recipeByName(name);if(r)for(let z=mi&&mi.x2?2:1;z--;)ing.push(...r.ingredients.filter(x=>!(e&&e.have||[]).some(h=>x.toLowerCase().includes(h))));else{const x=ideaByName(name);if(x)ing.push(...ideaIngs(x,mi&&mi.sc||folks()));else if(!mi||mi.auto!=='bf')miss.add(name)}})}return{ing,miss}}
 // sort each ingredient into: buy, already covered, or a basic. Only the missing pounds are bought.
 function coverList(lines){const on=kitOn(),L=stockAt('',true),open=all('grocery').filter(g=>!g.done).map(g=>({g,key:groKey(g),f:foodOf(g.base||g.text)})),I=all('inv'),got=S().got||{},t0=TODAY();
   return mergeLines(lines).map(x=>{const f=foodOpts(x.raw),b=basicOf(x.key),as=(st,note,amts)=>({...x,st,note:note||'',...(amts?{amts}:{})});
@@ -3382,7 +3412,7 @@ function head(){
 try{localStorage.setItem(LS+'.t','1');localStorage.removeItem(LS+'.t')}catch(e){warnStore()}
 loadLocal();if(migrate())saveLocal();
 if(PERSONAL&&(!(S().plans&&S().plans.winter)||(S().plans.winter.rev||1)<WINTER_PLAN.rev)){items.set('settings',{...S(),plans:{...(S().plans||{}),winter:WINTER_PLAN}});saveLocal()}
-seasonOff();
+seasonOff();if(all('meal').length){if(PERSONAL)syncBf();mend();saveLocal()}
 if(all('meal').some(m=>m.auto==='left'&&m.src&&!m.frozen&&!m.skip&&m.date>=TODAY()&&fridgeSrc(m.date)!==m.src)){mend();saveLocal()}
 // recipes added to the starter set later (rev) reach people who already have the app, once
 try{const sd=JSON.parse($('seedRecipes').textContent),v=sd.rev||1,had=S().seedRev||(S().setupDone||all('meal').length||all('task').length?1:v);if(!PERSONAL&&had<v)importRecipes(sd.recipes.filter(r=>(r.rev||1)>had&&!recipeByName(r.name)));if(S().seedRev!==v)items.set('settings',{...S(),seedRev:v})}catch(e){}
