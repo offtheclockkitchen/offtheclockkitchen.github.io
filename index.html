@@ -359,30 +359,31 @@ window.applyTheme=function(name,style,mode){
     <div class="box" id="ateBox" style="display:none;margin-top:14px"></div><div class="box" id="chkBox" style="display:none;margin-top:14px"></div>
     <div class="box" id="bkBox" style="display:none;margin-top:14px"><h3 id="bkT">Time for a backup</h3><p id="bkP"></p><div class="acts" style="margin:0"><button class="btn" id="bkGo" style="flex:1">Save a backup</button><button class="btn2" id="bkLater">Not now</button></div></div>
 
-    <div id="tiles"><div class="grp tl" data-sec="meals"><h2 data-c="lThaw" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800"/></svg>Thaw tonight<i></i></h2>
+    <div id="tiles"><div class="grp tl" data-tk="thaw" data-sec="meals"><h2 data-c="lThaw" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800"/></svg>Thaw tonight<i></i></h2>
     <div class="card" id="lThaw"></div></div>
 
-    <div class="grp tl"><h2 data-c="lSched"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Schedule<i></i></h2>
+    <div class="grp tl" data-tk="sched"><h2 data-c="lSched"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Schedule<i></i></h2>
     <div class="card" id="lSched"></div></div>
 
-    <div class="grp tl" data-sec="tasks" data-foldkey="todayTodo"><h2 data-c="lTodayTodo" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.500 6.500h10M10.500 12h10M10.500 17.500h10M3.500 6.500l1.400 1.400 2.400-2.700M3.500 12l1.400 1.400 2.400-2.700M3.500 17.500l1.400 1.400 2.400-2.700"/></svg>To do<i></i><button class="fold" data-fold="todayTodo"></button></h2>
+    <div class="grp tl" data-tk="todo" data-sec="tasks" data-foldkey="todayTodo"><h2 data-c="lTodayTodo" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.500 6.500h10M10.500 12h10M10.500 17.500h10M3.500 6.500l1.400 1.400 2.400-2.700M3.500 12l1.400 1.400 2.400-2.700M3.500 17.500l1.400 1.400 2.400-2.700"/></svg>To do<i></i><button class="fold" data-fold="todayTodo"></button></h2>
     <p class="sub" id="todoSub"></p>
     <div class="card" id="lTodayTodo"></div></div>
 
-    <div class="grp tl" data-sec="tasks"><h2 data-c="lTodayRout" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500S4 15.800 4 9.900A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 8 2.300c0 5.900-8 10.600-8 10.600z"/></svg>Habits<i></i></h2>
+    <div class="grp tl" data-tk="hab" data-sec="tasks"><h2 data-c="lTodayRout" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500S4 15.800 4 9.900A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 8 2.300c0 5.900-8 10.600-8 10.600z"/></svg>Habits<i></i></h2>
     <div class="card" id="lTodayRout"></div></div>
 
-    <div class="grp tl" data-sec="home"><h2 data-c="lChoresToday"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 11L12 3.800l8.500 7.200M5.800 9.200v11h12.400v-11M9.800 20.200v-5.700h4.400v5.700"/></svg>Home<i></i></h2>
+    <div class="grp tl" data-tk="home" data-sec="home"><h2 data-c="lChoresToday"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 11L12 3.800l8.500 7.200M5.800 9.200v11h12.400v-11M9.800 20.200v-5.700h4.400v5.700"/></svg>Home<i></i></h2>
     <p class="sub" id="choreSub"></p>
     <div class="card" id="lChoresToday"></div></div>
 
-    <div data-sec="meals" id="lMealsToday"></div>
+    <div data-tk="meals" data-sec="meals" id="lMealsToday"></div>
 
-    <div class="grp tl"><h2 data-c="lJobsToday" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg>Job hunt<i></i></h2>
+    <div class="grp tl" data-tk="jobs"><h2 data-c="lJobsToday" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg>Job hunt<i></i></h2>
     <p class="sub" id="jobsTodaySub"></p>
     <div class="card" id="lJobsToday"></div></div>
 
-    <div id="lSoon"></div></div>
+    <div data-tk="soon" id="lSoon"></div></div>
+    <button class="btn2 full" id="ordGo" style="margin-top:4px">Change order</button>
   </section>
 
   <!-- ============ PLAN ============ -->
@@ -450,12 +451,11 @@ window.applyTheme=function(name,style,mode){
     <div class="box" id="kitOffer"><h3>Want help using what you have?</h3><p>Start with a ready-made kitchen of common foods, then take off what you don't have. Or skip it. Your dinners get planned either way.</p><button class="btn full" id="kitReady">Start with a ready-made kitchen</button><button class="btn2 full" data-paste="kitchen" style="margin-top:10px">Paste a list I have</button><button class="btn2 full" id="kitOwn" style="margin-top:10px">Tap what I have</button><div style="text-align:center;margin-top:6px"><button class="lnk" id="kitNo">No thanks</button></div></div>
     <div class="box" id="chkBox2" style="display:none"></div>
     <div id="kitMain"><div class="acts" style="flex-wrap:nowrap"><button class="btn" style="flex:1" data-go="make">What can I make?</button><button class="btn2" data-kitadd="kitchen">+ Add</button></div>
-    <div id="kitUseBox"><h2>Use first</h2><p class="sub">Tap one to change its date.</p><div class="card" id="lUse"></div></div></div>
-    <div class="hrow"><h2 data-c="lFreezer">Freezer<i></i></h2><button class="btn2" data-kitadd="freezer">+ Add</button></div>
-    <p class="sub">Never marked "use soon". You get a reminder to thaw what's on your plan.</p>
-    <div class="card" id="lFreezer"></div>
-    <div id="kitAlsoBox"><h2>Also have</h2><div class="card" id="lAlso"></div></div>
-    <button class="btn2 full" id="kitMany" style="margin-top:14px">Move several to House</button>
+    <div class="hrow" style="margin:0 0 6px"><p class="sub" style="margin:0">Tap a food to change its date or section.</p><button class="lnk" id="kitFold" style="flex:none;font-size:13px"></button></div>
+    <div class="grp tl" id="kitUseBox" data-foldkey="kit:use"><h2>Use first<i></i><button class="fold" data-fold="kit:use"></button></h2><div class="card" id="lUse"></div></div></div>
+    <div class="grp tl" id="kitFrz" data-foldkey="kit:frz"><h2>Freezer<i></i><button class="fold" data-fold="kit:frz"></button></h2><div class="card"><div id="lFreezer"></div><button class="btn2 full" data-kitadd="freezer" style="margin:10px 0 12px">+ Add to freezer</button></div></div>
+    <div id="kitAlsoBox"><div id="lAlso"></div></div>
+    <button class="btn2 full" id="kitMany" style="margin-top:14px">Move several</button>
     <div id="kitBasics"><h2>Basics</h2><p class="sub">Tap one when you run out and it goes on your shopping list.</p><div class="chips" id="kBasics"></div></div>
     <button class="btn2 full" id="kitTurn" style="display:none;margin-top:14px">Track my kitchen</button>
   </section>
@@ -1009,7 +1009,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.26 (Dec 29)':'Test version 0.28 (Dec 29)';
+const VER=PERSONAL?'Version 5.27 (Dec 29)':'Test version 0.29 (Dec 29)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2205,6 +2205,7 @@ function render(){
     return (pe&&pe.note&&!(tg&&/\bfreeze\b/i.test(pe.note))?`<div class="meta">${esc(pe.note)}</div>`:'')+(tg?`<div>${tg}</div>`:'')+(n=>n?`<div class="meta">${esc(n)}</div>`:'')(vd<t0?'':k==='d'?whyNight(vd):smallNote(vd,k))};
   const frzBtn=(k,t)=>{if(k!=='d'||vd!==t0||/^Leftovers/.test(t))return'';const nm=t.split(' + ')[0],r=recipeByName(nm),m=items.get(mealId(vd,'d'));if(!r||!r.freezes||(m&&m.fz))return'';const f=items.get(frzId(r.name));
     return `<div style="margin-top:6px"><button class="btn2 small" data-frzadd="${esc(r.name)}">${SNOW}Froze a portion</button> <span class="meta">${f&&frzN(f)?plural(frzN(f),'portion')+' in the freezer':''}</span></div>`};
+  ordPut();
   const FI={'today:lMealsToday':['Meals','<path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M9 3v6M17 21v-7M17 14c-2.500 0-3-3-3-5s1-6 3-6z"/>'],'today:lSoon':['Tomorrow','<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>']},folded=k=>!!(st.fold||{})[k],
     shut=k=>`<button class="tlf" data-fold="${k}" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FI[k][1]}</svg>${FI[k][0]}<span>Show</span></button>`;
   const dtc=(d,k)=>`<div class="dt ${workOn(d)?'w':''}"><button data-seeplan="${d}" aria-label="Open ${esc(wdName(d))} on your plan"><b>${d===t0?'Today':wdName(d).slice(0,3)}</b><strong>${parse(d).getDate()}</strong>${st.plan?esc(shLabel(d)):''}</button><button class="fold" data-fold="${k}" aria-expanded="true" aria-label="Hide ${FI[k][0]}">Hide</button></div>`;
@@ -3192,6 +3193,22 @@ const FOODS=[
  ['Salsa','pantry',0,/salsa/],['Soy sauce','pantry',0,/soy sauce/],['Teriyaki sauce','pantry',0,/teriyaki/],['BBQ sauce','pantry',0,/barbecue|\bbbq\b/],['Mayo','pantry',0,/\bmayo/],['Ketchup','pantry',0,/ketchup/],['Mustard','pantry',0,/mustard(?! (powder|seed))/],
  ['Worcestershire sauce','pantry',0,/worcestershire/],['Honey','pantry',0,/\bhoney\b/],['Brown sugar','pantry',0,/brown sugar/],['Sugar','pantry',0,/\bsugar\b/],['Flour','pantry',0,/\bflour\b/]
 ].map(([name,g,days,re,x])=>({key:name.toLowerCase(),name,g,days,re,lbs:g==='meat'&&!(x&&x.lbs===0),each:x?.each||0,fz:!!x?.fz}));
+/* ----- Kitchen sections: only how the page is sorted. f.g still decides dates and planning -----
+   Picks the user makes are kept by name in settings.kit.sc, so they last when the food is bought again. */
+const KSEC=[['meat','Meat and fish'],['dairy','Dairy and eggs'],['veg','Vegetables and fruit'],['can','Cans and jars'],['pasta','Pasta and rice'],['bread','Bread'],['sauce','Sauces and spices'],['bake','Baking'],['other','Other']],ksName=k=>(KSEC.find(x=>x[0]===k)||[])[1]||'';
+const KS_RE=[
+ ['bake',/baking (soda|powder)/],['sauce',/wine vinegar|cooking wine|(lemon|lime) juice/],
+ ['other',/sun ?chips|\b(tea|coffee|creamer|juice|water|sodas?|wine|beers?|cereal|oats?|oatmeal|granola|pretzels|popcorn|crackers?|cookies|candy|jelly beans|nuts?|almonds|cashews?|pistachios|raisins|snacks?|bars?|jerky|corn dogs?|popsicles?)\b|gatorade|\bsalt and vinegar\b|(potato|tortilla|corn|pita|veggie|kettle) chips|^chips$/],
+ ['bake',/\bflour\b(?! tortilla)|\bsugar\b(?! snap)|baking|yeast|vanilla|extract|corn ?starch|cocoa|(chocolate|butterscotch|white) chips|\b(cake|brownie|muffin|pancake|waffle|corn ?bread|biscuit|cookie|bread) mix|corn ?meal|sprinkles|frosting|icing|(evaporated|condensed) milk|sweetener|shortening|crisco|marshmallow|pudding mix|jello|gelatin|(maple|corn|pancake) syrup|^syrup$|bisquick|food colou?ring|pie filling/],
+ ['can',/\b(soup|broth|stock|bouillon|consomm.)\b|tomato (paste|sauce)|cream of/],
+ ['sauce',/sauce|dressing|\bmayo|ketchup|mustard|vinegar|\boil\b|cooking spray|salsa|seasoning|powder|\bsalt\b|\b(black|white|cayenne|ground|lemon) pepper\b|^pepper$|pepper flake|\bspices?\b|paprika|cumin|oregano|basil|thyme|rosemary|parsley|cinnamon|nutmeg|turmeric|\bbay lea|\bdried (dill|chives?|minced|onion)|(minced|granulated) (onion|garlic)|\b(ranch|gravy|dip|italian|taco|fajita|chili) .*(mix|packet)|\bgravy\b|\bhoney\b|relish|marinade|\bjam\b|\bjelly\b|preserves|sriracha|teriyaki|\bbbq\b|hot ?sauce|\bpesto\b|marinara|alfredo|\brub\b|horseradish|tahini|\bsyrup\b/],
+ ['bread',/\bbread\b|bread ?crumbs?|panko|\bbuns?\b|\brolls?\b|tortillas?|taco shells?|bagels?|english muffins?|\bpita\b|\bnaan\b|croissants?|\bwraps?\b|\b(pizza|pie) crusts?\b|croutons|biscuits?|\btoast\b|stuffing/],
+ ['pasta',/pasta|spaghetti|noodles?|macaroni|\bmac (and|&|n) cheese|\brice\b|quinoa|couscous|\borzo\b|\bshells\b|ramen|penne|\bziti\b|rotini|linguine|fettuccine|angel hair|rigatoni|lasagna|tortellini|ravioli|gnocchi|bow ?ties|farfalle|egg noodle|rice.a.roni|barley|lentils?|hamburger helper/],
+ ['can',/canned|\b(cans?|jars?|jarred)\b|beans?\b|\btuna\b|\bcorn\b|tomato|ro.?tel|pickles?\b|olives|pepperoncini|banana peppers|chipotle|pimento|chil(i|e|ies|es)\b|jalape|artichoke|water chestnuts|sauerkraut|applesauce|coconut milk|\bspam\b|fried onions|\bpeas\b|peaches|pineapple|mandarin|fruit cocktail|pumpkin/]];
+function kGuess(f){const own=t=>(KS_RE.find(([,re])=>re.test(t))||[])[0],n=f.name.toLowerCase();if(/velveeta/.test(n))return'dairy';if(['meat','veg'].includes(f.g))return f.g;if(f.g==='dairy')return/tortellini|ravioli|gnocchi/.test(n)?'pasta':'dairy';return own(n)||own(f.key||'')||'other'}
+const kSec=f=>{const p=((S().kit||{}).sc||{})[f.name.toLowerCase()];return ksName(p)?p:kGuess(f)};
+function kSecSet(f,k){const sc={...((S().kit||{}).sc||{})},n=f.name.toLowerCase();if(k===kGuess(f))delete sc[n];else sc[n]=k;items.set('settings',{...S(),kit:{...(S().kit||{}),sc}})}
+const kChips=(cur,p)=>`<div class="chips wrap" style="margin:0 0 10px;padding:0">${KSEC.map(([k,l])=>`<button type="button" class="chip ${k===cur?'on':''}" data-ks="${p}${k}" aria-pressed="${k===cur}">${l}</button>`).join('')}</div>`;
 const F_GROUPS=[['meat','Meat and fish'],['dairy','Dairy and eggs'],['veg','Vegetables and fruit'],['pantry','Cans, pasta and bread'],['other','Other']];
 const READY=['Eggs','Milk','Butter','Shredded cheese','Onions','Garlic','Potatoes','Pasta','Pasta sauce','Rice','Bread','Tortillas','Canned tomatoes','Black beans','Broth','Soy sauce','Ketchup','Mayo','Flour','Sugar'];
 const lbTxt=n=>fmtQ(n)+' lb';
@@ -3286,13 +3303,27 @@ function foodMeta(f){const o=[];if(f.lbs)o.push(f.lb==null?'Amount not set':lbTx
   const t=o.join(', ');return t[0]?t[0].toUpperCase()+t.slice(1):''}
 function foodRow(f){const old=tooOld(f),pill=f.frozen?`<span class="pill ice" style="margin:0">${SNOW}Frozen</span>`:old?'<span class="pill amb" style="margin:0">Check it first</span>':useSoon(f)?'<span class="pill amb" style="margin:0">Use soon</span>':'';
   return `<div class="row"><button class="rowbtn" data-fedit="${esc(f.id)}" aria-label="Change ${esc(f.name)}"><div class="txt"><b>${esc(f.name)}</b><div class="meta">${esc(foodMeta(f))}</div></div></button>${pill}<button class="btn2 small" data-fused="${esc(f.id)}" aria-label="Used ${esc(f.name)}">Used</button></div>`}
+/* ----- order of the sections on Today (settings.ord), changed with arrows ----- */
+const TKN={thaw:'Thaw tonight',sched:'Schedule',todo:'To do',hab:'Habits',home:'Home',meals:'Meals',jobs:'Job hunt',soon:'Tomorrow'},TORD=PERSONAL?['thaw','sched','todo','hab','home','jobs','soon','meals']:['thaw','sched','todo','hab','home','meals','jobs','soon'];
+const ordOf=()=>{const o=(S().ord||[]).filter(k=>TKN[k]);return[...new Set([...o,...TORD])]};
+const ordSeen=()=>{const st=S(),off=k=>(st.sec||{})[k]===false;return ordOf().filter(k=>k==='jobs'?PERSONAL&&st.showJobs:k==='todo'||k==='hab'?!off('tasks'):k==='home'?!off('home'):k==='meals'||k==='thaw'?!off('meals'):true)};
+function ordPut(){const T=$('tiles'),o=ordOf();if([...T.children].map(x=>x.dataset.tk).join()!==o.join())o.forEach(k=>T.appendChild(T.querySelector(`[data-tk="${k}"]`)))}
+function ordSheet(){const L=ordSeen();return `<h3>Change the order</h3><p class="meta" style="margin:4px 0 10px">Use the arrows to move a section up or down on Today.</p>${L.map((k,i)=>`<div class="ksr" style="margin:0;min-height:52px;border-bottom:1px solid var(--line)"><span>${TKN[k]}</span><span class="stp"><button type="button" data-ks="up:${k}" aria-label="Move ${TKN[k]} up" ${i?'':'disabled style="opacity:.3"'}>↑</button><button type="button" data-ks="dn:${k}" aria-label="Move ${TKN[k]} down" ${i<L.length-1?'':'disabled style="opacity:.3"'}>↓</button></span></div>`).join('')}<button class="btn full" data-ks="close" style="margin-top:14px">Done</button>`}
+// moves past the next section the user can see, so one tap always does something
+function ordMove(k,d){const L=ordSeen(),to=L[L.indexOf(k)+d];if(!to)return;const o=ordOf().filter(x=>x!==k);o.splice(o.indexOf(to)+(d>0?1:0),0,k);setS({ord:o});renderKs();const b=$('kitSheet').querySelector(`[data-ks="${d<0?'up':'dn'}:${k}"]`);(b.disabled?$('kitSheet').querySelector(`[data-ks="${d<0?'dn':'up'}:${k}"]`):b).focus({preventScroll:true})}
+$('ordGo').addEventListener('click',()=>{ks={t:'ord'};renderKs()});
+
+let kitFoldAll=[];
 function renderKitchen(){
   const st=S(),k=st.kit||{},F=foods(),on=kitOn(),offer=!F.length&&!(k.hide&&!on);
   $('kitOffer').style.display=offer?'':'none';$('kitNo').style.display=on?'none':'';$('kitMain').style.display=on&&F.length?'':'none';$('kitBasics').style.display=on&&F.length?'':'none';
   $('kitTurn').style.display=!on&&!offer?'':'none';
   const cold=F.filter(f=>f.frozen),fresh=F.filter(f=>daysLeft(f)<=7).sort((a,b)=>daysLeft(a)-daysLeft(b)),rest=F.filter(f=>!f.frozen&&!fresh.includes(f)).sort((a,b)=>a.name.localeCompare(b.name));
-  $('kitUseBox').style.display=fresh.length?'':'none';$('lUse').innerHTML=fresh.map(foodRow).join('');
-  $('kitMany').style.display=on&&F.length?'':'none';$('kitAlsoBox').style.display=on&&rest.length?'':'none';$('lAlso').innerHTML=rest.length<16?rest.map(foodRow).join(''):F_GROUPS.map(([g,l])=>{const A=rest.filter(f=>f.g===g);return A.length?`<div class="secH">${l}</div>${A.map(foodRow).join('')}`:''}).join('');
+  const fo=st.fold||{},cnt=(id,n)=>{$(id).querySelector('h2 i').textContent=n||''},SEC=on?KSEC.map(([g,l])=>[g,l,rest.filter(f=>kSec(f)===g)]).filter(x=>x[2].length):[];
+  $('kitUseBox').style.display=fresh.length?'':'none';$('lUse').innerHTML=fresh.map(foodRow).join('');cnt('kitUseBox',fresh.length);cnt('kitFrz',(on?cold.length:0)+freezer().length);
+  $('kitMany').style.display=on&&F.length?'':'none';$('kitAlsoBox').style.display=SEC.length?'':'none';
+  $('lAlso').innerHTML=SEC.map(([g,l,A])=>{const f=!!fo['kit:'+g];return `<div class="grp tl ${f?'folded':''}" data-foldkey="kit:${g}"><h2>${l}<i>${A.length}</i><button class="fold" data-fold="kit:${g}" aria-expanded="${!f}">${f?'Show':'Hide'}</button></h2><div class="card">${A.map(foodRow).join('')}</div></div>`}).join('');
+  kitFoldAll=['use','frz',...SEC.map(x=>x[0])].map(x=>'kit:'+x);$('kitFold').textContent=kitFoldAll.every(x=>fo[x])?'Show all':'Hide all';
   $('lFreezer').innerHTML=(on?cold.map(foodRow).join(''):'')+list(freezer(),f=>{const B=frzB(f),n=frzN(f),p=frzPlanned(f.id),by=bestBy(f,B[0]);
     return `<div class="row"><button class="rowbtn" data-zedit="${esc(f.id)}" aria-label="Change ${esc(f.name)}"><div class="txt"><b>${esc(f.name)}</b>${diffDays(TODAY(),by)<0?' <span class="pill amb">Past best-by</span>':''}<div class="meta">${plural(n,'dinner')}, cooked${p?` · ${p} planned`:''}</div></div></button><span class="pill ice" style="margin:0">${SNOW}Frozen</span><button class="btn2 small" data-frz="${esc(f.id)}" data-d="-1" aria-label="Used one ${esc(f.name)}">Used</button></div>`},on&&cold.length?'':'Nothing frozen yet.');
   $('kBasics').innerHTML=BASICS.map(b=>{const out=kitOut().includes(b);return `<button class="chip ${out?'':'on'}" data-basic="${b}" aria-pressed="${!out}">${out?b+': out':'✓ '+b}</button>`}).join('')}
@@ -3319,7 +3350,7 @@ function renderKs(){
   if(ks.t==='add')h=`<h3>What do you have?</h3><p class="meta" style="margin:4px 0 12px">${ks.from==='house'?'This goes in House inventory. For food, use Meals, then Kitchen.':'Add something you have at home.'}</p><form id="fKs"><input class="f" type="text" id="ksText" maxlength="80" autocomplete="off" aria-label="What you have" placeholder="${ks.from==='house'?'Like dish soap':'Like chicken breast'}" value="${esc(ks.text)}"><div id="ksBody">${ksAddBody()}</div><button class="btn full" style="margin-top:12px">Add</button>${ks.from==='house'?'':'<button type="button" class="btn2 full" data-ks="list" style="margin-top:10px">Tap from a list instead</button>'}<button type="button" class="btn2 full" data-paste="${from0()}" style="margin-top:10px">Paste a list</button><button type="button" class="btn2 full" data-ks="close" style="margin-top:10px">Close</button></form>`;
   else if(ks.t==='left'){const f=items.get(ks.id);if(!f){closeKs();return}h=`<h3>How much ${esc(f.name.toLowerCase())} is left?</h3><div class="ksr" style="justify-content:center">${stepper(ks.lb,'lb')}</div><div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1" data-ks="saveleft">Save</button><button class="btn2" style="flex:1" data-ks="gone">All gone</button></div>`}
   else if(ks.t==='edit'){const f=items.get(ks.id);if(!f){closeKs();return}
-    h=`<h3>${esc(f.name)}</h3>${f.lbs?`<div class="ksr"><span>How much?</span>${stepper(ks.lb,'lb')}</div>`:''}${f.frozen?'':`<div class="ksr"><label for="ksGot">Bought on</label><input type="date" class="sel" id="ksGot" max="${TODAY()}" value="${esc(ks.got)}"></div>${!f.lbs&&keepOf(f)[1]&&f.g!=='pantry'?`<div class="ksr"><label for="ksOp">Opened on</label><input type="date" class="sel" id="ksOp" max="${TODAY()}" value="${esc(ks.op||'')}"></div>`:''}<p class="note" id="ksBy">${ksBy(f)}</p>`}
+    h=`<h3>${esc(f.name)}</h3>${f.lbs?`<div class="ksr"><span>How much?</span>${stepper(ks.lb,'lb')}</div>`:''}${f.frozen?'':`<div class="ksr"><label for="ksGot">Bought on</label><input type="date" class="sel" id="ksGot" max="${TODAY()}" value="${esc(ks.got)}"></div>${!f.lbs&&keepOf(f)[1]&&f.g!=='pantry'?`<div class="ksr"><label for="ksOp">Opened on</label><input type="date" class="sel" id="ksOp" max="${TODAY()}" value="${esc(ks.op||'')}"></div>`:''}<p class="note" id="ksBy">${ksBy(f)}</p><div class="lbl" style="margin:12px 0 6px">Section</div>${kChips(ks.sc,'ksc:')}${daysLeft(f)<=7?'<p class="note" style="margin-top:0">It shows under Use first for now, because it has 7 days or less.</p>':''}`}
     <button class="btn full" data-ks="saveedit" style="margin-top:12px">Save</button><button class="btn2 full" data-ks="move" style="margin-top:10px">${f.frozen?'Thawed: move to the fridge':SNOW+'Move to the freezer'}</button><button class="btn2 full" data-ks="tohouse" style="margin-top:10px">Move to House inventory</button><button class="btn2 full" data-ks="remove" style="margin-top:10px">Take it off</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`}
   else if(ks.t==='meal'){const f=items.get(ks.id);if(!f||!frzN(f)){closeKs();return}const o=frzB(f)[0];
     h=`<h3>${esc(f.name)}</h3><p class="meta" style="margin:4px 0">Oldest frozen ${esc(nice(o.d))}, best by ${esc(nice(bestBy(f,o)))}. One is dinner for everyone you cook for.</p><div class="ksr"><span>How many?</span><span class="stp"><button data-frz="${esc(f.id)}" data-d="-1" aria-label="One less">−</button><b>${frzN(f)}</b><button data-frz="${esc(f.id)}" data-d="1" aria-label="One more">+</button></span></div>
@@ -3328,6 +3359,7 @@ function renderKs(){
   else if(ks.t==='sort')h=sortSheet();
   else if(ks.t==='many')h=manySheet();
   else if(ks.t==='sec')h=secSheet();
+  else if(ks.t==='ord')h=ordSheet();
   else if(ks.t==='house'){const T=ks.L.length+ks.M.length,old=ks.L.filter(houseOld).length+ks.M.filter(x=>items.has(x.id)).length,ln=(a,b)=>`<div class="ksr" style="min-height:34px;margin:0"><span>${esc(a)}</span><span class="meta">${esc(b)}</span></div>`;
     h=`<h3>${ks.M.length&&ks.L.length?'Add to Kitchen and House?':ks.M.length?'Add to Kitchen?':'Add to House inventory?'}</h3><p class="meta" style="margin:4px 0 8px">${T>old?plural(T-old,'new item'):'No new items'}${old?`. ${old} already there, and will be set to these amounts`:''}. Nothing else changes.</p>
     <button class="btn full" data-ks="addhouse">Add these</button><button class="btn2 full" data-ks="close" style="margin:10px 0 6px">Cancel</button>
@@ -3337,22 +3369,24 @@ function renderKs(){
     <div class="lbl">Tap one to leave it out</div><div class="chips wrap">${aiFoods().map(f=>`<button class="chip ${ks.off.has(f.k)?'':'on'}" data-ks="ai:${esc(f.k)}" aria-pressed="${!ks.off.has(f.k)}">${esc(f.name)}</button>`).join('')}</div>
     <p class="note">AI can make mistakes. Check ingredients and cooking times, especially with allergies.${avoidWords().length?' Foods you leave out in Meal settings are not in the message, so check for those too.':''}</p>
     <button class="btn full" data-ks="aigo">${AND||navigator.share?'Choose an AI app':'Copy the message'}</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`}
-  const old=$('kitSheet').querySelector('.sheet'),y=['sort','many'].includes(ks.t)&&renderKs.t===ks.t&&old?old.scrollTop:0;renderKs.t=ks.t;$('kitSheet').innerHTML=sheet(ks.from==='house'?'House inventory':'Kitchen',h);if(y)$('kitSheet').querySelector('.sheet').scrollTop=y}
+  const old=$('kitSheet').querySelector('.sheet'),y=['sort','many','edit'].includes(ks.t)&&renderKs.t===ks.t&&old?old.scrollTop:0;renderKs.t=ks.t;$('kitSheet').innerHTML=sheet(ks.t==='ord'?'Change the order':ks.from==='house'?'House inventory':'Kitchen',h);if(y)$('kitSheet').querySelector('.sheet').scrollTop=y}
 /* ----- Move several: Kitchen to House, or between House sections and Kitchen ----- */
 function openMany(from,ids){const A=from==='house'?inv():foods().sort((a,b)=>a.name.localeCompare(b.name));let on=ids||[],sec='';
   if(from==='kitchen'){const hit=A.filter(f=>on.length?on.includes(f.id):houseSec(f.name));sec=hit.length&&houseSec(hit[0].name)||'';if(!on.length)on=hit.filter(f=>houseSec(f.name)===sec).map(f=>f.id)}
   ks={t:'many',from,one:!!ids,on:new Set(on),first:from==='kitchen'?new Set(on):null,to:sec?'sec:'+sec:'',auto:!ids&&on.length};renderKs()}
-function manySheet(){const home=ks.from==='house',A=home?inv():foods().sort((a,b)=>a.name.localeCompare(b.name)),n=ks.on.size,cur=ks.to.startsWith('sec:')?ks.to.slice(4):'',where=ks.to==='kit'?'Kitchen':cur?secName(cur):'';let last='';
+function manySheet(){const home=ks.from==='house',A=home?inv():foods().sort((a,b)=>a.name.localeCompare(b.name)),n=ks.on.size,cur=ks.to.startsWith('sec:')?ks.to.slice(4):'',ksc=ks.to.startsWith('ks:')?ks.to.slice(3):'',where=ks.to==='kit'?'Kitchen':ksc?ksName(ksc):cur?secName(cur):'';let last='';
   const rows=[...A].sort((a,b)=>ks.first?ks.first.has(b.id)-ks.first.has(a.id):0);
-  return `<h3>${ks.one?`Move ${esc(A.find(x=>ks.on.has(x.id))?.name||'')} to House`:home?'Move several':'Move several to House'}</h3>${ks.one?'':`<p class="meta" style="margin:4px 0 10px">${ks.auto?'I ticked the ones that look like they belong in House. ':''}Tick what you want to move, then pick where it goes.</p>`}
-  <div class="lbl" style="margin:4px 0 6px">Where to?</div>${home?`<div class="chips" style="margin-bottom:0"><button type="button" class="chip ${ks.to==='kit'?'on':''}" data-ks="tokit" aria-pressed="${ks.to==='kit'}">Kitchen (food)</button></div>`:''}${secChips(cur)}
+  return `<h3>${ks.one?`Move ${esc(A.find(x=>ks.on.has(x.id))?.name||'')} to House`:'Move several'}</h3>${ks.one?'':`<p class="meta" style="margin:4px 0 10px">${ks.auto?'I ticked the ones that look like they belong in House. ':''}Tick what you want to move, then pick where it goes.</p>`}
+  ${home||ks.one?'<div class="lbl" style="margin:4px 0 6px">Where to?</div>':`<div class="lbl" style="margin:4px 0 6px">To a Kitchen section</div>${kChips(ksc,'kto:')}<div class="lbl" style="margin:4px 0 6px">Or to House inventory</div>`}${home?`<div class="chips" style="margin-bottom:0"><button type="button" class="chip ${ks.to==='kit'?'on':''}" data-ks="tokit" aria-pressed="${ks.to==='kit'}">Kitchen (food)</button></div>`:''}${secChips(cur)}
   <button class="btn full" data-ks="domove" ${n&&where?'':'disabled'}>${where?ks.one?`Move to ${esc(where)}`:`Move ${plural(n,'thing')} to ${esc(where)}`:'Pick where to move them'}</button><button class="btn2 full" data-ks="close" style="margin:10px 0 6px">Cancel</button>
-  ${ks.one?'':rows.map(x=>{const o=ks.on.has(x.id),hd=home&&x.sec!==last?`<div class="secH">${esc(secName(x.sec))}</div>`:'';last=x.sec;return hd+`<button class="rowbtn" data-ks="tick:${esc(x.id)}" aria-pressed="${o}" style="width:100%;border-bottom:1px solid var(--line);min-height:48px"><span class="chk ${o?'on':''}" aria-hidden="true"></span><span style="font-size:16px;overflow-wrap:anywhere">${esc(x.name)}</span></button>`}).join('')}`}
+  ${ks.one?'':rows.map(x=>{const o=ks.on.has(x.id),hd=home&&x.sec!==last?`<div class="secH">${esc(secName(x.sec))}</div>`:'';last=x.sec;return hd+`<button class="rowbtn" data-ks="tick:${esc(x.id)}" aria-pressed="${o}" style="width:100%;border-bottom:1px solid var(--line);min-height:48px"><span class="chk ${o?'on':''}" aria-hidden="true"></span><span style="font-size:16px;overflow-wrap:anywhere">${esc(x.name)}</span>${home?'':`<span class="meta" style="margin-left:auto;text-align:right">${x.frozen?'Freezer':ksName(kSec(x))}</span>`}</button>`}).join('')}`}
 function manyClick(k){
   if(secPick(k,v=>{ks.to='sec:'+v},renderKs))return;
-  if(k==='tokit'){ks.to='kit';ks.nw=false;renderKs()}
+  if(k.startsWith('kto:')){ks.to='ks:'+k.slice(4);ks.nw=false;renderKs()}
+  else if(k==='tokit'){ks.to='kit';ks.nw=false;renderKs()}
   else if(k.startsWith('tick:')){const i=k.slice(5);ks.on.has(i)?ks.on.delete(i):ks.on.add(i);renderKs()}
   else if(k==='domove'){const home=ks.from==='house',to=ks.to,A=[...ks.on].map(i=>items.get(i)).filter(Boolean),was=new Map(items);closeKs();
+    if(to.startsWith('ks:')){const c=to.slice(3),fz=A.filter(x=>x.frozen).length;A.forEach(x=>kSecSet(x,c));afterKit();kitSay(`Moved ${A.length===1?A[0].name:plural(A.length,'thing')} to ${ksName(c)}.${fz?' Frozen food stays under Freezer until it\'s thawed.':''}${A.some(x=>!x.frozen&&daysLeft(x)<=7)?' Food with 7 days or less stays under Use first.':''}`,()=>{items=was});scrollTo(0,0);return}
     if(to==='kit')A.forEach(toKitchen);else A.forEach((x,i)=>home?items.set(x.id,{...x,sec:to.slice(4)}):toHouse(x,to.slice(4),i));
     const said=`Moved ${A.length===1?A[0].name:plural(A.length,'thing')} to ${to==='kit'?'Kitchen':secName(to.slice(4))}${home||to==='kit'?'':' in House inventory'}.`;
     afterKit();if(home)flash(said);else{kitSay(said,()=>{items=was});scrollTo(0,0)}}}
@@ -3390,6 +3424,7 @@ $('kitSheet').addEventListener('click',e=>{const b=e.target.closest('[data-ks]')
   if(ks.t==='add'&&secPick(k,v=>{ks.sec=v;ks.pick=false},()=>{$('ksBody').innerHTML=ksAddBody()}))return;
   if(ks.t==='many'){manyClick(k);return}
   if(ks.t==='sec'){secClick(k);return}
+  if(ks.t==='ord'){ordMove(k.slice(3),k.startsWith('up:')?-1:1);return}
   if(k==='tohouse'){openMany('kitchen',[f.id]);return}
   if(k==='pick'){ks.pick=!ks.pick;$('ksBody').innerHTML=ksAddBody()}
   else if(k.startsWith('to:')){ks.dest=k.slice(3);ks.pick=false;$('ksBody').innerHTML=ksAddBody()}
@@ -3398,14 +3433,15 @@ $('kitSheet').addEventListener('click',e=>{const b=e.target.closest('[data-ks]')
   else if(k==='saveleft'){if(!ks.lb){closeKs();foodGone(f);return}items.set(f.id,{...f,lb:ks.lb});closeKs();afterKit();kitSay(`${f.name}: ${lbTxt(items.get(f.id).lb)} left.`)}
   else if(k==='gone'){closeKs();foodGone(f)}
   else if(k==='remove'){closeKs();foodGone(f)}
-  else if(k==='saveedit'){const n={...f,lb:f.lbs?ks.lb:null,got:f.frozen?f.got:ks.got};delete n.opa;if(ks.op&&!f.frozen)n.op=ks.op;else delete n.op;items.set(f.id,n);closeKs();afterKit()}
+  else if(k.startsWith('ksc:')){ks.sc=k.slice(4);renderKs()}
+  else if(k==='saveedit'){if(!f.frozen&&ks.sc)kSecSet(f,ks.sc);const n={...f,lb:f.lbs?ks.lb:null,got:f.frozen?f.got:ks.got};delete n.opa;if(ks.op&&!f.frozen)n.op=ks.op;else delete n.op;items.set(f.id,n);closeKs();afterKit()}
   else if(k==='move'){const lb=ks.lb;items.delete(f.id);kitAdd(f.name,{f,frozen:!f.frozen,lb:f.lbs?lb:0,src:f.src});closeKs();afterKit();kitSay(f.frozen?`${f.name} is in the fridge now. Use it in the next day or two.`:`${f.name} is in the freezer. You'll get a reminder to thaw it when it's on your plan.`)}
   else if(k.startsWith('ai:')){const x=k.slice(3);ks.off.has(x)?ks.off.delete(x):ks.off.add(x);renderKs()}
   else if(k==='aigo'){const m=aiText();closeKs();show('aiback');if(AND&&AND.shareText)AND.shareText(m,'Dinner ideas');else if(navigator.share)navigator.share({text:m}).catch(()=>{});else navigator.clipboard?.writeText(m).then(()=>flash('Copied. Paste it into any AI chat.')).catch(()=>{})}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fedit],[data-fused],[data-zedit],[data-basic],[data-kundo],[data-kbuy],[data-kitadd]');if(!b)return;const d=b.dataset;
   if(d.kitadd)openKitAdd(d.kitadd);
-  else if(d.fedit){const f=items.get(d.fedit);if(f){ks={t:'edit',id:f.id,lb:f.lb,got:f.got,op:f.op||''};renderKs()}}
+  else if(d.fedit){const f=items.get(d.fedit);if(f){ks={t:'edit',id:f.id,lb:f.lb,got:f.got,op:f.op||'',sc:kSec(f)};renderKs()}}
   else if(d.zedit){ks={t:'meal',id:d.zedit};renderKs()}
   else if(d.fused){const f=items.get(d.fused);if(!f)return;if(f.lbs){ks={t:'left',id:f.id,lb:Math.max(0,(f.lb??1)-1)};renderKs()}else foodGone(f)}
   else if(d.kundo){if(kitSay.u){kitSay.u();afterKit();$('kitMsg').textContent=''}}
@@ -3419,7 +3455,7 @@ function openKitList(ready){kl={on:new Map(),ready,extra:[]};if(ready)READY.forE
 function renderKitList(){if(!kl)return;const have=new Set(foods().map(f=>f.key));
   $('klSub').textContent=kl.ready?"These are common ones. Tap off anything you don't have.":"Tap everything you've got.";
   const LIST=[...FOODS.filter(f=>!/^(cooked chicken|condensed|stew beef|coconut milk)/.test(f.key)),...kl.extra];
-  $('klBody').innerHTML=F_GROUPS.map(([g,l])=>{const A=LIST.filter(f=>f.g===g&&!have.has(f.key));if(!A.length)return'';const M=A.filter(f=>f.lbs&&kl.on.has(f.key));
+  $('klBody').innerHTML=KSEC.map(([g,l])=>{const A=LIST.filter(f=>kSec(f)===g&&!have.has(f.key));if(!A.length)return'';const M=A.filter(f=>f.lbs&&kl.on.has(f.key));
     return `<div class="secH" style="border:0">${l}</div><div class="chips">${A.map(f=>{const on=kl.on.has(f.key);return `<button class="chip ${on?'on':''}" data-kl="${esc(f.key)}" aria-pressed="${on}">${on?'✓ ':''}${esc(f.name)}</button>`}).join('')}</div>${M.length?`<div class="card" style="margin-bottom:12px">${M.map(f=>`<div class="row"><div class="txt"><b>${esc(f.name)}</b></div><span class="stp"><button data-klb="${esc(f.key)}" data-d="-1" aria-label="Half a pound less">−</button><b>${lbTxt(kl.on.get(f.key))}</b><button data-klb="${esc(f.key)}" data-d="1" aria-label="Half a pound more">+</button></span></div>`).join('')}</div>`:''}`}).join('');
   const n=kl.on.size;$('klSave').textContent=n?`Save ${plural(n,'item')}`:'Save';$('klSave').disabled=!n}
 $('klBody').addEventListener('click',e=>{const b=e.target.closest('[data-kl],[data-klb]');if(!b)return;const f=[...FOODS,...kl.extra].find(x=>x.key===(b.dataset.kl||b.dataset.klb));
@@ -3429,6 +3465,7 @@ $('klSave').addEventListener('click',()=>{if(!kl)return;const n=kl.on.size;for(c
   kl=null;setKit({on:true});show('kitchen');kitSay(`Added ${plural(n,'item')}.`)});
 $('kitReady').addEventListener('click',()=>openKitList(true));$('kitOwn').addEventListener('click',()=>openKitList(false));
 $('kitNo').addEventListener('click',()=>{setKit({hide:true,on:false});renderKitchen()});
+$('kitFold').addEventListener('click',()=>{const f={...(S().fold||{})},shut=!kitFoldAll.every(x=>f[x]);KSEC.map(x=>'kit:'+x[0]).concat('kit:use','kit:frz').forEach(x=>{f[x]=shut});setS({fold:f});renderKitchen()});
 $('kitTurn').addEventListener('click',()=>{setKit({on:true,hide:false});renderKitchen()});
 
 /* ----- What can I make? ----- */
