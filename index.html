@@ -242,12 +242,14 @@ body.insetup nav{display:none}body.insetup .noSetup,body.insetup.weekMode .calBo
 #fTask input[type=text],#fGro input[type=text]{flex:1 1 110px;min-width:0}#tMore{display:none;grid-template-columns:1.25fr 1.1fr 1fr;gap:8px;width:100%}#fTask.open #tMore{display:grid}#tMore label{min-width:0}#tMore input,#tMore select{display:block;width:100%;min-width:0;margin-top:2px;padding:8px 6px}
 .sdr{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:15px}.sdr span{flex:1;min-width:0}
 #tiles{margin-top:14px}
-.tl{display:flex;background:var(--card);border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.13)}
-.tl>h2{flex:none;width:66px;box-sizing:border-box;margin:0;padding:12px 3px;background:var(--lav);color:var(--lavInk);flex-direction:column;justify-content:center;gap:3px;font:700 12px/1.25 Helvetica,Arial,sans-serif;text-align:center}
-.tl>h2 svg{width:26px;height:26px}.tl>h2 i{font-style:normal}.tl:not(.folded)>h2 .fold{margin:0;padding:0 14px;font-size:0;min-height:20px;color:inherit}.tl>h2 .fold::after{content:"▾";font-size:12px}
-.tl>.card{flex:1;min-width:0;align-self:center;border:0;background:none;padding:0 14px}.tl .sub{display:none}.tl .empty{text-align:left}
-.tl.folded>h2{width:100%;flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 14px;font-size:14px}.tl.folded>h2 svg{width:22px;height:22px}.tl.folded>h2 .fold{margin-left:auto;font-size:13px;min-height:28px;padding:0}.tl.folded>h2 .fold::after{content:""}
-button.dt{border:0;font-family:inherit;display:block}.mday .mt{display:flex;align-items:flex-start;gap:6px;border-top:1px solid var(--line);padding:8px 0}.mday .mt:first-child{border-top:0}.mt>div{flex:1;min-width:0}.mt .ml{font-size:13px;color:var(--mute);width:4.4em;flex:none;line-height:1.6}.mt b .lnk,.mt .lnk{color:var(--ink);font-size:16px;padding:0;min-height:0;text-align:left;font-weight:inherit;text-decoration:none}.mt b,.mt b .lnk{font-size:17px}.mt .del{margin:-8px -8px -8px 0}
+.tl{background:var(--card);border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.13)}
+.tl>h2{display:flex;align-items:center;margin:0;padding:6px 14px;background:var(--lav);color:var(--lavInk);font-size:20px;gap:10px!important;min-height:42px;box-sizing:border-box}
+.tl>h2 svg{width:20px;height:20px;flex:none}.tl>h2 i{margin-left:auto;font:400 13px Helvetica,Arial,sans-serif}
+.tl>h2 .fold{order:9;margin:0!important;padding:0 0 0 4px;color:inherit;font-size:13px;min-width:38px;min-height:30px;text-align:right;letter-spacing:0}
+.tlf{display:flex;align-items:center;gap:10px;width:100%;min-height:42px;border:0;border-radius:14px;margin-bottom:12px;padding:6px 14px;background:var(--lav);color:var(--lavInk);font:400 20px Marcellus,Georgia,serif;text-align:left;box-shadow:0 1px 6px rgba(0,0,0,.13)}.tlf svg{width:20px;height:20px;flex:none}.tlf span{margin-left:auto;font:700 13px Helvetica,Arial,sans-serif}
+.dt .fold{display:block;width:100%;margin-top:4px;border:0;background:none;color:inherit;font:700 13px Helvetica,Arial,sans-serif;min-height:36px;padding:0}
+.tl>.card{border:0;border-radius:0;background:none;padding:2px 14px}.tl .sub{display:none}.tl .empty{text-align:left}.tl .txt b,#lSoon .row .txt b{font-weight:400}.tl .tm{width:auto;min-width:4.2em}
+.dt>button{border:0;background:none;color:inherit;font-family:inherit;font-size:12px;line-height:1.3;padding:0;width:100%;display:block}.mday .mt{display:flex;align-items:flex-start;gap:6px;border-top:1px solid var(--line);padding:8px 0}.mday .mt:first-child{border-top:0}.mt>div{flex:1;min-width:0}.mt .ml{font-size:13px;color:var(--mute);width:4.4em;flex:none;line-height:1.6}.mt b .lnk,.mt .lnk{color:var(--ink);font-size:16px;padding:0;min-height:0;text-align:left;font-weight:inherit;text-decoration:none}.mt b,.mt b .lnk{font-size:17px}.mt .del{margin:-8px -8px -8px 0}
 .lst>summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}.lst>summary::-webkit-details-marker{display:none}.lst>summary>span::after{content:" ▾"}.lst[open]>summary>span::after{content:" ▴"}
 .mbar{display:flex;gap:8px;margin:0 0 12px}.mbar .btn2{border-radius:999px;font-size:14px;padding:8px 10px;white-space:nowrap}#mMake{flex:1.35}#mGro{flex:1}#mDots{min-width:52px;font-size:20px;line-height:1}#mMore .full{flex:1 1 100%}
 .set input[type=time],.set input[type=number]{padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;min-height:44px}
@@ -453,6 +455,7 @@ window.applyTheme=function(name,style,mode){
     <p class="sub">Never marked "use soon". You get a reminder to thaw what's on your plan.</p>
     <div class="card" id="lFreezer"></div>
     <div id="kitAlsoBox"><h2>Also have</h2><div class="card" id="lAlso"></div></div>
+    <button class="btn2 full" id="kitMany" style="margin-top:14px">Move several to House</button>
     <div id="kitBasics"><h2>Basics</h2><p class="sub">Tap one when you run out and it goes on your shopping list.</p><div class="chips" id="kBasics"></div></div>
     <button class="btn2 full" id="kitTurn" style="display:none;margin-top:14px">Track my kitchen</button>
   </section>
@@ -608,10 +611,13 @@ window.applyTheme=function(name,style,mode){
           <label class="meta" style="align-self:center">Have <input type="number" class="sel" id="iHave" min="0" max="999" value="0" inputmode="numeric" aria-label="How many you have"></label>
           <label class="meta" style="align-self:center">Keep at least <input type="number" class="sel" id="iPar" min="1" max="999" value="2" inputmode="numeric" aria-label="How many to keep"></label>
         </div>
+        <input class="f" type="text" id="iNew" maxlength="30" placeholder="Name it, like Garage" aria-label="New section name" autocomplete="off" style="display:none;margin-top:8px">
+        <button type="button" class="btn2 full" id="iToKit" style="margin-top:12px">Move to Kitchen (food)</button>
         <div class="acts" style="margin:12px 0 0"><button class="btn">Save item</button><button type="button" class="btn2" id="iCancel">Cancel</button></div>
       </form>
     </div>
     <div class="card" id="lInv"></div>
+    <button class="btn2 full" id="invMany" style="margin-top:14px">Move several</button>
     </div>
   </section>
 
@@ -1003,7 +1009,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.25 (Dec 29)':'Test version 0.27 (Dec 29)';
+const VER=PERSONAL?'Version 5.26 (Dec 29)':'Test version 0.28 (Dec 29)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1032,7 +1038,8 @@ const KINDS=['food','task','habit','goal','meal','grocery','recipe','chore','jou
 const MOODS=['Rough','Low','Okay','Good','Great'];
 const SLOTS=[['b','Breakfast'],['l','Lunch'],['d','Dinner'],['s','Snack']];
 const DAYN=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
-const SECS=['Grocery','Kitchen','Bathroom','Laundry','Pet'];
+// House inventory sections: the ones that come with the app, then the user's own (settings.secs)
+const BSECS=['Grocery','Kitchen','Bathroom','Laundry','Health','Pet'],SECL=()=>[...BSECS,...(S().secs||[])],secIx=x=>{const i=SECL().indexOf(x||'Grocery');return i<0?99:i};
 const SEASONS=[['fw','Fall & Winter',['fall','winter']],['ss','Spring & Summer',['spring','summer']]];
 const CATS={breakfast:'Breakfast',main:'Dinner',soup:'Soup',lunch:'Lunch',side:'Side',bread:'Bread',dessert:'Dessert'};
 const METHODS={quick:'Quick',slow:'Slow cooker',big:'Big cook'};
@@ -1241,7 +1248,7 @@ function choreState(c){
 }
 
 /* ================= inventory & shopping list ================= */
-const inv=()=>all('inv').sort((a,b)=>SECS.indexOf(a.sec)-SECS.indexOf(b.sec)||a.name.localeCompare(b.name));
+const inv=()=>all('inv').sort((a,b)=>secIx(a.sec)-secIx(b.sec)||a.name.localeCompare(b.name));
 function syncInv(){
   const G=all('grocery');
   all('inv').forEach(v=>{
@@ -2131,7 +2138,7 @@ function taskRow(t,o={}){
   const t0=TODAY(),late=t.due&&t.due<t0&&!t.done;
   const when=(t.due?(t.due===t0?'Today':nice(t.due)):'No date')+(o.noTime||!t.time?'':' · '+tfmt(t.time));
   const pills=(late?'<span class="pill amb">Overdue</span>':'')+(t.pri===1&&!t.done?'<span class="pill">High priority</span>':'')+(t.pri===3&&!t.done?'<span class="pill gray">Low priority</span>':'')+(t.errand&&!t.done?'<span class="pill gray">Errand</span>':'');
-  return `<div class="row ${t.done?'done':''}">${o.tm?`<div class="tm">${esc(tfmt(t.time))}</div>`:''}<button class="chk ${t.done?'on':''}" data-tog="${esc(t.id)}" aria-label="Toggle done" ${o.ro?'disabled':''}></button><div class="txt"><b>${esc(t.text)}</b><div class="meta">${esc(when)}</div>${pills?'<div>'+pills+'</div>':''}</div>${o.noDel?'':`<button class="del" data-del="${esc(t.id)}" aria-label="Delete">×</button>`}</div>`;
+  return `<div class="row ${t.done?'done':''}">${o.tm?`<div class="tm">${esc(tfmt(t.time))}</div>`:''}<button class="chk ${t.done?'on':''}" data-tog="${esc(t.id)}" aria-label="Toggle done" ${o.ro?'disabled':''}></button><div class="txt"><b>${esc(t.text)}</b>${o.day&&(!t.due||t.due===o.day)?(t.time&&!o.noTime?`<div class="meta">${esc(tfmt(t.time))}</div>`:''):`<div class="meta">${esc(when)}</div>`}${pills?'<div>'+pills+'</div>':''}</div>${o.noDel?'':`<button class="del" data-del="${esc(t.id)}" aria-label="Delete">×</button>`}</div>`;
 }
 const list=(arr,f,empty)=>arr.length?arr.map(f).join(''):(empty?`<div class="empty">${empty}</div>`:'');
 const simpleRow=g=>`<div class="row ${g.done?'done':''}"><button class="chk ${g.done?'on':''}" data-tog="${esc(g.id)}" aria-label="Toggle"></button><div class="txt"><b>${esc(g.text)}</b></div><button class="del" data-del="${esc(g.id)}" aria-label="Delete">×</button></div>`;
@@ -2182,10 +2189,10 @@ function render(){
   const sl=slotsFor(vd),ev=eventsOn(vd),vT=todosFor(vd);
   const sched=[...ev.map(x=>({k:x.allDay?-1:(x.begin<parse(vd).getTime()?0:new Date(x.begin).getHours()*60+new Date(x.begin).getMinutes()),h:eventRow(x,vd,ro)})),
     ...sl.filter(s=>s.time).map(s=>({k:mins(s.time),h:slotRow(s,vd,ro)})),
-    ...vT.filter(t=>t.time&&t.due===vd).map(t=>({k:mins(t.time),h:taskRow(t,{noTime:true,tm:true,noDel:true,ro})}))].sort((a,b)=>a.k-b.k);
+    ...vT.filter(t=>t.time&&t.due===vd).map(t=>({k:mins(t.time),h:taskRow(t,{noTime:true,tm:true,noDel:true,ro,day:vd})}))].sort((a,b)=>a.k-b.k);
   $('lSched').innerHTML=sched.length?sched.map(x=>x.h).join(''):`<div class="empty">Nothing at a set time.${AND&&!calOK()?' Connect your calendar in More → Calendar.':''}</div>`;
   $('todoSub').textContent=isT?'Due today, overdue, or no date. Most important first.':'Due this day.';
-  $('lTodayTodo').innerHTML=list(vT.filter(t=>!(t.time&&t.due===vd)).sort(byScore),t=>taskRow(t,{noDel:true,ro}));
+  $('lTodayTodo').innerHTML=list(vT.filter(t=>!(t.time&&t.due===vd)).sort(byScore),t=>taskRow(t,{noDel:true,ro,day:vd}));
   $('lTodayRout').innerHTML=list(sl.filter(s=>!s.time),s=>slotRow(s,vd,ro));
   const C=chores();
   $('choreSub').textContent=vd<t0?'Chores done this day.':isT?'Chores due today or overdue. Tap Done and they reset.':'Chores due this day.';
@@ -2198,8 +2205,10 @@ function render(){
     return (pe&&pe.note&&!(tg&&/\bfreeze\b/i.test(pe.note))?`<div class="meta">${esc(pe.note)}</div>`:'')+(tg?`<div>${tg}</div>`:'')+(n=>n?`<div class="meta">${esc(n)}</div>`:'')(vd<t0?'':k==='d'?whyNight(vd):smallNote(vd,k))};
   const frzBtn=(k,t)=>{if(k!=='d'||vd!==t0||/^Leftovers/.test(t))return'';const nm=t.split(' + ')[0],r=recipeByName(nm),m=items.get(mealId(vd,'d'));if(!r||!r.freezes||(m&&m.fz))return'';const f=items.get(frzId(r.name));
     return `<div style="margin-top:6px"><button class="btn2 small" data-frzadd="${esc(r.name)}">${SNOW}Froze a portion</button> <span class="meta">${f&&frzN(f)?plural(frzN(f),'portion')+' in the freezer':''}</span></div>`};
-  const dtc=d=>`<button class="dt ${workOn(d)?'w':''}" data-seeplan="${d}" aria-label="Open ${esc(wdName(d))} on your plan"><b>${d===t0?'Today':wdName(d).slice(0,3)}</b><strong>${parse(d).getDate()}</strong>${st.plan?esc(shLabel(d)):''}</button>`;
-  $('lMealsToday').innerHTML=`<div class="mday">${dtc(vd)}<div class="mb">${ml.length?[...ml].sort((a,b)=>(b[0]==='d')-(a[0]==='d')).map(([k,l,t])=>`<div class="mt mrow">${k==='d'?'':`<span class="ml">${l}</span>`}<div>${k==='d'?`<b>${linked(t)}</b>`:linked(t)}${note(k)}${frzBtn(k,t)}</div>${vd<t0?'':`<button class="del" data-mdel="${vd}" data-slotk="${k}" aria-label="Remove ${l.toLowerCase()}">×</button>`}</div>`).join(''):`<div class="empty" style="text-align:left">No meals planned. <button class="lnk" data-seeplan="${vd}">Open my plan</button></div>`}</div></div>`;
+  const FI={'today:lMealsToday':['Meals','<path d="M7 3v7a2 2 0 0 0 4 0V3M9 12v9M9 3v6M17 21v-7M17 14c-2.500 0-3-3-3-5s1-6 3-6z"/>'],'today:lSoon':['Tomorrow','<rect x="4" y="5" width="16" height="15" rx="2.500"/><path d="M4 10h16M8.500 3v4M15.500 3v4"/>']},folded=k=>!!(st.fold||{})[k],
+    shut=k=>`<button class="tlf" data-fold="${k}" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${FI[k][1]}</svg>${FI[k][0]}<span>Show</span></button>`;
+  const dtc=(d,k)=>`<div class="dt ${workOn(d)?'w':''}"><button data-seeplan="${d}" aria-label="Open ${esc(wdName(d))} on your plan"><b>${d===t0?'Today':wdName(d).slice(0,3)}</b><strong>${parse(d).getDate()}</strong>${st.plan?esc(shLabel(d)):''}</button><button class="fold" data-fold="${k}" aria-expanded="true" aria-label="Hide ${FI[k][0]}">Hide</button></div>`;
+  $('lMealsToday').innerHTML=folded('today:lMealsToday')?shut('today:lMealsToday'):`<div class="mday">${dtc(vd,'today:lMealsToday')}<div class="mb">${ml.length?[...ml].sort((a,b)=>(b[0]==='d')-(a[0]==='d')).map(([k,l,t])=>`<div class="mt mrow">${k==='d'?'':`<span class="ml">${l}</span>`}<div>${k==='d'?`<b>${linked(t)}</b>`:linked(t)}${note(k)}${frzBtn(k,t)}</div>${vd<t0?'':`<button class="del" data-mdel="${vd}" data-slotk="${k}" aria-label="Remove ${l.toLowerCase()}">×</button>`}</div>`).join(''):`<div class="empty" style="text-align:left">No meals planned. <button class="lnk" data-seeplan="${vd}">Open my plan</button></div>`}</div></div>`;
   // jobs + coming up (today only)
   const JB=jobs(),nNew=JB.filter(j=>j.status==='new').length,nAp=JB.filter(j=>j.status==='applied').length,nSk=JB.filter(j=>j.status==='skip').length;
   const topJobs=JB.filter(j=>j.status==='new').sort((a,b)=>(b.match??-1)-(a.match??-1)).slice(0,3);
@@ -2208,10 +2217,10 @@ function render(){
   const soon=[],tm=addDays(t0,1);
   if(isT){
     eventsOn(tm).forEach(x=>soon.push(eventRow(x,tm,true)));
-    T.filter(t=>!t.done&&t.due===tm).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).forEach(t=>soon.push(taskRow(t,{noDel:true,ro:true})));
+    T.filter(t=>!t.done&&t.due===tm).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).forEach(t=>soon.push(taskRow(t,{noDel:true,ro:true,day:tm})));
     C.filter(c=>choreDueOn(c,tm)&&choreDue(c)>t0).forEach(c=>soon.push(choreRow(c,{ro:true,state:false})));
   }
-  {const dn=(st.sec||{}).meals===false?'':dinnerShown(tm);$('lSoon').innerHTML=isT&&(dn||soon.length||st.plan)?`<div class="mday">${dtc(tm).replace('<b>'+wdName(tm).slice(0,3),'<b style="font-size:11.5px">Tomorrow')}<div class="mb">${dn?`<div class="mt"><div><b>${linked(dn)}</b>${sideOf(tm)?`<div class="meta">With ${esc(sideOf(tm))}</div>`:''}</div></div>`:''}${st.plan?`<div class="mt"><div class="meta">${esc(workLine(tm))}</div></div>`:''}${soon.slice(0,15).join('')}</div></div>`:''}
+  {const dn=(st.sec||{}).meals===false?'':dinnerShown(tm);$('lSoon').innerHTML=isT&&(dn||soon.length||st.plan)?folded('today:lSoon')?shut('today:lSoon'):`<div class="mday">${dtc(tm,'today:lSoon').replace('<b>'+wdName(tm).slice(0,3),'<b style="font-size:11.5px">Tomorrow')}<div class="mb">${dn?`<div class="mt"><div><b>${linked(dn)}</b>${sideOf(tm)?`<div class="meta">With ${esc(sideOf(tm))}</div>`:''}</div></div>`:''}${st.plan?`<div class="mt"><div class="meta">${esc(workLine(tm))}</div></div>`:''}${soon.slice(0,15).join('')}</div></div>`:''}
   // tasks tab (its data-v is still 'plan')
   const open=T.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.time||'').localeCompare(b.time||'')||byScore(a,b));
   $('lTodos').innerHTML=list(open,t=>taskRow(t),'Nothing to do. Add a to-do above.');
@@ -2221,8 +2230,9 @@ function render(){
   $('lRout').innerHTML=list([...R.filter(rActive),...R.filter(h=>!rActive(h))],rCard,'No habits yet. Add one above.');
   // home tab
   $('lChores').innerHTML=list(C,c=>choreRow(c,{edit:true}),'Add chores like laundry, trash or changing the sheets.');
-  const I=inv();let lastSec='';
-  $('lInv').innerHTML=I.length?I.map(v=>{const low=(v.have||0)<(v.par||0);const hd=v.sec!==lastSec?`<div class="secH">${esc(secName(v.sec))}</div>`:'';lastSec=v.sec;return hd+`<div class="row"><div class="txt"><button class="lnk" style="font-size:16px;padding:0;color:var(--ink)" data-iedit="${esc(v.id)}">${esc(v.name)}</button><div class="meta">Keep at least ${v.par}</div>${low?`<span class="pill amb">Low · buy ${v.par-v.have}</span>`:''}</div><div class="cnt"><button data-inv="${esc(v.id)}" data-n="-1" aria-label="One less ${esc(v.name)}">−</button><b>${v.have||0}</b><button data-inv="${esc(v.id)}" data-n="1" aria-label="One more ${esc(v.name)}">+</button></div><button class="del" data-del="${esc(v.id)}" aria-label="Delete item">×</button></div>`}).join(''):'<div class="empty">Add things you keep stocked, like paper towels or dog food.</div>';
+  const I=inv(),own=st.secs||[],invRow=v=>{const low=(v.have||0)<(v.par||0);return `<div class="row"><div class="txt"><button class="lnk" style="font-size:16px;padding:0;color:var(--ink);text-align:left" data-iedit="${esc(v.id)}">${esc(v.name)}</button><div class="meta">Keep at least ${v.par}</div>${low?`<span class="pill amb">Low · buy ${v.par-v.have}</span>`:''}</div><div class="cnt"><button data-inv="${esc(v.id)}" data-n="-1" aria-label="One less ${esc(v.name)}">−</button><b>${v.have||0}</b><button data-inv="${esc(v.id)}" data-n="1" aria-label="One more ${esc(v.name)}">+</button></div><button class="del" data-del="${esc(v.id)}" aria-label="Delete item">×</button></div>`};
+  const secsIn=[...new Set([...SECL(),...I.map(v=>v.sec)])];$('invMany').style.display=I.length?'':'none';
+  $('lInv').innerHTML=I.length||own.length?secsIn.map(c=>{const A=I.filter(v=>v.sec===c),o=own.includes(c);return A.length||o?`<div class="secH" style="display:flex;justify-content:space-between;align-items:center"><span>${esc(secName(c))}</span>${o?`<button class="lnk" style="padding:0 0 0 12px" data-secedit="${esc(c)}" aria-label="Rename or delete ${esc(c)}">Edit</button>`:''}</div>${A.map(invRow).join('')||'<div class="meta" style="padding:10px 0">Nothing here yet.</div>'}`:''}).join(''):'<div class="empty">Add things you keep stocked, like paper towels or dog food.</div>';
   // shopping list
   renderShop();renderAte();renderBk();if(document.querySelector('section[data-v="kitchen"].on'))renderKitchen();
   // recipes
@@ -2271,7 +2281,7 @@ function render(){
   // counts, footer
   {const sec=st.sec||{};document.body.classList.toggle('noMeals',sec.meals===false);document.body.classList.toggle('noTasks',sec.tasks===false);document.body.classList.toggle('noHome',sec.home===false)}
   $('foot').innerHTML='<b>'+APP+'</b>'+VER+'<div class="priv"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V7.5a4 4 0 0 1 8 0V11"/></svg>Your data is stored on this phone. No account, no ads.</div><button class="lnk" data-go="backup">Privacy details</button>';
-  document.querySelectorAll('h2[data-c]').forEach(h=>{const box=$(h.dataset.c),n=[...box.querySelectorAll('.row,.rcard')].filter(r=>!r.querySelector('.full')).length;h.querySelector('i').textContent=n?' ('+n+')':'';if(h.hasAttribute('data-hide'))h.parentElement.style.display=box.innerHTML?'':'none'});
+  document.querySelectorAll('h2[data-c]').forEach(h=>{const box=$(h.dataset.c),n=[...box.querySelectorAll('.row,.rcard')].filter(r=>!r.querySelector('.full')).length;h.querySelector('i').textContent=n?(h.parentElement.classList.contains('tl')?String(n):' ('+n+')'):'';if(h.hasAttribute('data-hide'))h.parentElement.style.display=box.innerHTML?'':'none'});
 }
 
 // one meal is one line; tapping it (mOpen = 'date:slot') shows the box to type in, Swap and Remove
@@ -2486,12 +2496,17 @@ $('rSeasons').innerHTML=SEASONS.map(([k,l])=>`<button type="button" class="chip"
 $('rSeasons').addEventListener('click',e=>{const b=e.target.closest('button');if(b){const on=b.classList.contains('on');setSeas(on?'':b.dataset.season)}});
 function setSeas(k){$('rSeasons').querySelectorAll('button').forEach(b=>{const on=b.dataset.season===k;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)})}
 // house supplies, so paper towels never land with the food
-const HOUSE=[['Pet',/\b(dog|cat|puppy|kitten|pet)\b.*\b(food|treats?|litter|toys?|pads?)\b|\blitter\b/],['Laundry',/detergent|\btide\b|laundry pods|fabric softener|dryer sheet|bleach|stain remover|laundry/],
+const H_NOT=/\b(milk|juice|water|eggs?|bread|cereal|yogurt|butter|oatmeal|bars?|drinks?|tea|coffee)\b/;
+const HOUSE=[['Health',{test:t=>/\b(multi-?)?vitamins?\b|supplements?\b|\bprobiotics?\b|\bmagnesium\b|melatonin|\bbiotin\b|(fish|krill|cod liver) oil|\bomega.?3|\bcollagen\b|\bcoq.?10|\bfol(ate|ic acid)\b|elderberry|ashwagandha|\bpre.?natals?\b|metamucil|ibuprofen|\badvil\b|\btylenol\b|acetaminophen|\baspirin\b|\baleve\b|\bmotrin\b|(ny|day)quil|mucinex|\bcough\b|\ballergy\b|benadryl|zyrtec|claritin|\bantacids?\b|\btums\b|pepto|medicines?\b|medications?\b|\bpills?\b|pain reliever|thermometer|first.?aid|neosporin/.test(t)&&!H_NOT.test(t)||/^(iron|zinc|calcium|potassium|turmeric|b-?12|b-?6|d-?3|k-?2)( (pills?|tablets?|capsules?|gummies|supplements?))?$/.test(t)&&t!=='turmeric'}],['Pet',/\b(dog|cat|puppy|kitten|pet)\b.*\b(food|treats?|litter|toys?|pads?)\b|\blitter\b/],['Laundry',/detergent|\btide\b|laundry pods|fabric softener|dryer sheet|bleach|stain remover|laundry/],
  ['Bathroom',/toilet|tissue|kleenex|shampoo|conditioner|body wash|hand soap|bar soap|toothpaste|toothbrush|tooth brush|mouthwash|contact (lens|solution)|^contacts$|hair ?spray|cologne|perfume|sunscreen|floss|deodorant|razor|lotion|cotton|q.?tips?|tampon|^pads$|(maxi|period|sanitary|makeup) pads|band.?aid/],
  ['Kitchen',/paper (towel|plate|cup)|napkin|(trash|garbage|storage|sandwich|freezer|ziplock?|zip.?top|vacuum.?seal(er)?) bag|swiffer|\bmop\b|wd.?40|plastic (cup|fork|spoon|knives)|paper bowl|dish|sponge|\bfoil\b|plastic wrap|parchment|cleaner|wipes|\bsoap\b|batter(y|ies)$|light ?bulb|candle|air freshener|coffee filter/]];
 const houseSec=t=>(HOUSE.find(([,re])=>re.test(String(t).toLowerCase()))||[])[0]||'';
 const secName=s=>s==='Kitchen'?'Kitchen supplies':s;
-$('iSec').innerHTML=SECS.map(s=>`<option value="${s}">${secName(s)}</option>`).join('');
+const secFind=t=>SECL().find(x=>lc(x)===lc(t)||lc(secName(x))===lc(t));
+// makes a section, or finds the one with that name. '' when nothing was typed
+function secAdd(t){const n=String(t||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,30);if(!n)return'';const e=secFind(n);if(e)return e;const v=n[0].toUpperCase()+n.slice(1);setS({secs:[...(S().secs||[]),v]});return v}
+function iSecs(v){$('iSec').innerHTML=SECL().filter(x=>x!=='Grocery'||v==='Grocery').map(x=>`<option value="${esc(x)}">${esc(secName(x))}</option>`).join('')+'<option value="+">+ New section</option>';$('iSec').value=v;$('iNew').style.display='none';$('iNew').value=''}
+$('iSec').addEventListener('change',()=>{const n=$('iSec').value==='+';$('iNew').style.display=n?'':'none';if(n)$('iNew').focus()});
 
 $('fTask').addEventListener('submit',e=>{e.preventDefault();const v=val('tText');if(!v)return;addTask({text:v,due:$('tDue').value||($('tTime').value?TODAY():''),time:$('tTime').value,pri:$('tPri').value});$('tText').value='';$('tTime').value='';$('tPri').value='2';$('tDue').value='';tOpen()});
 // date, time and priority show once you start a to-do
@@ -2538,9 +2553,9 @@ function cLoad(c){cEdit=c.id;$('cText').value=c.name;$('cType').value=c.sched?.t
 let iEdit='';
 function iReset(){iEdit='';$('fInv').reset();$('iTitle').textContent='New item';$('iBox').style.display='none'}
 $('iCancel').addEventListener('click',iReset);
-$('fInv').addEventListener('submit',e=>{e.preventDefault();const n=val('iName');if(!n)return;const old=iEdit&&items.get(iEdit);
-  put({id:iEdit||uid('i'),kind:'inv',name:n.slice(0,80),sec:$('iSec').value,have:Math.max(0,parseInt($('iHave').value)||0),par:Math.max(1,parseInt($('iPar').value)||1),created:old?.created||Date.now()});flash(iEdit?'Item updated.':'Item added.');iReset()});
-function iLoad(v){iEdit=v.id;$('iName').value=v.name;$('iSec').value=v.sec;$('iHave').value=v.have||0;$('iPar').value=v.par||1;$('iTitle').textContent='Edit item';$('iBox').style.display='';$('fInv').scrollIntoView({block:'center'})}
+$('fInv').addEventListener('submit',e=>{e.preventDefault();const n=val('iName');if(!n)return;const old=iEdit&&items.get(iEdit),sc=$('iSec').value==='+'?secAdd(val('iNew')):$('iSec').value;if(!sc){$('iNew').focus();return}
+  put({id:iEdit||uid('i'),kind:'inv',name:n.slice(0,80),sec:sc,have:Math.max(0,parseInt($('iHave').value)||0),par:Math.max(1,parseInt($('iPar').value)||1),created:old?.created||Date.now()});flash(iEdit?'Item updated.':'Item added.');iReset()});
+function iLoad(v){iEdit=v.id;$('iName').value=v.name;iSecs(v.sec);$('iHave').value=v.have||0;$('iPar').value=v.par||1;$('iToKit').style.display=v.have>0?'':'none';$('iTitle').textContent='Edit item';$('iBox').style.display='';$('fInv').scrollIntoView({block:'center'})}
 // errands, goals, shopping
 $('fGoal').addEventListener('submit',e=>{e.preventDefault();const v=val('gText');if(!v)return;put({id:uid('g'),kind:'goal',scope:'week',week:weekKey(),text:v.slice(0,300),done:false,created:Date.now()});$('gText').value=''});
 $('fLong').addEventListener('submit',e=>{e.preventDefault();const v=val('lText');if(!v)return;put({id:uid('g'),kind:'goal',scope:'long',week:'',text:v.slice(0,300),done:false,created:Date.now()});$('lText').value=''});
@@ -2644,7 +2659,7 @@ $('mGro').addEventListener('click',()=>{const {ing,miss,late}=planIngs(mStart(),
 async function sendText(t,name,msg){if(AND&&AND.shareText){AND.shareText(t,name);return}if(navigator.share){try{await navigator.share({title:name,text:t})}catch(e){}return}$(msg).textContent=await copyText(t)?'Copied. Paste it into a message.':"This browser can't share or copy it."}
 function weekText(){const s=mStart(),D=[...Array(7)].map((_,i)=>addDays(s,i)).filter(d=>mOff!==0||d>=TODAY()),P=D.map(d=>{const L=SLOTS.map(([k,l])=>{const t=mealText(d,k);return t?`${l}: ${k==='d'?dinnerShown(d)+(sideOf(d)?' with '+sideOf(d):''):t}`:''}).filter(Boolean);return L.length?`${parse(d).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}${workOn(d)?' (work)':''}\n${L.join('\n')}`:''}).filter(Boolean);
   return P.length?`Meal plan, ${spanTxt([s,addDays(s,6)])}\n\n${P.join('\n\n')}`:''}
-function shopText(){const G=all('grocery').filter(g=>!g.done).sort((a,b)=>SECS.indexOf(a.sec||'Grocery')-SECS.indexOf(b.sec||'Grocery')||a.created-b.created);let last='',o='Shopping list';if(!G.length)return'';for(const g of G){const c=g.sec||'Grocery';if(c!==last)o+=`\n\n${secName(c)}`;last=c;o+=`\n- ${g.text}${g.qty>1?' x '+g.qty:''}`}return o}
+function shopText(){const G=all('grocery').filter(g=>!g.done).sort((a,b)=>secIx(a.sec)-secIx(b.sec)||a.created-b.created);let last='',o='Shopping list';if(!G.length)return'';for(const g of G){const c=g.sec||'Grocery';if(c!==last)o+=`\n\n${secName(c)}`;last=c;o+=`\n- ${g.text}${g.qty>1?' x '+g.qty:''}`}return o}
 $('mSend').addEventListener('click',()=>{const t=weekText();dots(false);if(t)sendText(t,'Meal plan','mMsg');else $('mMsg').textContent='No meals planned this week.'});
 $('grSend').addEventListener('click',()=>{const t=shopText();if(t)sendText(t,'Shopping list','grMsg')});
 let mClearArm=0;
@@ -3009,7 +3024,7 @@ function readFood(x){const name=String(x&&x.name||'').replace(/\s+/g,' ').trim()
   const f={...b,...(own?{name,own}:{}),g:F_GROUPS.some(a=>a[0]===x.g)?x.g:b.g},frozen=at==='freezer',lb=f.lbs&&+x.lb>0?Math.min(50,+x.lb):0;
   return{f,at,frozen,lb,got:/^\d{4}-\d\d-\d\d$/.test(x.got||'')?x.got:'',id:'fd_'+(own?name.toLowerCase():f.key).replace(/[^a-z0-9]+/g,'-').slice(0,50)+(frozen?'_f':f.lbs?'_'+(x.got||'0'):'')}}
 function openHouse(L,M){const N=(v,lo,d)=>Number.isFinite(+v)&&v!==null&&v!==''?Math.max(lo,Math.min(99,Math.round(+v))):d,seen=new Map(),fd=new Map();
-  L.slice(0,300).forEach(x=>{const name=String(x&&x.name||'').replace(/\s+/g,' ').trim().slice(0,80);if(name)seen.set(name.toLowerCase(),{name,sec:SECS.includes(x.sec)&&x.sec!=='Grocery'?x.sec:houseSec(name)||'Kitchen',have:N(x.have,0,1),par:N(x.par,1,1)})});
+  L.slice(0,300).forEach(x=>{const name=String(x&&x.name||'').replace(/\s+/g,' ').trim().slice(0,80);if(name)seen.set(name.toLowerCase(),{name,sec:SECL().includes(x.sec)&&x.sec!=='Grocery'?x.sec:houseSec(name)||'Kitchen',have:N(x.have,0,1),par:N(x.par,1,1)})});
   M.slice(0,400).forEach(x=>{const f=readFood(x);if(f)fd.set(f.id,f)});
   const A=[...seen.values()],B=[...fd.values()];if(B.length&&!A.length)show('kitchen');else{show('home');setTab('home:inv')}
   if(!A.length&&!B.length){flash('There were no items in that file.');return}ks={t:'house',L:A,M:B};renderKs()}
@@ -3020,7 +3035,7 @@ function addHouse(L,M){let n=0,u=0;L.forEach(x=>{const old=houseOld(x);if(old){i
   saveLocal();render();renderKitchen();return n||u?[n?`${plural(n,'item')} added`:'',u?`${u} updated`:''].filter(Boolean).join(', ')+'.':'Everything was already there.'}
 /* ----- Paste a list: sorted right here on the phone, always shown before anything is saved ----- */
 const L_PLACE=[['freezer',/^(deep |chest )?freezer$|^frozen( foods?| stuff| items?)?$/],['fridge',/^(re)?frid?ge(rator)?$|^refrigerated$/],['pantry',/^(pantry|cupboards?|cabinets?|shelf|shelves|dry goods|pantry (items|staples))$/],
-  ['Bathroom',/^bath ?rooms?( closet)?$|^toiletries$/],['Laundry',/^laundry( area| room)?$/],['Pet',/^pets?( stuff| supplies)?$/],['House',/^(house ?hold|house|home|cleaning|paper goods)( items| supplies| stuff| inventory)?$/],['any',/^(kitchen|food|groceries|grocery list|inventory|what i have|things i have|my list)( inventory| list| items| stuff)?$/]];
+  ['Bathroom',/^bath ?rooms?( closet)?$|^toiletries$/],['Laundry',/^laundry( area| room)?$/],['Pet',/^pets?( stuff| supplies)?$/],['Health',/^(health|medicine cabinet|first aid|(vitamins|supplements|medicines?|meds)(:| (and|&) \w+))$/],['House',/^(house ?hold|house|home|cleaning|paper goods)( items| supplies| stuff| inventory)?$/],['any',/^(kitchen|food|groceries|grocery list|inventory|what i have|things i have|my list)( inventory| list| items| stuff)?$/]];
 const placeOf=t=>(L_PLACE.find(([,re])=>re.test(t))||[])[0]||'';
 const L_CAT=/^(pastas?|rice|grains?|cans?|canned|jars?|jarred|broths?|condiments?|oils?|vinegars?|sauces?|dressings?|baking|snacks?|toppings?|spices?|seasonings?|dairy|cheeses?|eggs?|meats?|proteins?|seafood|fish|deli|produce|vegetables?|veggies|fruits?|drinks?|beverages?|breads?|breakfast|other|misc|miscellaneous|goods|dry|items?|foods?|stuff|supplies)$/,
   L_PURE=/^(grains?|cans|canned|jars|jarred|condiments?|baking|snacks|toppings?|spices|seasonings|dairy|meats|proteins?|seafood|produce|vegetables|veggies|fruits?|drinks|beverages|breads|other|misc|miscellaneous|goods)$/;
@@ -3046,7 +3061,9 @@ function listItem(t){let x=t.replace(/^[\s•*·▪◦●○☐☑✓✔□➢>�
   if(tail&&tail.index>1&&(tail[2]?L_UNIT.test(tail[2]):/[-–—:x×]\s*\d/i.test(tail[0]))){name=name.slice(0,tail.index);const q=numAt(tail[1]+' ');line=tail[1]+' '+(tail[2]||'')+' '+name;if(!n&&q&&!/^(oz|ounce|lb|pound|g|cup|gal)/i.test(tail[2]||''))n=q.q}
   name=name.replace(/\s+/g,' ').replace(/[\s,:;–—-]+$/,'').replace(/^half ?(&|n) ?half/i,'half and half').trim();if(name.length>4&&name===name.toUpperCase())name=name.toLowerCase();
   if(!/[a-z]/i.test(name)||!name.replace(DESC,'').trim())return null;name=(name[0].toUpperCase()+name.slice(1)).slice(0,60);return{name,n,can,line}}
-function sortItem(o,at){let {name,n,can,line}=o;const low=name.toLowerCase(),sec=['Bathroom','Laundry','Pet'].includes(at)?at:'';let hs=sec||(at==='House'?houseSec(name)||'Kitchen':houseSec(name));
+function sortItem(o,at,home,food){let {name,n,can,line}=o;const low=name.toLowerCase(),sec=at&&at!=='Kitchen'&&SECL().includes(at)?at:'';
+  if(home){const h=sec||houseSec(name);return{name,to:'house',sec:h||'Kitchen',ask:!h,have:n?Math.max(1,Math.min(99,Math.round(n))):0}}
+  let hs=food?'':sec||(at==='House'?houseSec(name)||'Kitchen':houseSec(name));
   const fz=at==='freezer'||/^frozen\b/i.test(name);if(!sec&&at!=='House'&&hs&&fz&&!/bag|foil|paper/i.test(low))hs='';
   if(hs)return{name,to:'house',sec:hs,have:n?Math.max(1,Math.min(99,Math.round(n))):0};
   const meal=at==='freezer'&&!!recipeByName(name);if(meal)return{name:recipeByName(name).name,to:'freezer',meal:true,n:Math.max(1,Math.min(20,Math.round(n)||1))};
@@ -3055,17 +3072,17 @@ function sortItem(o,at){let {name,n,can,line}=o;const low=name.toLowerCase(),sec
   let to=['freezer','fridge','pantry'].includes(at)?at:'',ask=false;if(!to){const hit=(L_AT.find(([,re])=>re.test(low))||[])[0];to=fz?'freezer':known?(f.g==='pantry'?'pantry':'fridge'):hit||'pantry';ask=!known&&!hit&&!fz}
   const g=known?f.g:/cheese|cream(?!\w)|\bmilk|yogurt/.test(low)&&!/ice cream|sauce|mix/.test(low)?'dairy':/sausage|chicken|beef|turkey|pork|fish|steak/.test(low)&&!/broth|gravy|soup|jerky|sauce|stock/.test(low)?'meat':/noodle|soup|beans?\b|rice|pasta|shells?|orzo|ramen|mix|flour|baking|starch|gravy|broth/.test(low)?'pantry':'other';
   const x=known&&f.lbs?lbOf(line,f):0,lb=x?Math.max(.5,Math.round(x*2)/2):0;return{name,as,to,g,ask,lb,est:!!lb&&!/\b(lbs?|pounds?|oz|ounces?)\b/i.test(line)}}
-function readList(text){const out=[];let at='',prevBlank=true;
+function readList(text,home){const out=[];let at='',prevBlank=true;
   const lines=String(text).slice(0,20000).replace(/\r/g,'').replace(/[“”]/g,'"').replace(/’/g,"'").replace(/(\w+)\.\s+(?=[A-Z])/g,(m,w)=>/^(dr|st|mr|mrs|ms|\d+)$/i.test(w)?m:w+'\n').split('\n');
   const put=(t,p)=>{for(let c of commaSplit(t)){c=c.trim();if(!c)continue;
       const a=c.split(/\s+(?:and|&)\s+/i),parts=a.length>1&&!L_KEEP.test(c)&&!OWN.test(c.toLowerCase())&&a.every((y,j)=>{const i=listItem(y);return i&&(listFood(i.name)||(j>0&&/^(a|an|some|\d+|one|two|three|four|five|six)\s/i.test(y)))})?a:[c];
-      for(const y of parts){const i=listItem(y);if(i&&out.length<300)out.push({...sortItem(i,p),words:i.name.split(' ').length})}}};
+      for(const y of parts){const i=listItem(y);if(i&&out.length<300)out.push({...sortItem(i,p,home),words:i.name.split(' ').length})}}};
   for(const raw of lines){let t=raw.trim();if(!t){prevBlank=true;continue}
     const bare=t.replace(/^[#*_\s=-]+|[#*_\s=-]+$/g,''),h=bare.replace(/:$/,'').toLowerCase().replace(/^(in )?(the |my |our )/,'').trim(),colon=/:$/.test(bare),blank=prevBlank;prevBlank=false;
-    const pl=placeOf(h);if(pl){at=pl==='any'?'':pl;continue}
+    const own=(S().secs||[]).find(x=>lc(x)===h),pl=own&&(colon||blank)?own:placeOf(h)||placeOf(colon?h+':':h);if(pl){at=pl==='any'?'':pl;continue}
     const W=h.split(/[\s,&\/]+|\band\b/).filter(x=>x&&x!=='and');if(W.length&&W.every(w=>L_CAT.test(w))&&(W.length===1||colon||/[,&\/]|\band\b|\b(goods|items|foods?|stuff|supplies)$/.test(h))&&(colon||W.some(w=>L_PURE.test(w))||(blank&&W.length>1)))continue;
     if(colon&&W.length<5&&!listFood(h))continue;
-    const m=t.match(/^[#*\s]*([A-Za-z ]{3,24})\s*(?::|\s[-–—])\s*(.+)$/);if(m){const p=placeOf(m[1].trim().toLowerCase().replace(/^(in )?(the |my |our )/,''));if(p){at='';put(m[2],p==='any'?'':p);continue}
+    const m=t.match(/^[#*\s]*([A-Za-z ]{3,24})\s*(?::|\s[-–—])\s*(.+)$/);if(m){const h1=m[1].trim().toLowerCase().replace(/^(in )?(the |my |our )/,''),p=(S().secs||[]).find(x=>lc(x)===h1)||placeOf(h1)||placeOf(h1+':');if(p){at='';put(m[2],p==='any'?'':p);continue}
       if(m[1].trim().toLowerCase().split(/\s+/).every(w=>L_CAT.test(w)&&L_PURE.test(w))){put(m[2],at);continue}}
     // spoken: "in the fridge I have milk and eggs", "chicken and peas in the freezer"
     const lead=x=>x.replace(/^[\s,]*(?:(?:so|ok|okay|um|uh|well|also|and|then|plus)\b[\s,]*)*/i,'').replace(/^(?:are|is|has|i|we|i've|we've|there's|there)\b(?:\s+(?:are|is|also|have|has|got))*[\s,:]*/i,'');
@@ -3078,24 +3095,31 @@ function readList(text){const out=[];let at='',prevBlank=true;
   return [...by.values()]}
 let pasteKeep='';
 function openPaste(from){ks={t:'paste',from,text:pasteKeep,err:''};renderKs()}
-function sortSheet(){const G=[['fridge','Fridge'],['freezer','Freezer'],['pantry','Pantry'],['house','House inventory']],R=ks.R,row=(r,i)=>{const f=r.to!=='house'&&!r.meal?readFood({...r,at:r.to}).f:null,on=ks.i===i,need=f&&f.lbs&&!r.lb;
-    const meta=r.to==='house'?`have ${r.have||1}`:r.meal?plural(r.n,'dinner'):f.lbs&&r.lb?(r.est?'about ':'')+lbTxt(r.lb):'';
+// chips to pick a House section, with + New section
+function secChips(cur){return `<div class="chips wrap" style="margin:0 0 10px;padding:0">${SECL().filter(x=>x!=='Grocery'||cur===x).map(x=>`<button type="button" class="chip ${x===cur?'on':''}" data-ks="sec:${esc(x)}" aria-pressed="${x===cur}">${esc(secName(x))}</button>`).join('')}<button type="button" class="chip" data-ks="secnew" aria-expanded="${!!ks.nw}">+ New section</button></div>${ks.nw?`<div class="add" style="margin:0 0 12px"><input type="text" id="ksNew" maxlength="30" placeholder="Name it, like Garage" aria-label="New section name" autocomplete="off"><button type="button" class="btn" data-ks="secadd">Add</button></div>`:''}`}
+// answers for those chips; set(name) saves the pick
+function secPick(k,set,draw){if(k==='secnew'){ks.nw=!ks.nw;draw();if(ks.nw)$('ksNew').focus();return true}
+  if(k==='secadd'){const v=secAdd($('ksNew').value);if(!v){$('ksNew').focus();return true}ks.nw=false;set(v);draw();return true}
+  if(k.startsWith('sec:')){ks.nw=false;set(k.slice(4));draw();return true}return false}
+function sortSheet(){const home=ks.from==='house',G=[['fridge','Fridge'],['freezer','Freezer'],['pantry','Pantry'],['house','House inventory']],R=ks.R,row=(r,i)=>{const f=r.to!=='house'&&!r.meal?readFood({...r,at:r.to}).f:null,on=ks.i===i,need=f&&f.lbs&&!r.lb;
+    const meta=r.to==='house'?`${home?'':secName(r.sec)+' · '}have ${r.have||1}`:r.meal?plural(r.n,'dinner'):f.lbs&&r.lb?(r.est?'about ':'')+lbTxt(r.lb):'';
     return `<div style="border-bottom:1px solid var(--line)"><button class="rowbtn" data-ks="row:${i}" aria-expanded="${on}" style="display:flex;width:100%;min-height:46px;align-items:center;justify-content:space-between;gap:10px"><span style="font-size:16px;overflow-wrap:anywhere">${esc(r.name)}</span>${need?'<span class="pill amb" style="margin:0;flex:none">How much?</span>':`<span class="meta" style="flex:none">${esc(meta)}</span>`}</button>
-    ${on?`<div style="padding:0 0 12px">${f&&f.lbs?`<div class="ksr" style="margin:0"><span>How much?</span>${stepper(r.lb||null,'rlb')}</div>`:''}${r.to==='house'?`<div class="ksr" style="margin:0"><span>How many?</span><span class="stp"><button type="button" data-ks="rhave-" aria-label="One less">−</button><b>${r.have||1}</b><button type="button" data-ks="rhave+" aria-label="One more">+</button></span></div>`:''}<div class="lbl" style="margin:4px 0 6px">Where does it go?</div><div class="chips">${G.map(([k,l])=>`<button class="chip ${r.to===k?'on':''}" data-ks="rto:${k}" aria-pressed="${r.to===k}">${k==='house'?'House':l}</button>`).join('')}</div><button class="btn2 full" data-ks="rdel">Take it off the list</button></div>`:''}</div>`};
+    ${on?`<div style="padding:0 0 12px">${f&&f.lbs?`<div class="ksr" style="margin:0"><span>How much?</span>${stepper(r.lb||null,'rlb')}</div>`:''}${r.to==='house'?`<div class="ksr" style="margin:0"><span>How many?</span><span class="stp"><button type="button" data-ks="rhave-" aria-label="One less">−</button><b>${r.have||1}</b><button type="button" data-ks="rhave+" aria-label="One more">+</button></span></div>`:''}${home?'':`<div class="lbl" style="margin:4px 0 6px">Where does it go?</div><div class="chips">${G.map(([k,l])=>`<button class="chip ${r.to===k?'on':''}" data-ks="rto:${k}" aria-pressed="${r.to===k}">${k==='house'?'House':l}</button>`).join('')}</div>`}${r.to==='house'?`<div class="lbl" style="margin:4px 0 6px">Which section?</div>${secChips(r.sec)}`:''}<button class="btn2 full" data-ks="rdel">Take it off the list</button></div>`:''}</div>`};
   const sec=(l,A,sub)=>A.length?`<div class="secH" style="border:0;padding-top:14px">${l} (${A.length})</div>${sub?`<p class="meta" style="margin:0 0 4px">${sub}</p>`:''}${A.map(([r,i])=>row(r,i)).join('')}`:'',E=R.map((r,i)=>[r,i]);
-  return `<h3>Does this look right?</h3><p class="meta" style="margin:4px 0 12px">Tap anything to change it. Nothing is saved until you add it.</p><button class="btn full" data-ks="addlist" ${R.length?'':'disabled'}>Add ${plural(R.length,'thing')}</button><button class="btn2 full" data-ks="repaste" style="margin-top:10px">Back to my list</button>
-  ${sec('Check these',E.filter(([r])=>r.ask),"I'm not sure where these go. I put them in Pantry.")}${G.map(([k,l])=>sec(l,E.filter(([r])=>r.to===k&&!r.ask))).join('')}${R.length>8?`<button class="btn full" data-ks="addlist" style="margin-top:16px">Add ${plural(R.length,'thing')}</button>`:''}`}
+  return `<h3>Does this look right?</h3><p class="meta" style="margin:4px 0 12px">Tap anything to change it. Nothing is saved until you add it.${home?' Everything here goes in House inventory.':''}</p><button class="btn full" data-ks="addlist" ${R.length?'':'disabled'}>Add ${plural(R.length,'thing')}</button><button class="btn2 full" data-ks="repaste" style="margin-top:10px">Back to my list</button>
+  ${sec('Check these',E.filter(([r])=>r.ask),home?"I'm not sure which section these go in. I put them in Kitchen supplies.":"I'm not sure where these go. I put them in Pantry.")}${home?SECL().map(c=>sec(secName(c),E.filter(([r])=>r.sec===c&&!r.ask))).join(''):G.map(([k,l])=>sec(l,E.filter(([r])=>r.to===k&&!r.ask))).join('')}${R.length>8?`<button class="btn full" data-ks="addlist" style="margin-top:16px">Add ${plural(R.length,'thing')}</button>`:''}`}
 function sortClick(k){const r=ks.R&&ks.R[ks.i];
-  if(k==='sortit'){const R=readList(ks.text);pasteKeep=ks.text;if(!R.length||(R.length===1&&R[0].words>7)){ks.err=R.length?'Put each thing on its own line, or a comma between them. Then try again.':"I couldn't find anything in that. Put each thing on its own line.";renderKs();return}ks={t:'sort',from:ks.from,R,i:-1};renderKs();return}
+  if(k==='sortit'){const R=readList(ks.text,ks.from==='house');pasteKeep=ks.text;if(!R.length||(R.length===1&&R[0].words>7)){ks.err=R.length?'Put each thing on its own line, or a comma between them. Then try again.':"I couldn't find anything in that. Put each thing on its own line.";renderKs();return}ks={t:'sort',from:ks.from,R,i:-1};renderKs();return}
   if(k==='repaste'){openPaste(ks.from);return}
-  if(k==='addlist'){const from=ks.from,A=ks.R,L=[],M=[];let n=0;A.forEach(x=>{if(x.to==='house'){const o={name:x.name,sec:x.sec||houseSec(x.name)||'Kitchen'},old=houseOld(o);L.push(old?{...o,sec:old.sec,have:x.have||old.have,par:old.par}:{...o,have:x.have||1,par:1})}
+  if(k==='addlist'){const from=ks.from,A=ks.R,L=[],M=[];let n=0;A.forEach(x=>{if(x.to==='house'){const o={name:x.name,sec:x.sec||houseSec(x.name)||'Kitchen'},old=houseOld(o);L.push(old?{...o,sec:x.picked?o.sec:old.sec,have:x.have||old.have,par:old.par}:{...o,have:x.have||1,par:1})}
       else if(x.meal){if(!all('frzm').some(f=>f.name.toLowerCase()===x.name.toLowerCase()&&frzN(f))){frzAdd(x.name,x.n);n++}}else M.push(readFood({...x,at:x.to}))});
     const uniq=[...new Map(M.map(x=>[x.id,x])).values()];pasteKeep='';closeKs();const t=addHouse(L,uniq);if(n&&!kitOn())setKit({on:true,hide:false});if(uniq.length||n)show('kitchen');else{show('home');setTab('home:inv')}
     const msg=n?(t.startsWith('Every')?'':t+' ')+`${plural(n,'meal')} added to Freezer.`:t;saveLocal();render();renderKitchen();flash(msg);return}
-  if(k.startsWith('row:')){const i=+k.slice(4);ks.i=ks.i===i?-1:i}
+  if(r&&secPick(k,v=>{r.sec=v;r.ask=false;r.picked=true},renderKs))return;
+  if(k.startsWith('row:')){ks.nw=false;const i=+k.slice(4);ks.i=ks.i===i?-1:i}
   else if(!r)return;
   else if(k==='rdel'){ks.R.splice(ks.i,1);ks.i=-1}
-  else if(k.startsWith('rto:')){const to=k.slice(4);r.to=to;r.ask=false;if(r.meal&&to!=='freezer')r.meal=false;if(to==='house'){r.sec=r.sec||houseSec(r.name)||'Kitchen'}}
+  else if(k.startsWith('rto:')){const to=k.slice(4);r.to=to;r.ask=false;if(r.meal&&to!=='freezer')r.meal=false;if(to==='house'){r.sec=r.sec||houseSec(r.name)||'Kitchen'}ks.nw=false}
   else if(/^rlb/.test(k)){r.est=false;r.lb=Math.max(.5,Math.min(50,(r.lb||.5)+(k.endsWith('+')?.5:-.5)))}
   else if(/^rhave/.test(k))r.have=Math.max(1,Math.min(99,(r.have||1)+(k.endsWith('+')?1:-1)));
   renderKs()}
@@ -3173,7 +3197,7 @@ const READY=['Eggs','Milk','Butter','Shredded cheese','Onions','Garlic','Potatoe
 const lbTxt=n=>fmtQ(n)+' lb';
 const cleanFood=t=>{let s=String(t).toLowerCase().replace(/\([^)]*\)/g,' ').replace(/\b(boneless|skinless|bone.in|skin.on|lean|extra|raw|large|small|medium|fresh)\b,?/g,' ').replace(/\s+/g,' ').trim();return s};
 // foods whose name holds another food's name ("apple cider vinegar" isn't apples): never matched to the list above
-const OWN=/\bvinegar\b|garlic oil|\bgravy\b|(corn ?bread|muffin|cake|pancake|brownie) mix|fried onions|hot pockets?|pizza rolls?|\w*chips\b|jerky|frozen chicken (?:strip|tender|finger|nugget)|frozen (?:fries|vegetables|pizza)|corn dogs?|ramen|mac(?:aroni)? (?:and|&) cheese|cheese (sauce|dip)|\bqueso\b|\bfeta\b|(blue|goat) cheese|pasta salad|chocolate milk|rice.a.roni|apple (juice|cider|sauce)|applesauce|^(?!.*(cream of|condensed)).*\bsoup\b/;
+const OWN=/\bvinegar\b|(fish|krill|cod liver) oil|garlic oil|\bgravy\b|(corn ?bread|muffin|cake|pancake|brownie) mix|fried onions|hot pockets?|pizza rolls?|\w*chips\b|jerky|frozen chicken (?:strip|tender|finger|nugget)|frozen (?:fries|vegetables|pizza)|corn dogs?|ramen|mac(?:aroni)? (?:and|&) cheese|cheese (sauce|dip)|\bqueso\b|\bfeta\b|(blue|goat) cheese|pasta salad|chocolate milk|rice.a.roni|apple (juice|cider|sauce)|applesauce|^(?!.*(cream of|condensed)).*\bsoup\b/;
 const noCan=x=>{const y=x.replace(/^((large|small) )?cans? (of )?(?=\w)/i,'');return y[0]?y[0].toUpperCase()+y.slice(1):x};
 const ownFood=(p,t)=>({key:noCan(p.key).toLowerCase(),name:noCan(p.base).slice(0,60),g:'other',days:0,lbs:false,each:0,fz:/^frozen /.test(t)});
 function foodOf(text){
@@ -3268,7 +3292,7 @@ function renderKitchen(){
   $('kitTurn').style.display=!on&&!offer?'':'none';
   const cold=F.filter(f=>f.frozen),fresh=F.filter(f=>daysLeft(f)<=7).sort((a,b)=>daysLeft(a)-daysLeft(b)),rest=F.filter(f=>!f.frozen&&!fresh.includes(f)).sort((a,b)=>a.name.localeCompare(b.name));
   $('kitUseBox').style.display=fresh.length?'':'none';$('lUse').innerHTML=fresh.map(foodRow).join('');
-  $('kitAlsoBox').style.display=on&&rest.length?'':'none';$('lAlso').innerHTML=rest.length<16?rest.map(foodRow).join(''):F_GROUPS.map(([g,l])=>{const A=rest.filter(f=>f.g===g);return A.length?`<div class="secH">${l}</div>${A.map(foodRow).join('')}`:''}).join('');
+  $('kitMany').style.display=on&&F.length?'':'none';$('kitAlsoBox').style.display=on&&rest.length?'':'none';$('lAlso').innerHTML=rest.length<16?rest.map(foodRow).join(''):F_GROUPS.map(([g,l])=>{const A=rest.filter(f=>f.g===g);return A.length?`<div class="secH">${l}</div>${A.map(foodRow).join('')}`:''}).join('');
   $('lFreezer').innerHTML=(on?cold.map(foodRow).join(''):'')+list(freezer(),f=>{const B=frzB(f),n=frzN(f),p=frzPlanned(f.id),by=bestBy(f,B[0]);
     return `<div class="row"><button class="rowbtn" data-zedit="${esc(f.id)}" aria-label="Change ${esc(f.name)}"><div class="txt"><b>${esc(f.name)}</b>${diffDays(TODAY(),by)<0?' <span class="pill amb">Past best-by</span>':''}<div class="meta">${plural(n,'dinner')}, cooked${p?` · ${p} planned`:''}</div></div></button><span class="pill ice" style="margin:0">${SNOW}Frozen</span><button class="btn2 small" data-frz="${esc(f.id)}" data-d="-1" aria-label="Used one ${esc(f.name)}">Used</button></div>`},on&&cold.length?'':'Nothing frozen yet.');
   $('kBasics').innerHTML=BASICS.map(b=>{const out=kitOut().includes(b);return `<button class="chip ${out?'':'on'}" data-basic="${b}" aria-pressed="${!out}">${out?b+': out':'✓ '+b}</button>`}).join('')}
@@ -3278,55 +3302,95 @@ function closeKs(){ks=null;$('kitSheet').innerHTML=''}
 const sheet=(label,h)=>`<div class="dim" data-ks="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="${esc(label)}">${h}</div>`;
 const from0=()=>ks&&ks.from||'kitchen';
 const DEST={kitchen:'Kitchen',freezer:'Freezer',house:'House inventory'};
-function openKitAdd(from){ks={t:'add',from,text:'',lb:1,dest:'',have:1,par:1,pick:false};renderKs();$('ksText').focus()}
+function openKitAdd(from){ks={t:'add',from,text:'',lb:1,dest:'',sec:'',have:1,par:1,pick:false};renderKs();$('ksText').focus()}
+const addSec=t=>ks.sec||houseSec(t)||'Kitchen';
 // where a typed thing goes: the word decides, and unknown words stay on the page you're on
-function destOf(t){if(ks.dest)return ks.dest;if(!t.trim())return ks.from;if(houseSec(t))return'house';const f=foodOf(t);if(ks.from==='freezer')return'freezer';if(FOODS.includes(f))return'kitchen';return ks.from}
+function destOf(t){if(ks.from==='house')return'house';if(ks.dest)return ks.dest;if(!t.trim())return ks.from;if(houseSec(t))return'house';const f=foodOf(t);if(ks.from==='freezer')return'freezer';if(FOODS.includes(f))return'kitchen';return ks.from}
 const isMealName=t=>{const r=recipeByName(t);return !!r||!FOODS.includes(foodOf(t))};
 function ksAddBody(){const t=ks.text,d=destOf(t),f=t.trim()?foodOf(t):null,cooked=d==='freezer'&&t.trim()&&(ks.cooked??isMealName(t));
   return `${f&&f.lbs&&d!=='house'&&!cooked?`<div class="ksr"><span>How much?</span>${stepper(ks.lb,'lb')}</div>`:''}
   ${d==='house'?`<div class="ksr"><span>How many do you have?</span><span class="stp"><button type="button" data-ks="have-" aria-label="One less">−</button><b>${ks.have}</b><button type="button" data-ks="have+" aria-label="One more">+</button></span></div><div class="ksr"><span>Keep at least</span><span class="stp"><button type="button" data-ks="par-" aria-label="One less">−</button><b>${ks.par}</b><button type="button" data-ks="par+" aria-label="One more">+</button></span></div>`:''}
   ${d==='freezer'&&t.trim()?`<div class="chips" style="margin:12px 0 0"><button type="button" class="chip ${cooked?'on':''}" data-ks="cooked" aria-pressed="${!!cooked}">A meal I cooked</button><button type="button" class="chip ${cooked?'':'on'}" data-ks="raw" aria-pressed="${!cooked}">Food to cook with</button></div>`:''}
-  <div class="ksr"><span>Goes in <b>${DEST[d]}</b></span><button type="button" class="lnk" data-ks="pick">Change</button></div>
-  ${ks.pick?`<div class="chips">${Object.entries(DEST).map(([k,l])=>`<button type="button" class="chip ${k===d?'on':''}" data-ks="to:${k}" aria-pressed="${k===d}">${l}</button>`).join('')}</div>`:''}`}
+  <div class="ksr"><span>Goes in <b>${DEST[d]}${d==='house'&&t.trim()?': '+esc(secName(addSec(t))):''}</b></span><button type="button" class="lnk" data-ks="pick">Change</button></div>
+  ${ks.pick&&d==='house'?secChips(addSec(t)):''}${ks.pick&&ks.from!=='house'?`<div class="chips">${Object.entries(DEST).map(([k,l])=>`<button type="button" class="chip ${k===d?'on':''}" data-ks="to:${k}" aria-pressed="${k===d}">${l}</button>`).join('')}</div>`:''}`}
 const ksBy=f=>{const s=shelf({...f,got:ks.got,op:ks.op});return s?`Use by <b>${esc(nice(s))}</b>. If the package says sooner, go by that.`:''};
 function renderKs(){
   if(!ks){closeKs();return}let h='';
-  if(ks.t==='add')h=`<h3>What do you have?</h3><p class="meta" style="margin:4px 0 12px">Add something you have at home.</p><form id="fKs"><input class="f" type="text" id="ksText" maxlength="80" autocomplete="off" aria-label="What you have" placeholder="Like chicken breast" value="${esc(ks.text)}"><div id="ksBody">${ksAddBody()}</div><button class="btn full" style="margin-top:12px">Add</button>${ks.from==='house'?'':'<button type="button" class="btn2 full" data-ks="list" style="margin-top:10px">Tap from a list instead</button>'}<button type="button" class="btn2 full" data-paste="${from0()}" style="margin-top:10px">Paste a list</button><button type="button" class="btn2 full" data-ks="close" style="margin-top:10px">Close</button></form>`;
+  if(ks.t==='add')h=`<h3>What do you have?</h3><p class="meta" style="margin:4px 0 12px">${ks.from==='house'?'This goes in House inventory. For food, use Meals, then Kitchen.':'Add something you have at home.'}</p><form id="fKs"><input class="f" type="text" id="ksText" maxlength="80" autocomplete="off" aria-label="What you have" placeholder="${ks.from==='house'?'Like dish soap':'Like chicken breast'}" value="${esc(ks.text)}"><div id="ksBody">${ksAddBody()}</div><button class="btn full" style="margin-top:12px">Add</button>${ks.from==='house'?'':'<button type="button" class="btn2 full" data-ks="list" style="margin-top:10px">Tap from a list instead</button>'}<button type="button" class="btn2 full" data-paste="${from0()}" style="margin-top:10px">Paste a list</button><button type="button" class="btn2 full" data-ks="close" style="margin-top:10px">Close</button></form>`;
   else if(ks.t==='left'){const f=items.get(ks.id);if(!f){closeKs();return}h=`<h3>How much ${esc(f.name.toLowerCase())} is left?</h3><div class="ksr" style="justify-content:center">${stepper(ks.lb,'lb')}</div><div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1" data-ks="saveleft">Save</button><button class="btn2" style="flex:1" data-ks="gone">All gone</button></div>`}
   else if(ks.t==='edit'){const f=items.get(ks.id);if(!f){closeKs();return}
     h=`<h3>${esc(f.name)}</h3>${f.lbs?`<div class="ksr"><span>How much?</span>${stepper(ks.lb,'lb')}</div>`:''}${f.frozen?'':`<div class="ksr"><label for="ksGot">Bought on</label><input type="date" class="sel" id="ksGot" max="${TODAY()}" value="${esc(ks.got)}"></div>${!f.lbs&&keepOf(f)[1]&&f.g!=='pantry'?`<div class="ksr"><label for="ksOp">Opened on</label><input type="date" class="sel" id="ksOp" max="${TODAY()}" value="${esc(ks.op||'')}"></div>`:''}<p class="note" id="ksBy">${ksBy(f)}</p>`}
-    <button class="btn full" data-ks="saveedit" style="margin-top:12px">Save</button><button class="btn2 full" data-ks="move" style="margin-top:10px">${f.frozen?'Thawed: move to the fridge':SNOW+'Move to the freezer'}</button><button class="btn2 full" data-ks="remove" style="margin-top:10px">Take it off</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`}
+    <button class="btn full" data-ks="saveedit" style="margin-top:12px">Save</button><button class="btn2 full" data-ks="move" style="margin-top:10px">${f.frozen?'Thawed: move to the fridge':SNOW+'Move to the freezer'}</button><button class="btn2 full" data-ks="tohouse" style="margin-top:10px">Move to House inventory</button><button class="btn2 full" data-ks="remove" style="margin-top:10px">Take it off</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`}
   else if(ks.t==='meal'){const f=items.get(ks.id);if(!f||!frzN(f)){closeKs();return}const o=frzB(f)[0];
     h=`<h3>${esc(f.name)}</h3><p class="meta" style="margin:4px 0">Oldest frozen ${esc(nice(o.d))}, best by ${esc(nice(bestBy(f,o)))}. One is dinner for everyone you cook for.</p><div class="ksr"><span>How many?</span><span class="stp"><button data-frz="${esc(f.id)}" data-d="-1" aria-label="One less">−</button><b>${frzN(f)}</b><button data-frz="${esc(f.id)}" data-d="1" aria-label="One more">+</button></span></div>
     <div class="ksr"><label for="ksMo">Best within</label><select class="sel" id="ksMo" data-frzmo="${esc(f.id)}">${[1,2,3,4,6,9,12].map(m=>`<option value="${m}" ${(f.months||FRZ_MONTHS)===m?'selected':''}>${plural(m,'month')}</option>`).join('')}</select></div><p class="note">Best-by dates are about taste. Food kept frozen solid stays safe longer.</p><button class="btn full" data-ks="close">Done</button>`}
-  else if(ks.t==='paste')h=`<h3>Paste a list</h3><p class="meta" style="margin:4px 0 10px">Copy it from your notes or a text, then paste it here. You can also tap the microphone on your keyboard and say it. Put each thing on its own line, or a comma between them.</p><textarea class="f" id="ksPaste" rows="9" maxlength="20000" aria-label="Your list" placeholder="2 lb ground beef&#10;Eggs&#10;Frozen peas&#10;Paper towels">${esc(ks.text)}</textarea>${ks.err?`<p class="msg" role="alert">${esc(ks.err)}</p>`:''}<button class="btn full" data-ks="sortit" style="margin-top:12px">Sort my list</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button><p class="note">Your list is sorted on this ${AND?'phone':'device'}. The app doesn't send it anywhere.</p>`;
+  else if(ks.t==='paste')h=`<h3>Paste a list</h3><p class="meta" style="margin:4px 0 10px">Copy it from your notes or a text, then paste it here. You can also tap the microphone on your keyboard and say it. Put each thing on its own line, or a comma between them.${ks.from==='house'?' Everything goes in House inventory. For food, use Meals, then Kitchen.':''}</p><textarea class="f" id="ksPaste" rows="9" maxlength="20000" aria-label="Your list" placeholder="${ks.from==='house'?'Paper towels&#10;Vitamin D&#10;Dog food':'2 lb ground beef&#10;Eggs&#10;Frozen peas'}">${esc(ks.text)}</textarea>${ks.err?`<p class="msg" role="alert">${esc(ks.err)}</p>`:''}<button class="btn full" data-ks="sortit" style="margin-top:12px">Sort my list</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button><p class="note">Your list is sorted on this ${AND?'phone':'device'}. The app doesn't send it anywhere.</p>`;
   else if(ks.t==='sort')h=sortSheet();
+  else if(ks.t==='many')h=manySheet();
+  else if(ks.t==='sec')h=secSheet();
   else if(ks.t==='house'){const T=ks.L.length+ks.M.length,old=ks.L.filter(houseOld).length+ks.M.filter(x=>items.has(x.id)).length,ln=(a,b)=>`<div class="ksr" style="min-height:34px;margin:0"><span>${esc(a)}</span><span class="meta">${esc(b)}</span></div>`;
     h=`<h3>${ks.M.length&&ks.L.length?'Add to Kitchen and House?':ks.M.length?'Add to Kitchen?':'Add to House inventory?'}</h3><p class="meta" style="margin:4px 0 8px">${T>old?plural(T-old,'new item'):'No new items'}${old?`. ${old} already there, and will be set to these amounts`:''}. Nothing else changes.</p>
     <button class="btn full" data-ks="addhouse">Add these</button><button class="btn2 full" data-ks="close" style="margin:10px 0 6px">Cancel</button>
     ${FOOD_AT.map(([k,l])=>{const A=ks.M.filter(x=>x.at===k);return A.length?`<div class="secH">${l} (${A.length})</div>${A.map(x=>ln(x.f.name,x.f.lbs?x.lb?lbTxt(x.lb):'amount not set':'')).join('')}`:''}).join('')}
-    ${SECS.map(c=>{const A=ks.L.filter(x=>x.sec===c);return A.length?`<div class="secH">${secName(c)} (${A.length})</div>${A.map(x=>ln(x.name,`have ${x.have}, keep ${x.par}`)).join('')}`:''}).join('')}`}
+    ${SECL().map(c=>{const A=ks.L.filter(x=>x.sec===c);return A.length?`<div class="secH">${secName(c)} (${A.length})</div>${A.map(x=>ln(x.name,`have ${x.have}, keep ${x.par}`)).join('')}`:''}).join('')}`}
   else if(ks.t==='ai'){const m=aiText();h=`<h3>Ask an AI</h3><p class="meta" style="margin:4px 0 10px">This leaves the app. Only the message below is sent, to the app you pick. Its own privacy rules apply.</p><div class="pv" id="aiMsg" style="white-space:pre-wrap">${esc(m)}</div>
     <div class="lbl">Tap one to leave it out</div><div class="chips wrap">${aiFoods().map(f=>`<button class="chip ${ks.off.has(f.k)?'':'on'}" data-ks="ai:${esc(f.k)}" aria-pressed="${!ks.off.has(f.k)}">${esc(f.name)}</button>`).join('')}</div>
     <p class="note">AI can make mistakes. Check ingredients and cooking times, especially with allergies.${avoidWords().length?' Foods you leave out in Meal settings are not in the message, so check for those too.':''}</p>
     <button class="btn full" data-ks="aigo">${AND||navigator.share?'Choose an AI app':'Copy the message'}</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`}
-  const old=$('kitSheet').querySelector('.sheet'),y=ks.t==='sort'&&renderKs.t==='sort'&&old?old.scrollTop:0;renderKs.t=ks.t;$('kitSheet').innerHTML=sheet('Kitchen',h);if(y)$('kitSheet').querySelector('.sheet').scrollTop=y}
+  const old=$('kitSheet').querySelector('.sheet'),y=['sort','many'].includes(ks.t)&&renderKs.t===ks.t&&old?old.scrollTop:0;renderKs.t=ks.t;$('kitSheet').innerHTML=sheet(ks.from==='house'?'House inventory':'Kitchen',h);if(y)$('kitSheet').querySelector('.sheet').scrollTop=y}
+/* ----- Move several: Kitchen to House, or between House sections and Kitchen ----- */
+function openMany(from,ids){const A=from==='house'?inv():foods().sort((a,b)=>a.name.localeCompare(b.name));let on=ids||[],sec='';
+  if(from==='kitchen'){const hit=A.filter(f=>on.length?on.includes(f.id):houseSec(f.name));sec=hit.length&&houseSec(hit[0].name)||'';if(!on.length)on=hit.filter(f=>houseSec(f.name)===sec).map(f=>f.id)}
+  ks={t:'many',from,one:!!ids,on:new Set(on),first:from==='kitchen'?new Set(on):null,to:sec?'sec:'+sec:'',auto:!ids&&on.length};renderKs()}
+function manySheet(){const home=ks.from==='house',A=home?inv():foods().sort((a,b)=>a.name.localeCompare(b.name)),n=ks.on.size,cur=ks.to.startsWith('sec:')?ks.to.slice(4):'',where=ks.to==='kit'?'Kitchen':cur?secName(cur):'';let last='';
+  const rows=[...A].sort((a,b)=>ks.first?ks.first.has(b.id)-ks.first.has(a.id):0);
+  return `<h3>${ks.one?`Move ${esc(A.find(x=>ks.on.has(x.id))?.name||'')} to House`:home?'Move several':'Move several to House'}</h3>${ks.one?'':`<p class="meta" style="margin:4px 0 10px">${ks.auto?'I ticked the ones that look like they belong in House. ':''}Tick what you want to move, then pick where it goes.</p>`}
+  <div class="lbl" style="margin:4px 0 6px">Where to?</div>${home?`<div class="chips" style="margin-bottom:0"><button type="button" class="chip ${ks.to==='kit'?'on':''}" data-ks="tokit" aria-pressed="${ks.to==='kit'}">Kitchen (food)</button></div>`:''}${secChips(cur)}
+  <button class="btn full" data-ks="domove" ${n&&where?'':'disabled'}>${where?ks.one?`Move to ${esc(where)}`:`Move ${plural(n,'thing')} to ${esc(where)}`:'Pick where to move them'}</button><button class="btn2 full" data-ks="close" style="margin:10px 0 6px">Cancel</button>
+  ${ks.one?'':rows.map(x=>{const o=ks.on.has(x.id),hd=home&&x.sec!==last?`<div class="secH">${esc(secName(x.sec))}</div>`:'';last=x.sec;return hd+`<button class="rowbtn" data-ks="tick:${esc(x.id)}" aria-pressed="${o}" style="width:100%;border-bottom:1px solid var(--line);min-height:48px"><span class="chk ${o?'on':''}" aria-hidden="true"></span><span style="font-size:16px;overflow-wrap:anywhere">${esc(x.name)}</span></button>`}).join('')}`}
+function manyClick(k){
+  if(secPick(k,v=>{ks.to='sec:'+v},renderKs))return;
+  if(k==='tokit'){ks.to='kit';ks.nw=false;renderKs()}
+  else if(k.startsWith('tick:')){const i=k.slice(5);ks.on.has(i)?ks.on.delete(i):ks.on.add(i);renderKs()}
+  else if(k==='domove'){const home=ks.from==='house',to=ks.to,A=[...ks.on].map(i=>items.get(i)).filter(Boolean),was=new Map(items);closeKs();
+    if(to==='kit')A.forEach(toKitchen);else A.forEach((x,i)=>home?items.set(x.id,{...x,sec:to.slice(4)}):toHouse(x,to.slice(4),i));
+    const said=`Moved ${A.length===1?A[0].name:plural(A.length,'thing')} to ${to==='kit'?'Kitchen':secName(to.slice(4))}${home||to==='kit'?'':' in House inventory'}.`;
+    afterKit();if(home)flash(said);else{kitSay(said,()=>{items=was});scrollTo(0,0)}}}
+function toHouse(f,sec,i=0){const old=houseOld({name:f.name});items.delete(f.id);if(old)items.set(old.id,{...old,sec,have:Math.max(1,old.have||0)});else{const id=uid('i')+i;items.set(id,{id,kind:'inv',name:f.name,sec,have:1,par:1,created:Date.now()+i})}}
+function toKitchen(v){const x=readFood((o=>{const p=sortItem({...o,name:v.name},'',false,true);return p.meal?{name:v.name,at:'pantry'}:{...p,at:p.to}})(listItem(v.name)||{name:v.name,n:0,line:v.name}));items.delete(v.id);if(x&&!items.has(x.id))kitAdd(x.f.name,{f:x.f,frozen:x.frozen,got:x.got});if(!kitOn())items.set('settings',{...S(),kit:{...(S().kit||{}),on:true,hide:false}})}
+$('kitMany').addEventListener('click',()=>openMany('kitchen'));$('invMany').addEventListener('click',()=>openMany('house'));
+$('iToKit').addEventListener('click',()=>{const v=items.get(iEdit);if(!v)return;iReset();toKitchen(v);afterKit();flash(`Moved ${v.name} to Kitchen.`)});
+$('kitSheet').addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='ksNew'){e.preventDefault();$('kitSheet').querySelector('[data-ks=secadd]').click()}});
+/* a section the user made: rename it, or delete it once its things have a new place */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-secedit]');if(b){ks={t:'sec',from:'house',name:b.dataset.secedit,to:'Kitchen',del:false};renderKs()}});
+function secSheet(){const n=all('inv').filter(v=>v.sec===ks.name).length;
+  return ks.del?`<h3>Delete ${esc(ks.name)}?</h3><p class="meta" style="margin:4px 0 10px">Pick where its ${plural(n,'thing')} should go. Nothing in it is deleted.</p><div class="chips wrap" style="margin:0;padding:0">${SECL().filter(x=>x!=='Grocery'&&x!==ks.name).map(x=>`<button type="button" class="chip ${x===ks.to?'on':''}" data-ks="sto:${esc(x)}" aria-pressed="${x===ks.to}">${esc(secName(x))}</button>`).join('')}</div><button class="btn full" data-ks="sdel" style="margin-top:12px">Move them and delete the section</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`
+  :`<h3>Edit section</h3><input class="f" style="margin-top:10px" type="text" id="ksSec" maxlength="30" aria-label="Section name" autocomplete="off" value="${esc(ks.name)}">${ks.err?`<p class="msg" role="alert">${esc(ks.err)}</p>`:''}<button class="btn full" data-ks="sren" style="margin-top:12px">Save name</button><button class="btn2 full" data-ks="sask" style="margin-top:10px">Delete section</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`}
+function secClick(k){const a=ks.name,L=S().secs||[],go=(b,list)=>{all('inv').filter(v=>v.sec===a).forEach(v=>items.set(v.id,{...v,sec:b}));all('grocery').filter(g=>g.sec===a).forEach(g=>items.set(g.id,{...g,sec:b}));closeKs();setS({secs:list})};
+  if(k==='sren'){const n=$('ksSec').value.replace(/[<>]/g,'').replace(/\s+/g,' ').trim();if(!n)return;const e=secFind(n);if(e&&e!==a){ks.err='There is already a section with that name.';renderKs();return}go(n,L.map(x=>x===a?n:x));flash('Section renamed.')}
+  else if(k==='sask'){if(all('inv').some(v=>v.sec===a)){ks.del=true;renderKs()}else{go('Kitchen',L.filter(x=>x!==a));flash('Section deleted.')}}
+  else if(k.startsWith('sto:')){ks.to=k.slice(4);renderKs()}
+  else if(k==='sdel'){go(ks.to,L.filter(x=>x!==a));flash('Section deleted. Its things were moved.')}}
 const kitSay=(t,undo,buy)=>{$('kitMsg').innerHTML=esc(t)+(undo?` <button class="lnk" data-kundo="1">Undo</button>`:'')+(buy?` <button class="lnk" data-kbuy="${esc(buy)}">+ Shopping list</button>`:'');kitSay.u=undo||null};
 function afterKit(){saveLocal();render();renderKitchen()}
 function foodGone(f){items.delete(f.id);afterKit();kitSay(`Took ${f.name.toLowerCase()} off.`,()=>{items.set(f.id,f)},f.name)}
 $('kitSheet').addEventListener('input',e=>{if(e.target.id==='ksText'&&ks){ks.text=e.target.value;ks.cooked=undefined;$('ksBody').innerHTML=ksAddBody()}if(e.target.id==='ksPaste'&&ks)pasteKeep=ks.text=e.target.value;if((e.target.id==='ksGot'||e.target.id==='ksOp')&&ks){ks[e.target.id==='ksGot'?'got':'op']=e.target.value;const f=items.get(ks.id);if(f)$('ksBy').innerHTML=ksBy(f)}});
 $('kitSheet').addEventListener('submit',e=>{e.preventDefault();if(!ks||!ks.text.trim()){$('ksText').focus();return}
   const t=ks.text.trim(),d=destOf(t),from=ks.from,name=t[0].toUpperCase()+t.slice(1);let said='';
-  if(d==='house'){const k=parseIng(t).key,old=all('inv').find(v=>parseIng(v.name).key===k);if(old)items.set(old.id,{...old,have:(old.have||0)+ks.have});else{const id=uid('i');items.set(id,{id,kind:'inv',name:name.slice(0,80),sec:houseSec(t)||'Kitchen',have:ks.have,par:ks.par,created:Date.now()})}said=`${name} added to House inventory.`}
+  if(d==='house'){const k=parseIng(t).key,old=all('inv').find(v=>parseIng(v.name).key===k);if(old)items.set(old.id,{...old,...(ks.sec?{sec:ks.sec}:{}),have:(old.have||0)+ks.have});else{const id=uid('i');items.set(id,{id,kind:'inv',name:name.slice(0,80),sec:addSec(t),have:ks.have,par:ks.par,created:Date.now()})}said=`${name} added to House inventory.`}
   else if(d==='freezer'&&(ks.cooked??isMealName(t))){frzAdd(name,1);said=`${name} added to Freezer.`}
   else{const r=kitAdd(t,{frozen:d==='freezer'?true:foodOf(t).fz,lb:foodOf(t).lbs?(lbOf(t,null)||ks.lb):0});if(!kitOn())items.set('settings',{...S(),kit:{...(S().kit||{}),on:true}});said=`${items.get(r.id).name} added to ${d==='freezer'?'Freezer':'Kitchen'}.`}
-  saveLocal();render();renderKitchen();ks={...ks,text:'',lb:1,dest:'',have:1,par:1,pick:false,cooked:undefined,from};renderKs();$('ksText').focus();$('ksBody').insertAdjacentHTML('beforebegin',`<p class="msg" role="status">${esc(said)}</p>`);flash(said)});
+  saveLocal();render();renderKitchen();ks={...ks,text:'',lb:1,dest:'',sec:'',nw:false,have:1,par:1,pick:false,cooked:undefined,from};renderKs();$('ksText').focus();$('ksBody').insertAdjacentHTML('beforebegin',`<p class="msg" role="status">${esc(said)}</p>`);flash(said)});
 $('kitSheet').addEventListener('click',e=>{const b=e.target.closest('[data-ks]');if(!b||!ks)return;const k=b.dataset.ks,f=ks.id&&items.get(ks.id);
   if(k==='close'){closeKs();return}
   if(ks.t==='sort'||k==='sortit'){sortClick(k);return}
   if(k==='addhouse'){const {L,M}=ks;closeKs();flash(addHouse(L,M));return}
   if(/^(lb|have|par)[+-]$/.test(k)){const n=k.slice(0,-1),up=k.endsWith('+');if(n==='lb')ks.lb=Math.max(ks.t==='left'?0:.5,Math.min(50,(ks.lb??.5)+(up?.5:-.5)));else ks[n]=Math.max(n==='par'?1:0,Math.min(99,ks[n]+(up?1:-1)));
     if(ks.t==='add')$('ksBody').innerHTML=ksAddBody();else renderKs();return}
+  if(ks.t==='add'&&secPick(k,v=>{ks.sec=v;ks.pick=false},()=>{$('ksBody').innerHTML=ksAddBody()}))return;
+  if(ks.t==='many'){manyClick(k);return}
+  if(ks.t==='sec'){secClick(k);return}
+  if(k==='tohouse'){openMany('kitchen',[f.id]);return}
   if(k==='pick'){ks.pick=!ks.pick;$('ksBody').innerHTML=ksAddBody()}
   else if(k.startsWith('to:')){ks.dest=k.slice(3);ks.pick=false;$('ksBody').innerHTML=ksAddBody()}
   else if(k==='cooked'||k==='raw'){ks.cooked=k==='cooked';$('ksBody').innerHTML=ksAddBody()}
@@ -3549,7 +3613,7 @@ function toggleGrocery(id){
   // the open twin a low item made while this one was checked off
   if(!done&&g.invId)all('grocery').forEach(x=>{if(x.id!==id&&x.invId===g.invId&&!x.done)items.delete(x.id)});
   saveLocal();render()}
-function renderShop(){const GR=all('grocery').sort((a,b)=>SECS.indexOf(a.sec||'Grocery')-SECS.indexOf(b.sec||'Grocery')||a.created-b.created),op=GR.filter(g=>!g.done),dn=GR.filter(g=>g.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));let last='';
+function renderShop(){const GR=all('grocery').sort((a,b)=>secIx(a.sec)-secIx(b.sec)||a.created-b.created),op=GR.filter(g=>!g.done),dn=GR.filter(g=>g.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));let last='';
   $('grActs').style.display=GR.length?'':'none';$('grClear').style.display=dn.length?'':'none';$('grAll').style.display=$('grSend').style.display=op.length?'':'none';
   const row=g=>`<div class="row ${g.done?'done':''}"><button class="chk ${g.done?'on':''}" data-gro="${esc(g.id)}" aria-label="Got it: ${esc(g.text)}" aria-pressed="${!!g.done}"></button><div class="txt"><b>${esc(g.text)}</b>${g.qty>1?` <span class="meta">× ${g.qty}</span>`:''}${g.done?(g.where?`<div class="meta">${esc(g.where)}</div>`:''):g.invId?'<div class="meta">Low in House inventory</div>':g.why==='out'?'<div class="meta">Marked out in Kitchen</div>':''}</div><button class="del" data-del="${esc(g.id)}" aria-label="Delete">×</button></div>`;
   $('lGro').innerHTML=op.length?op.map(g=>{const s=g.sec||'Grocery',hd=s!==last?`<div class="secH">${esc(secName(s))}</div>`:'';last=s;return hd+row(g)}).join(''):'<div class="empty">Nothing to buy.</div>';
