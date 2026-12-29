@@ -241,6 +241,13 @@ body.insetup nav{display:none}body.insetup .noSetup,body.insetup.weekMode .calBo
 .set input[type=checkbox]:checked{background:var(--acc);border-color:var(--acc)}.set input[type=checkbox]:checked::after{transform:translateX(20px);background:var(--onAcc)}
 #fTask input[type=text],#fGro input[type=text]{flex:1 1 110px;min-width:0}#tMore{display:none;grid-template-columns:1.25fr 1.1fr 1fr;gap:8px;width:100%}#fTask.open #tMore{display:grid}#tMore label{min-width:0}#tMore input,#tMore select{display:block;width:100%;min-width:0;margin-top:2px;padding:8px 6px}
 .sdr{display:flex;align-items:center;gap:14px;margin-top:10px;font-size:15px}.sdr span{flex:1;min-width:0}
+#tiles{margin-top:14px}
+.tl{display:flex;background:var(--card);border-radius:14px;margin-bottom:12px;overflow:hidden;box-shadow:0 1px 6px rgba(0,0,0,.13)}
+.tl>h2{flex:none;width:66px;box-sizing:border-box;margin:0;padding:12px 3px;background:var(--lav);color:var(--lavInk);flex-direction:column;justify-content:center;gap:3px;font:700 12px/1.25 Helvetica,Arial,sans-serif;text-align:center}
+.tl>h2 svg{width:26px;height:26px}.tl>h2 i{font-style:normal}.tl:not(.folded)>h2 .fold{margin:0;padding:0 14px;font-size:0;min-height:20px;color:inherit}.tl>h2 .fold::after{content:"▾";font-size:12px}
+.tl>.card{flex:1;min-width:0;align-self:center;border:0;background:none;padding:0 14px}.tl .sub{display:none}.tl .empty{text-align:left}
+.tl.folded>h2{width:100%;flex-direction:row;justify-content:flex-start;gap:10px;padding:8px 14px;font-size:14px}.tl.folded>h2 svg{width:22px;height:22px}.tl.folded>h2 .fold{margin-left:auto;font-size:13px;min-height:28px;padding:0}.tl.folded>h2 .fold::after{content:""}
+button.dt{border:0;font-family:inherit;display:block}.mday .mt{display:flex;align-items:flex-start;gap:6px;border-top:1px solid var(--line);padding:8px 0}.mday .mt:first-child{border-top:0}.mt>div{flex:1;min-width:0}.mt .ml{font-size:13px;color:var(--mute);width:4.4em;flex:none;line-height:1.6}.mt b .lnk,.mt .lnk{color:var(--ink);font-size:16px;padding:0;min-height:0;text-align:left;font-weight:inherit;text-decoration:none}.mt b,.mt b .lnk{font-size:17px}.mt .del{margin:-8px -8px -8px 0}
 .lst>summary{display:flex;justify-content:space-between;align-items:center;cursor:pointer;list-style:none}.lst>summary::-webkit-details-marker{display:none}.lst>summary>span::after{content:" ▾"}.lst[open]>summary>span::after{content:" ▴"}
 .mbar{display:flex;gap:8px;margin:0 0 12px}.mbar .btn2{border-radius:999px;font-size:14px;padding:8px 10px;white-space:nowrap}#mMake{flex:1.35}#mGro{flex:1}#mDots{min-width:52px;font-size:20px;line-height:1}#mMore .full{flex:1 1 100%}
 .set input[type=time],.set input[type=number]{padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;min-height:44px}
@@ -350,37 +357,30 @@ window.applyTheme=function(name,style,mode){
     <div class="box" id="ateBox" style="display:none;margin-top:14px"></div><div class="box" id="chkBox" style="display:none;margin-top:14px"></div>
     <div class="box" id="bkBox" style="display:none;margin-top:14px"><h3>Time for a backup</h3><p>Your data is only on this phone. It's been a month since your last backup file.</p><div class="acts" style="margin:0"><button class="btn" id="bkGo" style="flex:1">Save a backup</button><button class="btn2" id="bkLater">Next week</button></div></div>
 
-    <div class="grp" data-sec="meals"><h2 data-c="lThaw" data-hide>Thaw tonight<i></i></h2>
-    <p class="sub">Move these from the freezer to the fridge before bed.</p>
+    <div id="tiles"><div class="grp tl" data-sec="meals"><h2 data-c="lThaw" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800"/></svg>Thaw tonight<i></i></h2>
     <div class="card" id="lThaw"></div></div>
 
-    <h2 data-c="lSched">Schedule<i></i></h2>
-    <p class="sub">Calendar events<span data-sec="tasks">, timed habits and timed to-dos</span>, in order.</p>
-    <div class="card" id="lSched"></div>
+    <div class="grp tl"><h2 data-c="lSched"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/></svg>Schedule<i></i></h2>
+    <div class="card" id="lSched"></div></div>
 
-    <div class="grp" data-sec="tasks" data-foldkey="todayTodo"><h2 data-c="lTodayTodo" data-hide>To do<i></i><button class="fold" data-fold="todayTodo"></button></h2>
+    <div class="grp tl" data-sec="tasks" data-foldkey="todayTodo"><h2 data-c="lTodayTodo" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.500 6.500h10M10.500 12h10M10.500 17.500h10M3.500 6.500l1.400 1.400 2.400-2.700M3.500 12l1.400 1.400 2.400-2.700M3.500 17.500l1.400 1.400 2.400-2.700"/></svg>To do<i></i><button class="fold" data-fold="todayTodo"></button></h2>
     <p class="sub" id="todoSub"></p>
     <div class="card" id="lTodayTodo"></div></div>
 
-    <div class="grp" data-sec="tasks"><h2 data-c="lTodayRout" data-hide>Habits, anytime<i></i></h2>
-    <p class="sub">Habits with no set time.</p>
+    <div class="grp tl" data-sec="tasks"><h2 data-c="lTodayRout" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.500S4 15.800 4 9.900A4.300 4.300 0 0 1 12 7.600a4.300 4.300 0 0 1 8 2.300c0 5.900-8 10.600-8 10.600z"/></svg>Habits<i></i></h2>
     <div class="card" id="lTodayRout"></div></div>
 
-    <div class="grp" data-sec="home"><h2 data-c="lChoresToday">Home<i></i></h2>
+    <div class="grp tl" data-sec="home"><h2 data-c="lChoresToday"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.500 11L12 3.800l8.500 7.200M5.800 9.200v11h12.400v-11M9.800 20.200v-5.700h4.400v5.700"/></svg>Home<i></i></h2>
     <p class="sub" id="choreSub"></p>
     <div class="card" id="lChoresToday"></div></div>
 
-    <div data-sec="meals"><h2 data-c="lMealsToday">Meals<i></i></h2>
-    <p class="sub">Planned in the Meals tab.</p>
-    <div class="card" id="lMealsToday"></div></div>
+    <div data-sec="meals" id="lMealsToday"></div>
 
-    <div class="grp"><h2 data-c="lJobsToday" data-hide>Job hunt<i></i></h2>
+    <div class="grp tl"><h2 data-c="lJobsToday" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2"/><path d="M9 8V5h6v3M3 13h18"/></svg>Job hunt<i></i></h2>
     <p class="sub" id="jobsTodaySub"></p>
     <div class="card" id="lJobsToday"></div></div>
 
-    <div class="grp"><h2 data-c="lSoon" data-hide>Tomorrow<i></i></h2>
-    <p class="sub" id="soonSub"></p>
-    <div class="card" id="lSoon"></div></div>
+    <div id="lSoon"></div></div>
   </section>
 
   <!-- ============ PLAN ============ -->
@@ -433,7 +433,7 @@ window.applyTheme=function(name,style,mode){
     <div class="box" id="ateBox2" style="display:none"></div>
     <div class="wk"><button class="nb" id="mPrev" aria-label="Previous week">‹</button><div class="wkt"><h2 id="mTitle">This week</h2><span id="mDates"></span></div><button class="nb" id="mNext" aria-label="Next week">›</button></div>
     <div class="mbar"><button class="btn2" id="mMake" data-go="make" style="display:none">What can I make?</button><button class="btn2" id="mGro">What to buy</button><button class="btn2" id="mDots" aria-label="More choices" aria-expanded="false" aria-controls="mMore">⋯</button></div>
-    <div class="acts" id="mMore" style="display:none"><button class="btn2 full" id="mFill2" style="display:none">Fill my plan</button><button class="btn2 full" id="mFillOpen" style="display:none">Change or redo my plan</button><button class="btn2" id="mCopy" style="flex:1">Copy last week</button><button class="btn2" id="mClear" style="flex:1"></button></div>
+    <div class="acts" id="mMore" style="display:none"><button class="btn2 full" id="mSend">Send this meal plan</button><button class="btn2 full" id="mFill2" style="display:none">Fill my plan</button><button class="btn2 full" id="mFillOpen" style="display:none">Change or redo my plan</button><button class="btn2" id="mCopy" style="flex:1">Copy last week</button><button class="btn2" id="mClear" style="flex:1"></button></div>
     <p class="sub" id="mSub" style="text-align:center">Tap a meal to swap, change or remove it. Tap a date to change your shift.</p>
     <div class="box" id="mFillBox"><div style="display:flex;justify-content:space-between;align-items:center"><b>Fill my meal plan</b><button class="lnk" id="mHide">Hide</button></div><div class="meta" style="margin:4px 0 8px">Plans around your work days. Anything you typed stays as it is.</div><div class="meta" id="mpSum" style="margin-bottom:8px"></div><div id="mpAsk" style="display:none;margin-bottom:12px"><b>First, how many people are you cooking for?</b><div class="chips" id="mpAskN" style="margin:8px 0 0"></div></div><div class="lbl" style="margin-top:0">What should it fill?</div><div class="chips" id="mWhat" style="margin:0 0 12px"></div><div class="meta" id="mBfAsk" style="display:none;margin:-4px 0 12px">Breakfast comes from your own list. <button class="lnk" data-go="mealprefs" data-lst="bfBox">Add my breakfasts</button></div><div class="meta" id="mLlAsk" style="display:none;margin:-4px 0 12px">Lunch comes from leftovers and your own list. <button class="lnk" data-go="mealprefs" data-lst="llBox">Add my lunches</button></div><div class="lbl" style="margin-top:0">How many weeks?</div><div class="chips" id="mWks" style="margin:0 0 12px"></div><div class="acts" style="margin:0"><button class="btn" id="mFill" style="flex:1 1 auto">Fill my plan</button><button class="btn2" id="mRedo" style="display:none;flex:1 1 auto">Redo my plan</button></div></div>
     <button class="btn2 full webOnly" id="icsNudge" data-go="reminders" style="display:none;margin-bottom:12px"></button>
@@ -549,7 +549,7 @@ window.applyTheme=function(name,style,mode){
   </section>
 
   <section data-v="recipe">
-    <button class="back" data-go="recipes">‹ Recipes</button>
+    <button class="back" id="recBack" data-go="recipes">‹ Recipes</button>
     <div class="rec" id="recView"></div>
   </section>
 
@@ -561,7 +561,7 @@ window.applyTheme=function(name,style,mode){
       <button class="btn">Add</button>
     </form>
     <p class="msg" id="grMsg" role="status"></p>
-    <h2 data-c="lGro">To buy<i></i></h2>
+    <div class="hrow"><h2 data-c="lGro">To buy<i></i></h2><button class="btn2 small" id="grSend">Send list</button></div>
     <p class="sub">Tap the circle when you've got it. </p>
     <div class="card" id="lGro"></div>
     <div id="gotBox" style="display:none"><h2>Got it</h2><p class="sub">Tap again if you didn't.</p><div class="card" id="lGot"></div></div>
@@ -935,6 +935,7 @@ window.applyTheme=function(name,style,mode){
       <p>Everything you enter: tasks, habits, meals, recipes, notes and inventory. It's saved privately inside the app and excluded from Google's cloud backup. No account, no cloud.</p>
       <p><b>When the app uses the internet:</b> to download a recipe page you share to it, and to download the community recipe list if you open Community. That list is stored on GitHub, which can see your phone's internet address. Nothing else you've entered is sent. If you search for a recipe online, your search words go to Brave Search in your browser.</p>
       <p><b>Sharing a recipe:</b> nothing is shared unless you tap Share on a recipe. Send to a friend uses the app you pick. Share to community opens an email to us with the recipe and your nickname, if you add one, and we'll see your email address. An automatic helper in our Gmail reads recipe emails, and we may reply to tell you if yours was approved. If we approve it, the recipe and nickname become public. Your notes are never included.</p>
+      <p><b>Sending a meal plan or shopping list:</b> only when you tap Send. It goes as plain text through the app you pick. The meal plan shows your meals and which days you work.</p>
       <p><b>Asking an AI:</b> only if you tap Ask an AI. You see the exact message first: food you have, how many you cook for and your basics. It goes to the app you pick, which has its own privacy rules. We never see it.</p>
       <p class="andOnly"><b>Home screen widget:</b> it shows what you pick on your home screen, where anyone looking at your phone can read it. Nothing is sent anywhere.</p>
       <p class="webOnly"><b>Reading screenshots:</b> the text reader runs in this web app, on your phone. Your pictures and their text never leave it. The first time, it downloads the reader from this app's own website.</p>
@@ -977,9 +978,9 @@ window.applyTheme=function(name,style,mode){
 
 <nav><div>
   <button data-go="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15.2l2.1 2.1 4-4"/></svg>Today</button>
-  <button data-go="plan" data-sec="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 6.5h10M10.5 12h10M10.5 17.5h10M3.5 6.5l1.4 1.4 2.4-2.7M3.5 12l1.4 1.4 2.4-2.7M3.5 17.5l1.4 1.4 2.4-2.7"/></svg>Tasks</button>
   <button data-go="meals" data-sec="meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7.5 3v18M4.5 3v5a3 3 0 0 0 6 0V3M17 21v-7M17 14h-2.5V8c0-3 1.2-4.6 2.5-5z"/></svg>Meals</button>
   <button data-go="home" data-sec="home"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3.5 11L12 3.8l8.5 7.2M5.8 9.2v11h12.4v-11M9.8 20.2v-5.7h4.4v5.7"/></svg>Home</button>
+  <button data-go="plan" data-sec="tasks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10.5 6.5h10M10.5 12h10M10.5 17.5h10M3.5 6.5l1.4 1.4 2.4-2.7M3.5 12l1.4 1.4 2.4-2.7M3.5 17.5l1.4 1.4 2.4-2.7"/></svg>Tasks</button>
   <button data-go="more"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6.5h16M4 12h16M4 17.5h16"/></svg>More</button>
 </div></nav>
 
@@ -991,7 +992,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.23 (Dec 29)':'Test version 0.25 (Dec 29)';
+const VER=PERSONAL?'Version 5.24 (Dec 29)':'Test version 0.26 (Dec 29)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2180,16 +2181,17 @@ function render(){
   $('lChoresToday').innerHTML=!C.length?'<div class="empty">No chores yet. Add them in the Home tab.</div>':vd<t0?list(C.filter(c=>c.last===vd),c=>choreRow(c,{ro:true,state:false}),'No chores marked done this day.'):isT?list(C.filter(c=>choreDue(c)<=t0||c.last===t0).sort((a,b)=>(a.last===t0)-(b.last===t0)),c=>choreRow(c),'Nothing due today.'+nextTxt):list(C.filter(c=>choreDueOn(c,vd)),c=>choreRow(c,{ro:true}),'Nothing due this day.');
   // meals for the day
   const ml=SLOTS.map(([k,l])=>[k,l,k==='d'?dinnerShown(vd):mealText(vd,k)]).filter(x=>x[2]);
-  const linked=t=>t.split(' + ').map(p=>{const r=recipeByName(p.replace(/^Leftovers: /,''));return r?`<button class="lnk" style="font-size:16px;padding:0;text-align:left" data-rview="${esc(r.id)}">${esc(p)}</button>`:esc(p)}).join(' + ');
+  const linked=t=>t.split(' + ').map(p=>{const r=recipeByName(p.replace(/^Leftovers: /,''));return r?`<button class="lnk" data-rview="${esc(r.id)}">${esc(p)}</button>`:esc(p)}).join(' + ');
   const note=k=>{const pe=fromPlan(vd,k)?planEntry(vd,k):null;const tg=k!=='d'?'':dinTags(vd);
     return (pe&&pe.note&&!(tg&&/\bfreeze\b/i.test(pe.note))?`<div class="meta">${esc(pe.note)}</div>`:'')+(tg?`<div>${tg}</div>`:'')+(n=>n?`<div class="meta">${esc(n)}</div>`:'')(vd<t0?'':k==='d'?whyNight(vd):smallNote(vd,k))};
   const frzBtn=(k,t)=>{if(k!=='d'||vd!==t0||/^Leftovers/.test(t))return'';const nm=t.split(' + ')[0],r=recipeByName(nm),m=items.get(mealId(vd,'d'));if(!r||!r.freezes||(m&&m.fz))return'';const f=items.get(frzId(r.name));
     return `<div style="margin-top:6px"><button class="btn2 small" data-frzadd="${esc(r.name)}">${SNOW}Froze a portion</button> <span class="meta">${f&&frzN(f)?plural(frzN(f),'portion')+' in the freezer':''}</span></div>`};
-  $('lMealsToday').innerHTML=list(ml,([k,l,t])=>`<div class="row mrow"><div class="txt"><b class="l">${l}</b>${linked(t)}${note(k)}${frzBtn(k,t)}</div>${vd<t0?'':`<button class="del" data-mdel="${vd}" data-slotk="${k}" aria-label="Remove ${l.toLowerCase()}">×</button>`}</div>`,'No meals planned. Plan them in the Meals tab.');
+  const dtc=d=>`<button class="dt ${workOn(d)?'w':''}" data-seeplan="${d}" aria-label="Open ${esc(wdName(d))} on your plan"><b>${d===t0?'Today':wdName(d).slice(0,3)}</b><strong>${parse(d).getDate()}</strong>${st.plan?esc(shLabel(d)):''}</button>`;
+  $('lMealsToday').innerHTML=`<div class="mday">${dtc(vd)}<div class="mb">${ml.length?[...ml].sort((a,b)=>(b[0]==='d')-(a[0]==='d')).map(([k,l,t])=>`<div class="mt mrow">${k==='d'?'':`<span class="ml">${l}</span>`}<div>${k==='d'?`<b>${linked(t)}</b>`:linked(t)}${note(k)}${frzBtn(k,t)}</div>${vd<t0?'':`<button class="del" data-mdel="${vd}" data-slotk="${k}" aria-label="Remove ${l.toLowerCase()}">×</button>`}</div>`).join(''):`<div class="empty" style="text-align:left">No meals planned. <button class="lnk" data-seeplan="${vd}">Open my plan</button></div>`}</div></div>`;
   // jobs + coming up (today only)
   const JB=jobs(),nNew=JB.filter(j=>j.status==='new').length,nAp=JB.filter(j=>j.status==='applied').length,nSk=JB.filter(j=>j.status==='skip').length;
   const topJobs=JB.filter(j=>j.status==='new').sort((a,b)=>(b.match??-1)-(a.match??-1)).slice(0,3);
-  $('lJobsToday').innerHTML=isT&&JB.length?list(topJobs,j=>`<div class="row"><div class="txt"><b>${esc(j.title)}</b><div class="meta">${esc([j.employer,j.location].filter(Boolean).join(' · '))}</div></div>${badge(j.match)}</div>`,'No new jobs right now.')+`<div class="row"><button class="btn2 full" data-go="jobs">Open job hunt</button></div>`:'';
+  $('lJobsToday').innerHTML=isT&&JB.length?`<div class="meta" style="padding-top:10px">${appliedToday()} of ${st.jobGoal} applied today</div>`+list(topJobs,j=>`<div class="row"><div class="txt"><b>${esc(j.title)}</b><div class="meta">${esc([j.employer,j.location].filter(Boolean).join(' · '))}</div></div>${badge(j.match)}</div>`,'No new jobs right now.')+`<div class="row"><button class="btn2 full" data-go="jobs">Open job hunt</button></div>`:'';
   $('jobsTodaySub').textContent=`${appliedToday()} of ${st.jobGoal} applied today · ${plural(nNew,'new job')} waiting`;
   const soon=[],tm=addDays(t0,1);
   if(isT){
@@ -2197,8 +2199,7 @@ function render(){
     T.filter(t=>!t.done&&t.due===tm).sort((a,b)=>(a.time||'99').localeCompare(b.time||'99')).forEach(t=>soon.push(taskRow(t,{noDel:true,ro:true})));
     C.filter(c=>choreDueOn(c,tm)&&choreDue(c)>t0).forEach(c=>soon.push(choreRow(c,{ro:true,state:false})));
   }
-  $('lSoon').innerHTML=soon.slice(0,15).join('');
-  $('soonSub').textContent=longDay(tm)+(st.plan?' · '+workLine(tm)+' · Dinner: '+(dinnerShown(tm)||DT[dinnerType(tm)]||''):'');
+  {const dn=(st.sec||{}).meals===false?'':dinnerShown(tm);$('lSoon').innerHTML=isT&&(dn||soon.length||st.plan)?`<div class="mday">${dtc(tm).replace('<b>'+wdName(tm).slice(0,3),'<b style="font-size:11.5px">Tomorrow')}<div class="mb">${dn?`<div class="mt"><div><b>${linked(dn)}</b>${sideOf(tm)?`<div class="meta">With ${esc(sideOf(tm))}</div>`:''}</div></div>`:''}${st.plan?`<div class="mt"><div class="meta">${esc(workLine(tm))}</div></div>`:''}${soon.slice(0,15).join('')}</div></div>`:''}
   // tasks tab (its data-v is still 'plan')
   const open=T.filter(t=>!t.done).sort((a,b)=>(a.due||'9999').localeCompare(b.due||'9999')||(a.time||'').localeCompare(b.time||'')||byScore(a,b));
   $('lTodos').innerHTML=list(open,t=>taskRow(t),'Nothing to do. Add a to-do above.');
@@ -2268,8 +2269,9 @@ const DSLOTS=[...SLOTS.filter(([k])=>k==='d'),...SLOTS.filter(([k])=>k!=='d')]; 
 function mealRow(d,k,l,past){const t=mealText(d,k),key=d+':'+k,open=mOpen===key,m=items.get(mealId(d,k)),pe=fromPlan(d,k)?planEntry(d,k):null,ty=k==='d'?dinnerType(d):'',tag=k==='d'&&!past?dinTags(d):'';
   const n=[pe&&pe.side&&'+ '+pe.side,pe&&pe.note&&(past||!/\bfreeze\b/i.test(pe.note))&&pe.note,!past&&t&&(k==='d'?whyNight(d):k==='s'?'':smallNote(d,k))].filter(Boolean).join(' · ');
   const swap=!past&&t&&(k==='d'?`<button class="btn2" data-swap="${d}">Swap</button>`:k!=='s'&&m&&m.auto&&!m.skip?`<button class="btn2" data-swapsm="${key}">Swap</button>`:''),fr=k==='d'&&!past&&m?.auto==='easy'&&freePortion(),sr=k==='d'&&!past&&m&&cookRec(d),sd=sr&&m.sd;
+  const vr=open&&t&&recipeByName(t.replace(/^Leftovers: /,'').split(' + ')[0]),sdR=sd&&recipeByName(sd);
   const sn=open&&k!=='s'&&!mealText(d,'s')&&!snackOpen.has(d)?`<button class="btn2" data-snack="${d}">+ Snack</button>`:'',nt=n&&!open?`<small>${esc(n)}</small>`:'',tg=tag?`<span style="display:block">${tag}</span>`:'';
-  return (k==='d'?`<button class="mr dn" data-mopen="${key}" aria-expanded="${open}" aria-label="Dinner${t?': '+esc(t):''}">${open?'<span class="ml">Dinner · Close</span>':t?`<b>${esc(t)}</b>`:past?'<span class="ml">No dinner saved</span>':'<span class="add0">+ Add dinner</span>'}${tg}${nt}</button>`:`<button class="mr sm" data-mopen="${key}" aria-expanded="${open}"><span class="ml">${l}</span><span class="mn">${open?'<span class="ml">Close</span>':t?esc(t):past?'<span class="ml">Nothing saved</span>':'<span class="add0">+ Add</span>'}${nt}</span></button>`)+`${open?`<div class="mo"><div class="slot"><textarea rows="1" id="m-${d}-${k}" data-md="${d}" data-ms="${k}" aria-label="${l} on ${esc(nice(d))}" placeholder="${esc(k==='d'&&ty&&!past?DTHINT[ty]:'Type a meal')}" autocomplete="off" enterkeyhint="done">${esc(t)}</textarea></div>${swap||t||fr||sn?`<div class="acts">${swap||''}${t?`<button class="btn2" data-mdel="${d}" data-slotk="${k}">Remove</button>`:''}${fr?`<button class="btn2" data-usefrz="${d}">Use ${esc(fr.name)} from the freezer</button>`:''}${sn}</div>`:''}${sr&&!/ \+ /.test(t)?`<div class="sdr"><span>${sd?'Side: <b>'+esc(sd)+'</b>':'No side'}</span>${sd?`<button class="lnk" data-side="${d}:on">Swap</button><button class="lnk" data-side="${d}:off">Remove</button>`:`<button class="lnk" data-side="${d}:on">+ Side</button>`}</div>`:''}</div>`:''}`}
+  return (k==='d'?`<button class="mr dn" data-mopen="${key}" aria-expanded="${open}" aria-label="Dinner${t?': '+esc(t):''}">${open?'<span class="ml">Dinner · Close</span>':t?`<b>${esc(t)}</b>`:past?'<span class="ml">No dinner saved</span>':'<span class="add0">+ Add dinner</span>'}${tg}${nt}</button>`:`<button class="mr sm" data-mopen="${key}" aria-expanded="${open}"><span class="ml">${l}</span><span class="mn">${open?'<span class="ml">Close</span>':t?esc(t):past?'<span class="ml">Nothing saved</span>':'<span class="add0">+ Add</span>'}${nt}</span></button>`)+`${open?`<div class="mo"><div class="slot"><textarea rows="1" id="m-${d}-${k}" data-md="${d}" data-ms="${k}" aria-label="${l} on ${esc(nice(d))}" placeholder="${esc(k==='d'&&ty&&!past?DTHINT[ty]:'Type a meal')}" autocomplete="off" enterkeyhint="done">${esc(t)}</textarea></div>${swap||t||fr||sn?`<div class="acts">${vr?`<button class="btn2" data-rview="${esc(vr.id)}">View recipe</button>`:''}${swap||''}${t?`<button class="btn2" data-mdel="${d}" data-slotk="${k}">Remove</button>`:''}${fr?`<button class="btn2" data-usefrz="${d}">Use ${esc(fr.name)} from the freezer</button>`:''}${sn}</div>`:''}${sr&&!/ \+ /.test(t)?`<div class="sdr"><span>${sd?'Side: '+(sdR?`<button class="lnk" style="padding:0;text-align:left" data-rview="${esc(sdR.id)}">${esc(sd)}</button>`:'<b>'+esc(sd)+'</b>'):'No side'}</span>${sd?`<button class="lnk" data-side="${d}:on">Swap</button><button class="lnk" data-side="${d}:off">Remove</button>`:`<button class="lnk" data-side="${d}:on">+ Side</button>`}</div>`:''}</div>`:''}`}
 // typing done: the row folds up again, unless another one was opened meanwhile
 function closeRow(d,k){const key=d+':'+k;setTimeout(()=>{if(mOpen===key){mOpen='';const t=$('mMsg').textContent;renderMeals();if(t)$('mMsg').textContent=t}},320)}
 function renderMeals(){
@@ -2427,12 +2429,17 @@ window.onSystemTheme=reTheme;
 const PARENT={kitchen:'meals',kitlist:'meals',make:'meals',aiback:'meals',widget:'more',gropick:'meals',sched:'more',sections:'more',jentry:'more',recipes:'meals',recipe:'meals',shop:'meals',mealprefs:'meals',comrec:'meals',goals:'more',notes:'more',journal:'more',jobs:'more',calendar:'more',cycle:'more',look:'more',reminders:'more',backup:'more'};
 const TITLE={today:'Today',plan:'Tasks',meals:'Meals',home:'Home',more:'More',goals:'Goals',notes:'Notes',journal:'Journal & mood',jentry:'Journal & mood',jobs:'Job hunt',calendar:'Calendar',cycle:'Work cycle',look:'Color theme',reminders:'Reminders',widget:'Home screen widget',backup:'Privacy & backup',sched:'My schedule',mealprefs:'Meal settings',sections:'Sections',setup:APP};
 const BACKTO={mealprefs:'meals',kitlist:'kitchen',make:'kitchen',aiback:'kitchen',recipe:'recipes',comrec:'recipes',jentry:'journal'};
+let recRet=null;
 function show(v){
   if(v==='plan'&&!tasksOn())v='today';
   if(!document.querySelector(`section[data-v="${v}"]`))v='today';
   const was=!!document.querySelector('section[data-v="comrec"].on');
   if(v==='make'){const c=document.querySelector('section[data-v].on')?.dataset.v;if(c==='meals'||c==='kitchen'){BACKTO.make=c;$('mkBack').dataset.go=c;$('mkBack').textContent=c==='meals'?'‹ Plan':'‹ Kitchen'}}
+  // a recipe goes back to where it was opened: the same week on Plan, Today, What can I make, or Recipes
+  const from=document.querySelector('section[data-v].on')?.dataset.v,back=from==='recipe'&&recRet&&recRet.v===v?recRet:null;
+  if(v==='recipe'&&from!=='recipe'){const N={meals:'Plan',today:'Today',make:'What can I make'},f=N[from]?from:'recipes';recRet=N[from]?{v:from,y:scrollY,open:mOpen}:null;BACKTO.recipe=f;$('recBack').dataset.go=f;$('recBack').textContent='‹ '+(N[f]||'Recipes')}
   document.querySelectorAll('section[data-v]').forEach(s=>s.classList.toggle('on',s.dataset.v===v));
+  if(back&&v==='meals')mOpen=back.open;
   if(v!=='meals'){mpOpen=false;mOpen='';dots(false)}closePlan();closeShare();closeKs();document.body.classList.toggle('onToday',v==='today');$('hdPage').textContent=TITLE[v]||TITLE[PARENT[v]]||APP;
   if(v==='journal')curTab.journal='entry';if(curTab[v])setTab(v,curTab[v]);
   document.body.classList.toggle('onMore',v==='more');const tab=PARENT[v]||v;document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===tab));
@@ -2446,7 +2453,7 @@ function show(v){
   if(v==='journal'&&!window.__jkeep)jDay='';
   if(v==='journal')renderJournal();
   if(v==='jentry'&&S().jPin&&!jOpen){show('journal');return}
-  scrollTo(0,0);
+  scrollTo(0,back?back.y:0);if(back)requestAnimationFrame(()=>scrollTo(0,back.y));
 }
 window.goBack=()=>{if(ask){closeAsk();return true}if(ks){closeKs();return true}if(pl){closePlan();return true}if(sh){closeShare();return true}if(ad){ad==='pick'?closeAdd():renderAdd('pick');return true}const c=document.querySelector('section[data-v].on')?.dataset.v;if(BACKTO[c]){show(BACKTO[c]);return true}if(PARENT[c]){show(PARENT[c]);return true}if(c==='today'&&viewDay!==TODAY()){viewDay=TODAY();loadCalendar();render();return true}if(c&&c!=='today'){show('today');return true}return false};
 function setView(d){viewDay=d;loadCalendar();render();scrollTo(0,0)}
@@ -2620,7 +2627,14 @@ $('mNext').addEventListener('click',()=>{mOff++;mpOpen=false;mOpen='';renderMeal
 $('mCopy').addEventListener('click',()=>{const s=mStart();let n=0;for(let i=0;i<7;i++)for(const [k] of SLOTS){const d=addDays(s,i),src=mealText(addDays(d,-7),k),o=items.get(mealId(addDays(d,-7),k));if(src&&!mealText(d,k)){items.set(mealId(d,k),{id:mealId(d,k),kind:'meal',date:d,slot:k,text:src,...(o&&o.auto==='left'&&o.src?{auto:'left',lv:level(d),src:addDays(o.src,7),...(o.frozen?{frozen:true}:{})}:o&&o.auto==='prep'?{auto:'prep',ps:addDays(o.ps,7)}:o&&['lunch','bf'].includes(o.auto)?{auto:o.auto,n:o.n,sc:o.sc,...(o.ck?{ck:addDays(o.ck,7)}:{})}:{})});n++}}mend();dots(false);saveLocal();render();renderMeals();$('mMsg').textContent=n?'Copied '+plural(n,'meal')+' into empty slots.':'Nothing to copy from the week before.'});
 $('mGro').addEventListener('click',()=>{const {ing,miss,late}=planIngs(mStart(),7);
   if(!ing.length){$('mMsg').textContent=miss.size?'No saved recipes for this week\'s meals: '+[...miss].join(', ')+'.':'No meals with recipes this week.';return}
-  openPicker(ing,(mOff===0?"For this week's":"For that week's")+' meals'+(miss.size?'. No recipe saved for: '+[...miss].join(', '):''),late)});
+  openPicker(ing,(mOff===0?"For this week's":"For that week's")+' meals'+(miss.size?'. No recipe saved for: '+[...miss].join(', '):''),late,mStart()>TODAY()?planIngs(TODAY(),diffDays(TODAY(),mStart())).ing:[])});
+// Send: plain text through the phone's share menu, only when tapped. The week sends its meals from today on; no shift names or notes.
+async function sendText(t,name,msg){if(AND&&AND.shareText){AND.shareText(t,name);return}if(navigator.share){try{await navigator.share({title:name,text:t})}catch(e){}return}$(msg).textContent=await copyText(t)?'Copied. Paste it into a message.':"This browser can't share or copy it."}
+function weekText(){const s=mStart(),D=[...Array(7)].map((_,i)=>addDays(s,i)).filter(d=>mOff!==0||d>=TODAY()),P=D.map(d=>{const L=SLOTS.map(([k,l])=>{const t=mealText(d,k);return t?`${l}: ${k==='d'?dinnerShown(d)+(sideOf(d)?' with '+sideOf(d):''):t}`:''}).filter(Boolean);return L.length?`${parse(d).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}${workOn(d)?' (work)':''}\n${L.join('\n')}`:''}).filter(Boolean);
+  return P.length?`Meal plan, ${spanTxt([s,addDays(s,6)])}\n\n${P.join('\n\n')}`:''}
+function shopText(){const G=all('grocery').filter(g=>!g.done).sort((a,b)=>SECS.indexOf(a.sec||'Grocery')-SECS.indexOf(b.sec||'Grocery')||a.created-b.created);let last='',o='Shopping list';if(!G.length)return'';for(const g of G){const c=g.sec||'Grocery';if(c!==last)o+=`\n\n${secName(c)}`;last=c;o+=`\n- ${g.text}${g.qty>1?' x '+g.qty:''}`}return o}
+$('mSend').addEventListener('click',()=>{const t=weekText();dots(false);if(t)sendText(t,'Meal plan','mMsg');else $('mMsg').textContent='No meals planned this week.'});
+$('grSend').addEventListener('click',()=>{const t=shopText();if(t)sendText(t,'Shopping list','grMsg')});
 let mClearArm=0;
 const clearDays=()=>[...Array(7)].map((_,i)=>addDays(mStart(),i)).filter(d=>d>=TODAY());
 const clearName=()=>'Clear '+spanTxt([mStart(),addDays(mStart(),6)]);
@@ -3449,7 +3463,10 @@ function planIngs(s,n){const late=new Set(),ing=[],miss=new Set(),t0=TODAY();for
   if(kitOn()&&d>t0){const r=recipeByName(t)||ideaByName(t);if(r)needsOf(r).forEach(n=>n.o.forEach(o=>{const F=foods().filter(f=>f.key===o.key);if(!o.lbs&&F.length&&F.every(f=>tooOld(f,d)))late.add(o.key)}))}
   [t,e&&e.side].filter(Boolean).forEach(name=>{if(/^Leftovers/i.test(name))return;const r=recipeByName(name);if(r)for(let z=mi&&mi.x2?2:1;z--;)ing.push(...r.ingredients.filter(x=>!(e&&e.have||[]).some(h=>x.toLowerCase().includes(h))));else{const x=ideaByName(name);if(x)ing.push(...ideaIngs(x,mi&&mi.sc||folks()));else if(!mi||!['bf','lunch'].includes(mi.auto))miss.add(name)}});if(k==='d'){ing.push(...sideIngs(d));if(kitOn()&&d>t0)sideNeeds(d).forEach(n=>n.o.forEach(o=>{const F=foods().filter(f=>f.key===o.key);if(!o.lbs&&F.length&&F.every(f=>tooOld(f,d)))late.add(o.key)}))}}return{ing,miss,late}}
 // sort each ingredient into: buy, already covered, or a basic. Only the missing pounds are bought.
-function coverList(lines,late){const on=kitOn(),L=stockAt('',true),open=all('grocery').filter(g=>!g.done).map(g=>({g,key:groKey(g),f:foodOf(g.base||g.text)})),I=all('inv'),got=S().got||{},t0=TODAY();
+// before = what the days ahead of this week still need: that food at home, or on the list, is already spoken for
+function coverList(lines,late,before){const on=kitOn(),L=stockAt('',true),open=all('grocery').filter(g=>!g.done).map(g=>({g,key:groKey(g),f:foodOf(g.base||g.text)})),I=all('inv'),got=S().got||{},t0=TODAY();
+  if(before&&before.length)mergeLines(before).forEach(x=>{const f=foodOpts(x.raw);let w=f[0].lbs?lbOf(x.raw,f[0],x.amts):0;if(!w)return;const h=on&&f.find(k=>L.get(k.key)),e=h&&L.get(h.key);
+    if(e&&e.lb>=90)return;if(e){const u=Math.min(e.lb,w);e.lb-=u;w-=u;if(e.lb<=.05)L.delete(h.key)}const g=w>.05&&open.find(o=>o.key===x.key||f.some(k=>FOODS.includes(k)&&k.key===o.f.key));if(g)g.used=(g.used||0)+w});
   return mergeLines(lines).map(x=>{const f=foodOpts(x.raw),b=basicOf(x.key),as=(st,note,amts)=>({...x,st,note:note||'',...(amts?{amts}:{})});
     if((b&&!kitOut().includes(b))||(!b&&x.staple&&!(on&&COUNTS.test(x.key))))return as('base','',[]);
     if(b)x={...x,base:b,amts:[]};const list=open.find(o=>o.key===x.key||f.some(k=>FOODS.includes(k)&&k.key===o.f.key)),want=f[0].lbs?lbOf(x.raw,f[0],x.amts):0;
@@ -3465,7 +3482,7 @@ function coverList(lines,late){const on=kitOn(),L=stockAt('',true),open=all('gro
     if(!on&&got[x.key]&&diffDays(got[x.key],t0)<=6)return as('have','Bought '+dayAgo(got[x.key]));
     return as('buy')})}
 let PK={c:[],t:''},pkFrom='meals';
-function openPicker(lines,title,late){PK={t:title,c:coverList(lines,late),open:{}};if(!PK.c.length){flash('No ingredients to add.');return}renderPicker();show('gropick');scrollTo(0,0)}
+function openPicker(lines,title,late,before){PK={t:title,c:coverList(lines,late,before),open:{}};if(!PK.c.length){flash('No ingredients to add.');return}renderPicker();show('gropick');scrollTo(0,0)}
 function renderPicker(){const B=PK.c.filter(c=>c.st==='buy'),H=PK.c.filter(c=>c.st==='have'),Z=PK.c.filter(c=>c.st==='base');
   $('pkH').textContent=B.length?plural(B.length,'thing')+' to buy':'Nothing to buy';$('pkSub').textContent=PK.t+(B.length?'. Tap × to leave one off.':'. You have what you need.');
   const row=(c,b)=>`<div class="row"><div class="txt"><div class="t"><b>${esc(groText(c.base,c.amts))}</b></div>${c.note?`<div class="tag">${esc(c.note)}</div>`:''}</div>${b?`<button class="del" data-pkx="${PK.c.indexOf(c)}" aria-label="Leave off ${esc(c.base)}">×</button>`:`<button class="lnk" data-pkadd="${PK.c.indexOf(c)}" aria-label="Add ${esc(c.base)}">+ Add</button>`}</div>`;
@@ -3493,7 +3510,7 @@ function toggleGrocery(id){
   if(!done&&g.invId)all('grocery').forEach(x=>{if(x.id!==id&&x.invId===g.invId&&!x.done)items.delete(x.id)});
   saveLocal();render()}
 function renderShop(){const GR=all('grocery').sort((a,b)=>SECS.indexOf(a.sec||'Grocery')-SECS.indexOf(b.sec||'Grocery')||a.created-b.created),op=GR.filter(g=>!g.done),dn=GR.filter(g=>g.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0));let last='';
-  $('grActs').style.display=GR.length?'':'none';$('grClear').style.display=dn.length?'':'none';$('grAll').style.display=op.length?'':'none';
+  $('grActs').style.display=GR.length?'':'none';$('grClear').style.display=dn.length?'':'none';$('grAll').style.display=$('grSend').style.display=op.length?'':'none';
   const row=g=>`<div class="row ${g.done?'done':''}"><button class="chk ${g.done?'on':''}" data-gro="${esc(g.id)}" aria-label="Got it: ${esc(g.text)}" aria-pressed="${!!g.done}"></button><div class="txt"><b>${esc(g.text)}</b>${g.qty>1?` <span class="meta">× ${g.qty}</span>`:''}${g.done?(g.where?`<div class="meta">${esc(g.where)}</div>`:''):g.invId?'<div class="meta">Low in House inventory</div>':g.why==='out'?'<div class="meta">Marked out in Kitchen</div>':''}</div><button class="del" data-del="${esc(g.id)}" aria-label="Delete">×</button></div>`;
   $('lGro').innerHTML=op.length?op.map(g=>{const s=g.sec||'Grocery',hd=s!==last?`<div class="secH">${esc(secName(s))}</div>`:'';last=s;return hd+row(g)}).join(''):'<div class="empty">Nothing to buy.</div>';
   $('gotBox').style.display=dn.length?'':'none';$('lGot').innerHTML=dn.map(row).join('');
