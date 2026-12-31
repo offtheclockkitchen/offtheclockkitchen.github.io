@@ -65,7 +65,7 @@ body.onToday #hdPage,body:not(.onToday) #hdToday{display:none}
 .sheet .chips{flex-wrap:nowrap;gap:6px;margin:0 0 10px}.sheet .chip{flex:1 1 auto;padding:6px 4px;min-height:44px}
 .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;color:var(--ink)}
 .opt:disabled{opacity:.55}.opt .c{width:46px;height:46px;border-radius:14px;background:var(--lav);color:var(--acc);display:grid;place-items:center;flex:none}.opt .x{flex:1}.opt b{display:block;font-size:17px}.opt i{font-style:normal;color:var(--acc);font-size:22px}
-.pv{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:14px;overflow-wrap:anywhere}.pv ul,.pv ol{margin:6px 0;padding-left:20px}
+.pv{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:14px;overflow-wrap:anywhere}.pv ul,.pv ol{margin:6px 0;padding-left:20px}.heatPv{display:flex;gap:12px;align-items:center}.heatPv span{flex:1;min-width:0}
 .warn{background:var(--amb);color:var(--ambInk);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:14px}.warn b{display:block;font-size:15px}
 .ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:14px 0}.ck input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--acc)}
 .pill.good{background:#DDF3E4;color:#1E6B3C}.pill.bad{background:#FBE0E0;color:#A12626}
@@ -367,6 +367,7 @@ window.applyTheme=function(name,style,mode){
     <div class="box" id="ateBox" style="display:none;margin-top:14px"></div><div class="box" id="chkBox" style="display:none;margin-top:14px"></div>
     <div class="box" id="bkBox" style="display:none;margin-top:14px"><h3 id="bkT">Time for a backup</h3><p id="bkP"></p><div class="acts" style="margin:0"><button class="btn" id="bkGo" style="flex:1">Save a backup</button><button class="btn2" id="bkLater">Not now</button></div></div>
     <div class="box" id="trBox" style="display:none;margin-top:14px"><h3 id="trT"></h3><p>After that, Fill my plan, Kitchen updates and widgets stop. Everything you entered stays, and planning by hand, recipes, shopping lists and backups stay free.</p><div class="acts" style="margin:0"><button class="btn" id="trGo" style="flex:1">See the choices</button><button class="btn2" id="trOk">OK</button></div></div>
+    <div class="box" id="otBox" style="display:none;margin-top:14px"><h3>Get reminders on time</h3><p>Right now your phone may ring them up to an hour late. Tap Turn on, switch on <b>Allow setting alarms and reminders</b>, then go back.</p><div class="acts" style="margin:0"><button class="btn" id="otGo" style="flex:1">Turn on</button><button class="btn2" id="otNo">Not now</button></div></div>
 
     <div id="tiles"><div class="grp tl" data-tk="thaw" data-sec="meals"><h2 data-c="lThaw" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800"/></svg>Thaw tonight<i></i></h2>
     <div class="card" id="lThaw"></div></div>
@@ -927,7 +928,8 @@ window.applyTheme=function(name,style,mode){
     <div class="box andOnly">
       <h3>Notifications</h3>
       <p id="permText"></p>
-      <div class="acts" style="margin:0"><button class="btn" id="permBtn">Allow notifications</button><button class="btn2" id="testBtn">Send a test</button><button class="btn2" id="testMade" style="display:none">Test "Did you make it?"</button></div>
+      <p id="otText" style="display:none">They may ring up to an hour late. To fix that, tap Ring on time and switch on <b>Allow setting alarms and reminders</b>.</p>
+      <div class="acts" style="margin:0"><button class="btn" id="permBtn">Allow notifications</button><button class="btn" id="otBtn" style="display:none">Ring on time</button><button class="btn2" id="testBtn">Send a test</button><button class="btn2" id="testMade" style="display:none">Test "Did you make it?"</button></div>
     </div>
     <div class="card andOnly">
       <div class="set timed paidR"><input type="checkbox" id="sMorn"><label for="sMorn"><b>Morning briefing</b><br><span class="meta">Your shift, events, to-dos, chores and dinner</span></label><input type="time" id="sMornT" aria-label="Morning briefing time"></div>
@@ -1022,7 +1024,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.32 (Dec 31)':'Test version 0.34 (Dec 31)';
+const VER=PERSONAL?'Version 5.33 (Dec 31)':'Test version 0.35 (Dec 31)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2274,7 +2276,7 @@ function render(){
   const secsIn=[...new Set([...SECL(),...I.map(v=>v.sec)])];$('invMany').style.display=I.length?'':'none';
   $('lInv').innerHTML=I.length||own.length?secsIn.map(c=>{const A=I.filter(v=>v.sec===c),o=own.includes(c);return A.length||o?`<div class="secH" style="display:flex;justify-content:space-between;align-items:center"><span>${esc(secName(c))}</span>${o?`<button class="lnk" style="padding:0 0 0 12px" data-secedit="${esc(c)}" aria-label="Rename or delete ${esc(c)}">Edit</button>`:''}</div>${A.map(invRow).join('')||'<div class="meta" style="padding:10px 0">Nothing here yet.</div>'}`:''}).join(''):'<div class="empty">Add things you keep stocked, like paper towels or dog food.</div>';
   // shopping list
-  document.body.classList.toggle('free',!full());renderShop();renderAte();renderBk();renderTrial();if(document.querySelector('section[data-v="kitchen"].on'))renderKitchen();
+  document.body.classList.toggle('free',!full());renderShop();renderAte();renderBk();renderTrial();renderOnTime();if(document.querySelector('section[data-v="kitchen"].on'))renderKitchen();
   // recipes
   const RC=recipes(),nNeed=RC.filter(r=>r.needs).length;$('tRec').textContent=plural(RC.length,'recipe')+(nNeed?' · '+nNeed+' need details':'');
   const fq=$('rFind').value.trim().toLowerCase();
@@ -2475,18 +2477,25 @@ $('ocrIn').addEventListener('change',e=>ocrRead([...e.target.files]));
 let syncT=0;
 function syncSoon(){if(PV)return; // a preview never touches the real reminders and widgets
   clearTimeout(syncT);syncT=setTimeout(()=>{try{if(AND&&AND.setReminders)AND.setReminders(JSON.stringify(buildReminders()))}catch(e){}try{if(AND&&AND.setWidget)AND.setWidget(JSON.stringify(widgetData()))}catch(e){}},800)}
+// Android: may reminders ring at the exact minute? The user turns it on in the phone's settings ("Alarms & reminders")
+const OTK='otck.ontime',onTime=()=>!AND||!AND.onTime||AND.onTime();
+function renderOnTime(){let no=1;try{no=localStorage.getItem(OTK)}catch(e){}
+  $('otBox').style.display=!no&&!PV&&viewDay===TODAY()&&!onTime()&&AND.notifyStatus()==='granted'&&buildReminders().length?'':'none'}
+['otGo','otBtn'].forEach(i=>$(i).addEventListener('click',()=>{if(AND&&AND.askOnTime)AND.askOnTime()}));
+$('otNo').addEventListener('click',()=>{try{localStorage.setItem(OTK,'1')}catch(e){}renderOnTime()});
 function permUI(){
   if(!AND){$('permText').textContent='Reminders work once the app is installed on your phone.';$('permBtn').style.display='none';$('testBtn').style.display='none';return}
   const s=AND.notifyStatus?AND.notifyStatus():'unknown';
   $('permText').textContent=s==='granted'?'Notifications are on. Choose which reminders you want below.':'Notifications are off. Allow them so the app can remind you.';
   $('permBtn').style.display=s==='granted'?'none':'';
+  const late=s==='granted'&&!onTime();$('otText').style.display=$('otBtn').style.display=late?'':'none';
 }
 function calUI(){
   if(!AND){$('calText').textContent='Calendar events show up once the app is installed on your phone.';$('calBtn').style.display='none';return}
   const ok=calOK();$('calText').textContent=ok?'Connected. Events from the calendars ticked below show on Today.':'Not connected. Tap below and allow calendar access. '+APP+' can only read events; it can\'t change them.';
   $('calBtn').style.display=ok?'none':'';
 }
-window.onNotifyStatus=()=>{takeMeals();permUI();syncSoon()};
+window.onNotifyStatus=()=>{takeMeals();permUI();renderOnTime();syncSoon()};
 window.onCalendarStatus=()=>{loadCalendar();render();syncSoon()};
 window.onSystemTheme=reTheme;
 
@@ -2828,7 +2837,7 @@ function readShared(text){
 }
 /* Safe cooking temperatures, from the FoodSafety.gov chart. Never lower these.
    Ham, shellfish and bacon are left out on purpose: the chart gives them no single cooking temperature. */
-const HEAT={poultry:165,ground:160,game:160,whole:145,fish:145,egg:160,dish:165,stuff:165};
+const HEAT={poultry:165,ground:160,game:160,whole:145,fish:145,egg:160,dish:165,stuff:165,left:165};
 const H_DONE=/broth|stock|bouillon|soup|seasoning|rotisserie|\bcooked|pre-?cooked|canned|leftover|gravy|\bbase\b|ramen|nuggets|deli|smoked|\bgrilled\b|pepperoni|flavou?r|jerky|lunch ?meat|turkey (?:bacon|ham)|\bsauce\b|\brub\b|peppered|vegan|meatless|plant[- ]based|cauliflower|eggplant|fish sticks|pork (?:and|&|n) beans|pork rinds|(?:burger|hamburger|steak) (?:buns?|rolls?|helper|fries)/;
 const H_POUL=/\b(chicken|turkey|duck|cornish hen|hen)s?\b/,H_GRND=/\b(?:ground|minced) (beef|pork|chuck|round|sirloin|meat|lamb|veal|bison|sausage)\b|\b(hamburger|meatloaf mix)\b|\b(?:italian|breakfast|pork|fresh|bulk) (sausage)s?\b|\b(bratwurst|chorizo)s?\b/;
 const H_WHOLE=/\b(steak)s?\b|\b(brisket)\b|\b(?:chuck|rump|pot|round|rib|sirloin|blade) (roast)\b|\b(beef|pork|lamb|veal|bison|goat)\b|\b(?:baby back|spare|country[- ]style|short) ?(ribs)\b|\bboston (butt)\b/,H_FISH=/\b(salmon|tilapia|cod|halibut|trout|catfish|haddock|mahi[- ]mahi|snapper|flounder|swordfish|sea bass|white fish|fish)\b|\b(tuna) steaks?\b/;
@@ -2850,16 +2859,39 @@ function heatMeats(r){
   if(/\bstuff(?:ed|ing)? (?:the |your )?(?:whole )?(?:turkey|chicken|bird|hens?|duck|goose)\b(?! (?:breast|thigh|cutlet))|\b(?:stuffing|dressing)\b[^.\n]{0,40}\b(?:cavity|in(?:to|side)? (?:the |your )?(?:turkey|chicken|bird|hens?|duck))\b|\bcavity\b[^.\n]{0,30}\bwith (?:the )?(?:stuffing|dressing)\b/i.test(r.steps.join('\n')))L.push({k:'stuff',name:'stuffing',min:HEAT.stuff,re:'stuffing|dressing'});
   return L.filter((x,i)=>L.findIndex(y=>y.name===x.name&&y.min===x.min)===i)}
 // inside temperatures written in the steps, with the sentence they are in. Oven, water and oil temperatures don't count
-function heatTemps(r){const T=[];
+function heatTemps(r,all){const T=[];
   r.steps.forEach((st,i)=>{let at=0;st.split(/([.!?;]\s+)/).forEach(q=>{
-    if(!/leftover|reheat/i.test(q))for(const m of q.matchAll(/(\d{2,3})(?:\s*(?:°|º)?\s*[fF]?\s*(?:-|–|to)\s*(\d{2,3}))?\s*(?:(?:°|º|degrees?\b|deg\b\.?)\s*(f(?:ahrenheit)?|c(?:elsius)?)?\b|(f|c)\b)/gi)){
+    if(all||!/leftover|reheat/i.test(q))for(const m of q.matchAll(/(\d{2,3})(?:\s*(?:°|º)?\s*[fF]?\s*(?:-|–|to)\s*(\d{2,3}))?\s*(?:(?:°|º|degrees?\b|deg\b\.?)\s*(f(?:ahrenheit)?|c(?:elsius)?)?\b|(f|c)\b)/gi)){
       const u=(m[3]||m[4]||'').toLowerCase()[0],c=u==='c'||!u&&/celsius/i.test(st),f=c?Math.round(+m[1]*9/5+32):+m[1],hi=m[2]&&(c?+m[2]*9/5+32:+m[2]),pre=q.slice(Math.max(0,m.index-34),m.index).toLowerCase(),post=q.slice(m.index+m[0].length,m.index+m[0].length+14).toLowerCase();
       if(f<90||f>212||hi>212||/^\s*(?:oven|smoker|grill|water|oil)/.test(post)||/\b(?:oven|(?:the|a|your|hot) (?:grill|smoker)|preheat|water|milk|oil|syrup|sugar|yeast|dough|candy|warm|hold)\b[^,]*$/.test(pre)&&!/internal|inside|center|middle|reach|thermometer/.test(pre))continue;
       T.push({i,s:at+m.index,e:at+m.index+m[0].length,f,c,q,in:/internal|inside|center|middle|thermometer|reach|regist|reads?\b|until|temp|\b(?:cook|bake|roast|grill|smoke|fry|broil)\w*\b.*\bto $/.test(q.slice(0,m.index).toLowerCase())})}
     at+=q.length})});return T}
+// a casserole baked as one dish (with raw meat, cooked meat, canned fish or no meat): the step where it bakes, or -1
+function heatDish(r){
+  const n=r.name||'';if(['dessert','bread','soup'].includes(r.cat)||/\b(?:soup|salad|sauce|dip|seasoning|crust|topping|skillet|sheet[- ]pan|cakes?|cookies?|brownies?|pudding|cobbler|crisp|muffins?|granola|fruit|apples?|peach(?:es)?|berry|cookout|clam ?bake)\b/i.test(n)&&!/casserole/i.test(n))return -1;
+  const named=/casserole|lasagna|\bhot ?dish\b|tetrazzini|\bbaked (?:ziti|spaghetti|pasta|penne|rigatoni|mac)|\benchiladas?\b|\bpot ?pie\b|(?:shepherd'?s|cottage|tamale) pie|moussaka|\bgratin\b|\b(?:pasta|rice|noodle|tater tot|hash ?brown|ziti|chicken|tuna|turkey|ham|taco|cheese|broccoli|potato)\s+bake\b/i.test(n),
+    st=r.steps.join('\n'),meat=r.ingredients.some(x=>/\bcream of [a-z]+(?: [a-z]+)? soup\b/i.test(x)||H_CKD.test(x)&&!/broth|stock|bouillon|soup/i.test(x))&&!heatMeats(r).some(x=>['whole','fish','game'].includes(x.k)),pan=/9 ?x ?13|12 ?x ?8|\b(?:baking|casserole) dish\b/i.test(st);
+  if(!named&&!(meat&&pan))return -1;
+  const at=r.steps.reduce((a,t,i)=>/\bbak(?:e|ing)\b(?! (?:dish|sheet|pan|powder|soda))|\bbroil\b|\b(?:in|into|to) (?:the |a |your )?(?:hot |preheated )*oven\b/i.test(t)?i:a,-1);
+  return at<0&&named&&(r.method==='slow'||/slow cooker|crock ?-?pot/i.test(st))?r.steps.reduce((a,t,i)=>/\bon (?:low|high)\b|\bhours?\b/i.test(t)?i:a,-1):at}
+// meat or fish that is already cooked when it goes in
+const H_CKD=/\b(?:cooked|pre-?cooked|rotisserie|left-?over|canned)\b(?=.*\b(?:chicken|turkey|beef|pork|ham|meat|steak|roast|sausage|salmon|fish|tuna)\b)|\b(?:chicken|turkey|beef|pork|ham|meat|steak|roast|sausage)s?\b(?=.*\b(?:cooked|left-?over)\b)|\bcans?\b.*\b(?:tuna|salmon|chicken)\b/i;
+const H_HOT=/\b(?:re-?)?heat(?:ed|ing|s)?\b(?! (?:the |a |your |an? )?(?:\w+ )?(?:oven|oil|butter|grill|griddle|pan|skillet|wok|broiler|waffle|air fryer|water)\b)(?! (?:is|to) )|\bwarm(?:ed|ing)? (?:up|it|the|them|through|until|in)\b|\bmicrowave\b|\bon (?:low|high)\b/i;
+// leftovers that are heated again: {at, i0, own} (the last step that heats them, the first that uses them), or null for cold dishes
+function heatLeft(r){
+  const L=r.ingredients.filter(x=>/\bleft-?overs?\b/i.test(x)&&!/\b(?:breads?|buns?|rolls?|croissants?|bagels?|tortillas?|chips|crackers?|wine|candy|cookies?|cakes?|icing|frosting|cheese|herbs?|crust|whey|brine|marinade|pickles?|toppings?)\b/i.test(x)),
+    again=t=>/\bre-?heat/i.test(t)&&!/\bleft-?overs?\b|\bto re-?heat\b/i.test(t),C=L.length?L:r.steps.some(again)?r.ingredients.filter(x=>H_CKD.test(x)):[];
+  if(!C.length)return null;
+  const own=new Set(['left-?overs?']);C.forEach(x=>x.toLowerCase().replace(/\(.*?\)|,.*$/g,z=>/left-?over|cooked/.test(z)?z:' ').split(/[^a-z-]+/).forEach(w=>{if(w.length>2&&!/^(?:left-?overs?|(?:pre-?)?cooked|rotisserie|cups?|cans?|lbs?|pounds?|ounces?|tbsp|tsp|roast(?:ed)?|shredded|diced|chopped|sliced|cubed|grilled|boneless|skinless|about|from|the|and|for|small|large|canned|baked|smoked|pulled|bowls?|pieces?|any|your|white|dark|cold)$/.test(w))own.add(w.replace(/s$/,'')+'s?')}));
+  own.add('meat');const me=new RegExp('\\b(?:'+[...own].join('|')+')\\b','i'),mine=t=>me.test(t.replace(/\b(?:beef|chicken|turkey|pork|fish) (?:broth|stock|base|bouillon|gravy|soup)/gi,'')),
+    named=r.steps.findIndex(mine),i0=named>=0?named:r.steps.findIndex(t=>/\beverything\b|\ball\b/i.test(t)),hot=t=>H_HOT.test(t)||H_COOK.test(t);if(i0<0)return null;
+  const cold=/\b(?:salad|slaw|sandwich(?:es)?|wraps?|cold|dip|spread|platter)\b/i.test(r.name)||r.steps.slice(i0).some(t=>/\bserve (?:it )?(?:cold|chilled)\b|\bchill\b|\brefrigerate (?:for|until|at least)\b/i.test(t));
+  // in a cold dish only a sentence that heats the leftovers themselves counts
+  const at=r.steps.reduce((a,t,i)=>i>=i0&&(cold?t.split(/[.;!]/).some(q=>mine(q)&&H_HOT.test(q)):hot(t)&&(i>i0||mine(t)||/\beverything\b|\ball\b/i.test(t)))?i:a,-1);
+  return at<0?null:{at,i0,mine}}
 // what still needs a temperature: {name, min, add, at} for a new step after step number at, or {low, i, to} for a step to correct
 function heatNeeds(r){
-  const M=heatMeats(r);if(!M.length)return[];const T=heatTemps(r),has=(x,t)=>new RegExp('\\b(?:'+x.re+')s?\\b','i').test(t.replace(/\b(?:beef|chicken|turkey|pork|fish) (?:broth|stock|base|bouillon|gravy|sauce|soup|consomm.)/gi,'')),
+  const M=heatMeats(r),T=heatTemps(r),has=(x,t)=>new RegExp('\\b(?:'+x.re+')s?\\b','i').test(t.replace(/\b(?:beef|chicken|turkey|pork|fish) (?:broth|stock|base|bouillon|gravy|sauce|soup|consomm.)/gi,'')),
     mine=x=>T.filter(t=>{const g=y=>/\bmeat\b/i.test(y)||!M.some(z=>has(z,y));return has(x,t.q)||(g(t.q)&&(has(x,r.steps[t.i])||g(r.steps[t.i])))});
   let out=[];
   for(const x of M){const A=mine(x),lows=A.filter((t,i)=>t.f<x.min&&(t.in||/[(/]\s*$/.test(r.steps[t.i].slice(0,t.s))&&A[i-1]?.in&&A[i-1].i===t.i)),ok=A.some(t=>t.f>=x.min);
@@ -2868,11 +2900,24 @@ function heatNeeds(r){
   // browned first, then baked as one dish: one line for the whole dish
   const bake=r.steps.reduce((a,t,i)=>/\bbak(?:e|ing)\b(?! (?:dish|sheet|pan|powder|soda))|\bbroil\b/i.test(t)?i:a,-1),mixed=x=>x.k==='egg'||(x.k==='ground'||x.k==='poultry')&&r.steps.some((t,i)=>i<bake&&H_COOK.test(t)&&(has(x,t)||/\bmeat\b/i.test(t))),
     miss=out.filter(x=>!x.low),mx=bake<0?[]:miss.filter(mixed);
+  // the middle of the dish already reaches 165: that covers everything baked in it
+  if(T.some(t=>t.i>=bake&&bake>=0&&t.f>=HEAT.dish&&/\b(?:dish|casserole|cent(?:er|re)|middle)\b/i.test(t.q))){out=out.filter(x=>!mx.includes(x));mx.length=0}
   if(mx.some(x=>x.k!=='egg')&&/casserole|lasagna|\bbaked?\b|ziti|enchilada|pot pie|9 ?x ?13|baking dish|12 ?x ?8/i.test(r.name+' '+r.steps.join(' ')))
     out=[...out.filter(x=>!mx.includes(x)),{k:'dish',name:'whole dish',min:HEAT.dish,re:'dish',at:bake+1}];
+  // every other casserole: the middle of the dish. Egg dishes keep their own 160
+  const cas=M.some(x=>x.k==='egg')||out.some(x=>x.k==='dish')?-1:heatDish(r);
+  if(cas>=0){const D=T.filter(t=>t.i>=cas&&t.f>=120&&!/\b(?:cool|rest|stand)/i.test(t.q)),bird=x=>x.k==='poultry'&&(x.low?x.i>=cas:!mixed(x));
+    if(!D.some(t=>t.f>=HEAT.dish)&&!out.some(bird)){const lows=D.filter(t=>t.in&&!M.some(z=>has(z,t.q)));
+      out=out.filter(x=>x.low||x.k==='stuff');out.push(lows.length?{k:'dish',name:'whole dish',min:HEAT.dish,low:true,i:lows[lows.length-1].i,lows}:{k:'dish',name:'whole dish',min:HEAT.dish,re:'dish',at:cas+1})}}
+  // leftovers that are heated again. A full boil is hot enough, and so is a casserole that reaches 165
+  const old=cas>=0||out.some(x=>x.k==='dish')?null:heatLeft(r);
+  if(old){const A=heatTemps(r,true).filter(t=>t.i>=old.i0&&t.f>=120&&(old.mine(t.q)||!M.some(z=>has(z,t.q)))&&!/\b(?:cool|rest|stand|keep)\b/i.test(t.q)),
+      boil=r.steps.some((t,i)=>i>=old.i0&&/\b(?:bring|brought|comes?|return)\b[^.]{0,30}\bboil\b|\brolling boil\b/i.test(t)),lows=A.filter(t=>t.i<=old.at&&(t.in||/heat|\bwarm/i.test(t.q)));
+    if(!boil&&!A.some(t=>t.f>=HEAT.left))out.push(lows.length?{k:'left',name:'leftovers',min:HEAT.left,low:true,i:lows[lows.length-1].i,lows}:{k:'left',name:'leftovers',min:HEAT.left,at:old.at+1})}
   const slow=r.method==='slow'||/slow cooker|crock ?-?pot/i.test(r.steps.join(' '));
   return out.map(x=>{
     if(x.low){const c=y=>y.c?Math.ceil((x.min-32)*5/9-.3)+'°C':x.min+'°F';let t=r.steps[x.i];x.lows.filter(y=>y.i===x.i).sort((a,b)=>b.s-a.s).forEach(y=>{t=t.slice(0,y.s)+c(y)+t.slice(y.e)});return{...x,to:t}}
+    if(x.k==='left')return{...x,add:`Reheat until it reaches ${x.min}°F all the way through (check with a food thermometer).`};
     if(x.k==='dish')return{...x,add:`Bake until the middle of the dish reaches ${x.min}°F (check with a food thermometer).`};
     const n=r.steps.length,V=r.steps.map((t,i)=>H_COOK.test(t)?i:-1).filter(i=>i>=0),i0=r.steps.findIndex(t=>has(x,t)||/\bmeat\b|\beverything\b|\ball (?:the |of the |other )*ingredients\b/i.test(t));let at=-1;
     if(i0>=0){if(slow&&!['ground','fish'].includes(x.k))at=r.steps.findIndex((t,i)=>i>=i0&&/\bon (?:low|high)\b|\bhours?\b/i.test(t)&&H_COOK.test(t));
@@ -2932,6 +2977,8 @@ window.onNoEmail=()=>flash('No email app found. Use Copy it instead.');
 const serves=r=>/^\d+(\s*(to|-|–)\s*\d+)?$/.test(r.servings)?'Serves '+r.servings:r.servings;
 const flagList=F=>F.map(f=>`<div class="warn ${f.lv}"><b>${esc(f.t)}</b>${esc(f.why)}</div>`).join('');
 let addToQueue=null,queueNote='',cookMenu=()=>[],sh=null,mailText='';
+// the steps added or fixed on the way to sharing, shown in full on the last screen (sh.fx: {t, low})
+function heatShown(r){sh.fx=(sh.fx||[]).filter((x,i,A)=>r.steps.includes(x.t)&&A.findIndex(y=>y.t===x.t)===i).sort((a,b)=>r.steps.indexOf(a.t)-r.steps.indexOf(b.t));return sh.fx.map(x=>x.t)}
 function closeShare(){sh=null;$('shareSheet').innerHTML=''}
 function whyNotCommunity(r){return r.url||r.source==='tiktok'?'Not for recipes saved from a website or video.':r.starter?'Not for starter recipes. Share one of your own.':r.com?'This one came from the community.':r.shared?'This one came from a friend.':''}
 const SH_ICON={send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',com:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M16 4.800a3.5 3.5 0 0 1 0 6.400M18 14.500c2 .8 3.5 2.8 3.5 5.5"/>'};
@@ -2949,13 +2996,14 @@ function renderShare(){
     h=`<h3>${blk?'Almost ready':'Worth a look'}</h3><div class="meta" style="margin-top:4px">${blk?'Please fix these before sharing.':'These could help people cook it safely.'}</div>${sh.said?`<p class="msg" role="status" style="margin:10px 0 0">${esc(sh.said)}</p>`:''}${F.map((f,i)=>`<div class="warn ${f.lv}"><b>${esc(f.t)}</b>${esc(f.why)}${f.heat?`<button class="btn full" data-sh="heat:${i}" style="margin-top:10px">${f.heat.low?'Fix the temperature':'Add the safe temperature'}</button>`:''}</div>`).join('')}
     <div class="acts" style="margin:16px 0 0"><button class="${F.some(f=>f.heat)?'btn2':'btn'}" style="flex:1" data-sh="edit">Edit recipe</button>${blk?'<button class="btn2" data-sh="close">Not now</button>':'<button class="btn2" data-sh="anyway">Share as it is</button>'}</div>`}
   else if(sh.step==='heat'){const x=sh.heat;
-    h=`<h3>${x.low?'Fix the temperature':'Add the safe temperature'}</h3><p class="meta" style="margin:4px 0 0">${x.low?`Step ${x.i+1} will say this instead. You can change the words.`:'This becomes a new step. You can change the words.'}</p>
-    ${x.low?`<div class="lbl">Step ${x.i+1} now</div><div class="pv">${esc(r.steps[x.i])}</div>`:''}<label class="lbl" for="shHeat">${x.low?'New step '+(x.i+1):'New step'}</label><textarea class="f" id="shHeat" rows="4" maxlength="500">${esc(sh.txt)}</textarea>
+    h=`<h3>${x.edit?'Edit this step':x.low?'Fix the temperature':'Add the safe temperature'}</h3><p class="meta" style="margin:4px 0 0">${x.edit?'Change the words, then tap Save.':x.low?`Step ${x.i+1} will say this instead. You can change the words.`:'This becomes a new step. You can change the words.'}</p>
+    ${x.low&&!x.edit?`<div class="lbl">Step ${x.i+1} now</div><div class="pv">${esc(r.steps[x.i])}</div>`:''}<label class="lbl" for="shHeat">${x.edit?'Step '+(x.i+1):x.low?'New step '+(x.i+1):'New step'}</label><textarea class="f" id="shHeat" rows="4" maxlength="500">${esc(sh.txt)}</textarea>
     ${x.low?'':`<label class="lbl" for="shAt">Where it goes</label><select class="sel" id="shAt" style="width:100%">${r.steps.map((t,i)=>`<option value="${i+1}" ${sh.at===i+1?'selected':''}>After step ${i+1}: ${esc(t.length>44?t.slice(0,42).trim()+'…':t)}</option>`).join('')}</select>`}
     <p class="msg" id="shMsg" role="status"></p><p class="note" style="margin:8px 0 12px">Temperature from FoodSafety.gov. This saves to your own recipe too.</p>
     <div class="acts" style="margin:0"><button class="btn" style="flex:1" data-sh="heatsave">Save</button><button class="btn2" data-sh="heatback">Back</button></div>`}
   else{const n=r.ingredients.length-3;
     h=`<h3>Share to community</h3>${sh.said?`<p class="msg" role="status" style="margin:6px 0 0">${esc(sh.said)}</p>`:''}<div class="lbl">This is all that gets shared</div><div class="pv"><b>${esc(r.name)}</b><ul>${r.ingredients.slice(0,3).map(i=>`<li>${esc(i)}</li>`).join('')}</ul><div class="meta" style="margin-top:6px">${n>0?'+ '+plural(n,'more ingredient')+' and ':'And '}${plural(r.steps.length,'step')}${r.servings||r.thaw||r.freezes?', plus servings, freezing and thawing details':''}. Your notes stay private.</div></div>
+    ${heatShown(r).map((t,j)=>`<div class="lbl">${esc(sh.fx[j].low?'Fixed':'Added')}: step ${r.steps.indexOf(t)+1}</div><div class="pv heatPv"><span>${esc(t)}</span><button class="btn2" data-sh="heatedit:${j}" aria-label="Edit step ${r.steps.indexOf(t)+1}">Edit</button></div>`).join('')}
     <label class="lbl" for="shNick">Your name or nickname (optional)</label><input class="f" id="shNick" maxlength="30" autocomplete="off" placeholder="Like Nana K" value="${esc(sh.nick)}"><div class="meta" id="shBy" style="margin-top:6px">${esc(byLine(sh.nick))}</div>
     <label class="ck"><input type="checkbox" id="shOk" ${sh.ok?'checked':''}><span>This recipe is mine to share, and I know copies people save can't be taken back.</span></label>
     <p class="msg" id="shMsg" role="status"></p>
@@ -2970,10 +3018,11 @@ $('shareSheet').addEventListener('click',async e=>{
   if(k==='edit'){closeShare();rLoad(r);return}
   if(k==='com'){sh.step=screenRecipe(r).length?'fix':'com';renderShare();return}
   if(k.startsWith('heat:')){const h=screenRecipe(r)[+k.slice(5)]?.heat;if(h){sh={...sh,step:'heat',heat:h,txt:h.low?h.to:h.add,at:h.at,said:''};renderShare()}return}
-  if(k==='heatback'){sh.step='fix';renderShare();return}
+  if(k.startsWith('heatedit:')){const x=sh.fx[+k.slice(9)],i=x?r.steps.indexOf(x.t):-1;if(i>=0){sh={...sh,step:'heat',heat:{low:true,edit:true,i,was:x},txt:x.t,said:''};renderShare()}return}
+  if(k==='heatback'){sh.step=sh.heat.edit?'com':'fix';renderShare();return}
   if(k==='heatsave'){const t=sh.txt.replace(/\s+/g,' ').trim();if(!t){$('shMsg').textContent='Write the step first, or tap Back.';return}
-    const st=[...r.steps],x=sh.heat;if(x.low)st[x.i]=t;else st.splice(sh.at,0,t);items.set(r.id,{...r,steps:st});saveLocal();render();
-    sh.said=`Saved in your recipe as step ${x.low?x.i+1:sh.at+1}.`;sh.step=screenRecipe(items.get(r.id)).length?'fix':'com';renderShare();return}
+    const st=[...r.steps],x=sh.heat;if(x.low)st[x.i]=t;else st.splice(sh.at,0,t);items.set(r.id,{...r,steps:st});saveLocal();render();sh.fx=[...(sh.fx||[]).filter(y=>y!==x.was&&!(x.low&&y.t===r.steps[x.i])),{t,low:x.edit?x.was.low:!!x.low}];
+    sh.said=`Saved in your recipe as step ${x.low?x.i+1:sh.at+1}.`;const F=screenRecipe(items.get(r.id));sh.step=(x.edit?F.some(f=>f.heat):F.length)?'fix':'com';renderShare();return}
   if(k==='anyway'){sh.said='';sh.step='com';renderShare();return}
   if(k==='friend'){const t=recipeText(r);closeShare();
     if(AND&&AND.shareText){AND.shareText(t,r.name);return}
