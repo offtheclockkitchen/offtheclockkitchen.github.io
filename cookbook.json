@@ -1,40 +1,6 @@
 {
  "type": "otck-cookbook",
  "version": 1,
- "updated": "2026-12-25",
- "recipes": [
-  {
-   "id": "qmy3xiqggppz7",
-   "name": "Pot Roast",
-   "by": "KDubb",
-   "added": "2026-12-25",
-   "category": "main",
-   "method": "slow",
-   "thaw": {
-    "item": "chuck roast",
-    "nights": 2
-   },
-   "ingredients": [
-    "2-3 lb chuck roast",
-    "1.5lb baby potatoes",
-    "1 bag baby carrots",
-    "1 stick butter",
-    "1 can French onion soup",
-    "1 can cream of mushroom soup",
-    "1 packet ranch dressing mix",
-    "1 packet brown gravy mix",
-    "Garlic salt",
-    "Onion powder",
-    "Cajun seasoning"
-   ],
-   "steps": [
-    "Melt butter.",
-    "Mix in ranch dressing mix, gravy mix, garlic powder/salt, onion powder and Cajun seasoning. Dissolve all the seasonings!",
-    "Pour both cans into the butter/seasoning mix. Mix it very well.",
-    "Sear roast on all sides",
-    "Put roast in crock pot or pressure cooker, then pour mixture over roast.",
-    "Crock pot: cook on low for 8 hours. Pressure cooker: 45 minutes (if it's still tough after 45, put it back in for another 30)."
-   ]
-  }
- ]
+ "updated": "2026-12-31",
+ "recipes": []
 }
