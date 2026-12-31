@@ -152,10 +152,10 @@ textarea.f{min-height:90px;line-height:1.4}
 .rcard:first-child{border-top:0}
 .rtop{display:flex;gap:12px;align-items:flex-start}
 .days{display:flex;gap:5px;margin-top:8px}
-.day{width:36px;height:54px;border-radius:9px;border:1px solid var(--line);background:none;font-size:11px;padding:0;display:grid;place-items:center;line-height:1.1;color:var(--ink)}
-.day i{font-style:normal;font-size:12px;height:13px;line-height:13px}
-.day.dk{background:var(--acc);border-color:var(--acc);color:var(--onAcc);font-weight:700}
-.day:not(.dk){opacity:.45}
+.day{width:34px;height:44px;border-radius:9px;border:1px solid var(--line);background:none;font-size:11px;padding:0;display:grid;place-items:center;line-height:1.1;color:var(--ink)}
+.day.on{background:var(--acc);border-color:var(--acc);color:var(--onAcc);font-weight:700}
+.day.part{border-color:var(--acc);border-width:2px}
+.day:disabled{opacity:.35}
 
 .wk{display:flex;align-items:center;gap:8px;margin:22px 0 10px}
 .wk h2{margin:0;flex:1;text-align:center}.wkt{flex:1;text-align:center}.wkt span{font-size:14px;color:var(--mute)}
@@ -402,7 +402,7 @@ window.applyTheme=function(name,style,mode){
     </div>
     <div data-tp="plan:habits">
     <div class="hrow"><h2 data-c="lRout">Habits<i></i></h2><button class="btn" data-open="rtBox">+ Add</button></div>
-    <p class="sub">Anything that repeats, like medicines, water or workouts. Dark days are the days it's set for. Tap one to mark it done with a ✓.</p>
+    <p class="sub">Anything that repeats, like medicines, water or workouts. Tap a day to mark it done.</p>
     <div class="box" id="rtBox" style="display:none">
       <h3 id="rtTitle">New habit</h3>
       <form id="fRout">
@@ -1010,7 +1010,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.30 (Dec 30)':'Test version 0.32 (Dec 30)';
+const VER=PERSONAL?'Version 5.29 (Dec 31)':'Test version 0.31 (Dec 31)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1198,9 +1198,6 @@ const routines=()=>(tasksOn()?all('habit'):[]).sort((a,b)=>a.created-b.created);
 const rEnd=h=>h.runDays?addDays(h.start,h.runDays-1):'';
 function isOn(h,d){
   if(!h.start||d<h.start)return false;const e=rEnd(h);if(e&&d>e)return false;
-  return onSched(h,d)}
-// the days it repeats on, whether or not it has started yet
-function onSched(h,d){
   const s=h.sched||{type:'daily'};
   if(s.type==='week')return (s.days||[]).includes(dow(d));
   if(s.type==='interval')return diffDays(h.start,d)%Math.max(1,s.every||1)===0;
@@ -1213,7 +1210,7 @@ const dayDone=(h,d)=>[...Array(nSlots(h))].every((_,i)=>slotDone(h,d,i));
 const dayPart=(h,d)=>!dayDone(h,d)&&[...Array(nSlots(h))].some((_,i)=>slotDone(h,d,i));
 function setDay(h,d,arr){const days={...(h.days||{})};if(arr.every(Boolean))days[d]=arr.length===1?true:arr;else if(arr.some(Boolean))days[d]=arr;else delete days[d];put({...h,days})}
 function toggleSlot(id,d,i){const h=items.get(id);if(!h)return;const arr=[...Array(nSlots(h))].map((_,k)=>slotDone(h,d,k));arr[i]=!arr[i];setDay(h,d,arr)}
-function toggleHabit(id,d){const h=items.get(id);if(!h)return;const full=dayDone(h,d);setDay(h,d,[...Array(nSlots(h))].map(()=>!full))}
+function toggleDay(id,d){const h=items.get(id);if(!h)return;const full=dayDone(h,d);setDay(h,d,[...Array(nSlots(h))].map(()=>!full))}
 function streak(h){let n=0,d=TODAY();if(isOn(h,d)&&!dayDone(h,d))d=addDays(d,-1);for(let k=0;k<400&&d>=h.start;k++,d=addDays(d,-1)){if(!isOn(h,d))continue;if(dayDone(h,d))n++;else break}return n}
 const rActive=h=>{const e=rEnd(h),t0=TODAY();return h.start<=t0&&(!e||e>=t0)};
 function schedText(h){
@@ -1362,10 +1359,8 @@ const BREAKFASTS=[
   dish('Eggs and toast',[[8,'','eggs'],'Bread','Butter'],'About 10 minutes.'),dish('Cheesy scrambled eggs',[[8,'','eggs'],'Shredded cheese','Butter'],'About 10 minutes.'),
   dish('Bacon and eggs',[[8,'','eggs'],'Bacon'],'About 15 minutes.'),dish('Breakfast burrito',[[6,'','eggs'],'Tortillas','Shredded cheese'],'About 10 minutes.')];
 const ideaByName=t=>{const k=String(t).trim().toLowerCase();return [...LUNCHES,...BREAKFASTS,...SIDES].find(x=>x.name.toLowerCase()===k)};
-// Sausage and eggs takes the number of links they cook, once sausage is counted in links
-const linkUse=x=>{const L=x.name==='Sausage and eggs'&&lnFor('breakfast sausage');return L&&L.use?L:null};
 // what an idea takes for this many servings: cans and eggs whole, pounds and cups by the quarter
-const ideaIngs=(x,sc)=>x.L.map(a=>{if(!Array.isArray(a))return a;const L=/sausage/.test(a[2])&&linkUse(x);if(L)return L.use+' '+(/links?$/i.test(L.name)?L.name:L.name+' links').toLowerCase();const q=a[0]*sc/4,v=a[1]==='can'||a[1]==='cans'||!a[1]||a[1]==='oz'?Math.ceil(q-.01):Math.ceil(q*4-.01)/4;return fmtQ(v)+(a[1]?' '+a[1]:'')+' '+a[2]});
+const ideaIngs=(x,sc)=>x.L.map(a=>{if(!Array.isArray(a))return a;const q=a[0]*sc/4,v=a[1]==='can'||a[1]==='cans'||!a[1]||a[1]==='oz'?Math.ceil(q-.01):Math.ceil(q*4-.01)/4;return fmtQ(v)+(a[1]?' '+a[1]:'')+' '+a[2]});
 const nearMeals=(d,k)=>new Map([-4,-3,3,-2,2,-1,1].map(j=>[mealText(addDays(d,j),k).replace(/^Leftovers: /,'').toLowerCase(),Math.abs(j)]));
 // the one that fits best: food at home (protein first), not the same as the days around it
 function bestSmall(d,k,pool,ex){const L=stockAt(d),near=nearMeals(d,k),A=pool.filter(r=>!avoided(r)&&!lateThaw(r,d)&&!(ex&&ex.has(r.name.toLowerCase())));
@@ -2233,7 +2228,7 @@ function render(){
   $('lTodos').innerHTML=list(open,t=>taskRow(t),'Nothing to do. Add a to-do above.');
   $('lDone').innerHTML=list(T.filter(t=>t.done).sort((a,b)=>(b.doneAt||0)-(a.doneAt||0)).slice(0,15),t=>taskRow(t),'Nothing finished yet.');
   const last7=[...Array(7)].map((_,i)=>addDays(t0,i-6));
-  const rCard=h=>{const s=streak(h);return `<div class="rcard"><div class="rtop"><div class="txt"><b>${esc(h.name)}</b><div class="meta">${esc(schedText(h))}</div>${runPill(h)}<div><button class="lnk" data-redit2="${esc(h.id)}">Edit</button></div></div><div class="badge ${s?'':'zero'}"><b>${s}</b><span>day streak</span></div><button class="del" data-del="${esc(h.id)}" aria-label="Delete habit">×</button></div><div class="days">${last7.map(k=>{const d=parse(k),on=isOn(h,k),e=rEnd(h),set=onSched(h,k)&&!(e&&k>e),dn=dayDone(h,k),pt=dayPart(h,k);return `<button class="day ${set?'dk':''}" data-hday="${esc(h.id)}" data-d="${k}" ${on?'':'disabled'} aria-label="${esc(h.name)}, ${esc(nice(k))}, ${dn?'done':pt?'partly done':set?'not done':'day off'}"><span>${d.toLocaleDateString(undefined,{weekday:'narrow'})}</span><span>${d.getDate()}</span><i>${dn?'✓':pt?[...Array(nSlots(h))].filter((_,i)=>slotDone(h,k,i)).length+'/'+nSlots(h):''}</i></button>`}).join('')}</div></div>`};
+  const rCard=h=>{const s=streak(h);return `<div class="rcard"><div class="rtop"><div class="txt"><b>${esc(h.name)}</b><div class="meta">${esc(schedText(h))}</div>${runPill(h)}<div><button class="lnk" data-redit2="${esc(h.id)}">Edit</button></div></div><div class="badge ${s?'':'zero'}"><b>${s}</b><span>day streak</span></div><button class="del" data-del="${esc(h.id)}" aria-label="Delete habit">×</button></div><div class="days">${last7.map(k=>{const d=parse(k),on=isOn(h,k);return `<button class="day ${dayDone(h,k)?'on':dayPart(h,k)?'part':''}" data-hday="${esc(h.id)}" data-d="${k}" ${on?'':'disabled'} aria-label="${esc(h.name)} ${k}">${d.toLocaleDateString(undefined,{weekday:'narrow'})}<br>${d.getDate()}</button>`}).join('')}</div></div>`};
   $('lRout').innerHTML=list([...R.filter(rActive),...R.filter(h=>!rActive(h))],rCard,'No habits yet. Add one above.');
   // home tab
   $('lChores').innerHTML=list(C,c=>choreRow(c,{edit:true}),'Add chores like laundry, trash or changing the sheets.');
@@ -2711,7 +2706,7 @@ document.addEventListener('click',e=>{
   if(d.tog){const x=items.get(d.tog);if(!x)return;if(x.kind==='task')toggleTask(d.tog);else{const done=!x.done;put({...x,done,doneAt:done?Date.now():0})}}
   else if(d.gro)toggleGrocery(d.gro);
   else if(d.slot)toggleSlot(d.slot,d.d,+d.i);
-  else if(d.hday)toggleHabit(d.hday,d.d);
+  else if(d.hday)toggleDay(d.hday,d.d);
   else if(d.thaw){const x=items.get(d.thaw);if(x&&x.done){if(x.mv){if(x.mv.was)items.set(x.mv.was.id,x.mv.was);if(x.mv.prev)items.set(x.mv.id,x.mv.prev);else items.delete(x.mv.id)}del(d.thaw)}
     else{const th=thawFor(viewDay).find(y=>y.id===d.thaw),f=th&&th.fk&&foods().find(y=>y.frozen&&y.lbs&&foodOpts(th.item).some(o=>o.key===y.key));let mv; // thawed meat moves to the fridge side of Kitchen
       if(f){const n=f.lb!=null&&th.lb&&th.lb<f.lb-.05?th.lb:null;if(n)items.set(f.id,{...f,lb:f.lb-n});else items.delete(f.id);mv={...kitAdd(f.name,{f,frozen:false,lb:n||f.lb||0}),was:f}}
@@ -2790,6 +2785,60 @@ function readShared(text){
     ingredients:block(L.slice(ii+1,si),/^[-•*–]\s*/),steps:block(L.slice(si+1,end),/^\d{1,2}[.)]\s+/)});
   return{com,by:com?get('shared by').slice(0,30):'',r};
 }
+/* Safe cooking temperatures, from the FoodSafety.gov chart. Never lower these.
+   Ham, shellfish and bacon are left out on purpose: the chart gives them no single cooking temperature. */
+const HEAT={poultry:165,ground:160,game:160,whole:145,fish:145,egg:160,dish:165,stuff:165};
+const H_DONE=/broth|stock|bouillon|soup|seasoning|rotisserie|\bcooked|pre-?cooked|canned|leftover|gravy|\bbase\b|ramen|nuggets|deli|smoked|\bgrilled\b|pepperoni|flavou?r|jerky|lunch ?meat|turkey (?:bacon|ham)|\bsauce\b|\brub\b|peppered|vegan|meatless|plant[- ]based|cauliflower|eggplant|fish sticks|pork (?:and|&|n) beans|pork rinds|(?:burger|hamburger|steak) (?:buns?|rolls?|helper|fries)/;
+const H_POUL=/\b(chicken|turkey|duck|cornish hen|hen)s?\b/,H_GRND=/\b(?:ground|minced) (beef|pork|chuck|round|sirloin|meat|lamb|veal|bison|sausage)\b|\b(hamburger|meatloaf mix)\b|\b(?:italian|breakfast|pork|fresh|bulk) (sausage)s?\b|\b(bratwurst|chorizo)s?\b/;
+const H_WHOLE=/\b(steak)s?\b|\b(brisket)\b|\b(?:chuck|rump|pot|round|rib|sirloin|blade) (roast)\b|\b(beef|pork|lamb|veal|bison|goat)\b|\b(?:baby back|spare|country[- ]style|short) ?(ribs)\b|\bboston (butt)\b/,H_FISH=/\b(salmon|tilapia|cod|halibut|trout|catfish|haddock|mahi[- ]mahi|snapper|flounder|swordfish|sea bass|white fish|fish)\b|\b(tuna) steaks?\b/;
+const H_SAME={chuck:'beef',round:'beef',sirloin:'beef',hamburger:'beef|hamburger',steak:'steak|beef',brisket:'brisket|beef',roast:'roast|beef',ribs:'ribs|pork|beef',butt:'pork|butt',hen:'hen','cornish hen':'hen','white fish':'fish',sausage:'sausages?','meatloaf mix':'meatloaf|beef'};
+const H_COOK=/\b(?:cook(?:ed|ing)?|bak(?:e|ed|ing)(?! (?:dish|sheet|pan|powder|soda))|grill(?:ed)?|fry|fried|sear(?:ed)?|saut[eé](?:ed)?|simmer|boil|broil|smoke|brown(?! (?:sugar|rice|gravy))|air[- ]fry|poach|braise|scramble)\b|(?:^|[.,;] |\band |\bthen )roast\b/i;
+// every meat in the ingredient list that has to be cooked: {k, name, min, re}
+function heatMeats(r){
+  const L=[];r.ingredients.forEach(x=>{x=x.toLowerCase();if(H_DONE.test(x.replace(/\buncooked\b/g,'raw')))return;const M=[],add=(k,n,re)=>M.push({k,name:n,min:HEAT[k],re});
+    const p=x.match(H_POUL),g=x.match(H_GRND),same=n=>H_SAME[n]||n;let m;
+    if(p)add('poultry',(/\b(?:ground|minced)\b/.test(x)?'ground ':'')+p[1]+(/sausage/.test(x)?' sausage':''),same(p[1])+(/sausage/.test(x)?'|sausages?':''));
+    if(g&&!(p&&/sausage/.test(g[0]))){const n=g[1]||g[2]||g[3]||g[4];add('ground',g[1]?/sausage/.test(n)?'sausage':'ground '+n:n==='hamburger'?'ground beef':n==='meatloaf mix'?'meatloaf':n,same(n)+(g[1]||g[2]?'|patt(?:y|ies)|meatballs?|meatloaf|burgers?':''))}
+    if(!g&&(m=x.match(/\b(venison|rabbit)\b/)))add('game',m[1],m[1]);
+    else if(!g&&(m=x.match(H_WHOLE))){const n=m.slice(1).find(Boolean),nm={roast:'beef',brisket:'brisket',butt:'pork'}[n]||(n==='ribs'&&/pork|baby back|spare/.test(x)?'pork':n==='ribs'?'rib meat':n);if(!(p&&n!=='steak'&&!/\bor\b/.test(x)))add('whole',nm,same(n))}
+    if(m=x.match(H_FISH))add('fish',m[1]||m[2],same(m[1]||m[2])+'|fish|fillets?');
+    // "ground beef or turkey" is one choice: the higher temperature covers both
+    if(M.length>1&&/\bor\b/.test(x)){const b=M.reduce((a,c)=>c.min>a.min?c:a);L.push({...b,name:M.map(y=>y.name).join(' or '),re:M.map(y=>y.re).join('|')})}else L.push(...M)});
+  const eggs=r.ingredients.reduce((t,x)=>t+(/\beggs?\b(?! (?:noodles?|rolls?|whites?|wash))/i.test(x)?parseFloat(x)||0:0),0);
+  if(eggs&&(/frittata|quiche|strata\b|egg (?:bake|casserole|cups?|muffins?)|breakfast casserole/i.test(r.name)||eggs>=6&&!['dessert','bread'].includes(r.cat)&&r.steps.some(x=>/\bbake\b/i.test(x))))L.push({k:'egg',name:'egg dish',min:HEAT.egg,re:'eggs?|center|middle'});
+  if(/\bstuff(?:ed|ing)? (?:the |your )?(?:whole )?(?:turkey|chicken|bird|hens?|duck|goose)\b(?! (?:breast|thigh|cutlet))|\b(?:stuffing|dressing)\b[^.\n]{0,40}\b(?:cavity|in(?:to|side)? (?:the |your )?(?:turkey|chicken|bird|hens?|duck))\b|\bcavity\b[^.\n]{0,30}\bwith (?:the )?(?:stuffing|dressing)\b/i.test(r.steps.join('\n')))L.push({k:'stuff',name:'stuffing',min:HEAT.stuff,re:'stuffing|dressing'});
+  return L.filter((x,i)=>L.findIndex(y=>y.name===x.name&&y.min===x.min)===i)}
+// inside temperatures written in the steps, with the sentence they are in. Oven, water and oil temperatures don't count
+function heatTemps(r){const T=[];
+  r.steps.forEach((st,i)=>{let at=0;st.split(/([.!?;]\s+)/).forEach(q=>{
+    if(!/leftover|reheat/i.test(q))for(const m of q.matchAll(/(\d{2,3})(?:\s*(?:°|º)?\s*[fF]?\s*(?:-|–|to)\s*(\d{2,3}))?\s*(?:(?:°|º|degrees?\b|deg\b\.?)\s*(f(?:ahrenheit)?|c(?:elsius)?)?\b|(f|c)\b)/gi)){
+      const u=(m[3]||m[4]||'').toLowerCase()[0],c=u==='c'||!u&&/celsius/i.test(st),f=c?Math.round(+m[1]*9/5+32):+m[1],hi=m[2]&&(c?+m[2]*9/5+32:+m[2]),pre=q.slice(Math.max(0,m.index-34),m.index).toLowerCase(),post=q.slice(m.index+m[0].length,m.index+m[0].length+14).toLowerCase();
+      if(f<90||f>212||hi>212||/^\s*(?:oven|smoker|grill|water|oil)/.test(post)||/\b(?:oven|(?:the|a|your|hot) (?:grill|smoker)|preheat|water|milk|oil|syrup|sugar|yeast|dough|candy|warm|hold)\b[^,]*$/.test(pre)&&!/internal|inside|center|middle|reach|thermometer/.test(pre))continue;
+      T.push({i,s:at+m.index,e:at+m.index+m[0].length,f,c,q,in:/internal|inside|center|middle|thermometer|reach|regist|reads?\b|until|temp|\b(?:cook|bake|roast|grill|smoke|fry|broil)\w*\b.*\bto $/.test(q.slice(0,m.index).toLowerCase())})}
+    at+=q.length})});return T}
+// what still needs a temperature: {name, min, add, at} for a new step after step number at, or {low, i, to} for a step to correct
+function heatNeeds(r){
+  const M=heatMeats(r);if(!M.length)return[];const T=heatTemps(r),has=(x,t)=>new RegExp('\\b(?:'+x.re+')s?\\b','i').test(t.replace(/\b(?:beef|chicken|turkey|pork|fish) (?:broth|stock|base|bouillon|gravy|sauce|soup|consomm.)/gi,'')),
+    mine=x=>T.filter(t=>{const g=y=>/\bmeat\b/i.test(y)||!M.some(z=>has(z,y));return has(x,t.q)||(g(t.q)&&(has(x,r.steps[t.i])||g(r.steps[t.i])))});
+  let out=[];
+  for(const x of M){const A=mine(x),lows=A.filter((t,i)=>t.f<x.min&&(t.in||/[(/]\s*$/.test(r.steps[t.i].slice(0,t.s))&&A[i-1]?.in&&A[i-1].i===t.i)),ok=A.some(t=>t.f>=x.min);
+    if(lows.length&&(!ok||lows[lows.length-1]===A[A.length-1])){out.push({...x,low:true,i:lows[lows.length-1].i,lows});continue}
+    if(ok||x.k==='fish'&&/\bflak(?:e|es|y|ing)\b/i.test(r.steps.join(' ')))continue;out.push({...x})}
+  // browned first, then baked as one dish: one line for the whole dish
+  const bake=r.steps.reduce((a,t,i)=>/\bbak(?:e|ing)\b(?! (?:dish|sheet|pan|powder|soda))|\bbroil\b/i.test(t)?i:a,-1),mixed=x=>x.k==='egg'||(x.k==='ground'||x.k==='poultry')&&r.steps.some((t,i)=>i<bake&&H_COOK.test(t)&&(has(x,t)||/\bmeat\b/i.test(t))),
+    miss=out.filter(x=>!x.low),mx=bake<0?[]:miss.filter(mixed);
+  if(mx.some(x=>x.k!=='egg')&&/casserole|lasagna|\bbaked?\b|ziti|enchilada|pot pie|9 ?x ?13|baking dish|12 ?x ?8/i.test(r.name+' '+r.steps.join(' ')))
+    out=[...out.filter(x=>!mx.includes(x)),{k:'dish',name:'whole dish',min:HEAT.dish,re:'dish',at:bake+1}];
+  const slow=r.method==='slow'||/slow cooker|crock ?-?pot/i.test(r.steps.join(' '));
+  return out.map(x=>{
+    if(x.low){const c=y=>y.c?Math.ceil((x.min-32)*5/9-.3)+'°C':x.min+'°F';let t=r.steps[x.i];x.lows.filter(y=>y.i===x.i).sort((a,b)=>b.s-a.s).forEach(y=>{t=t.slice(0,y.s)+c(y)+t.slice(y.e)});return{...x,to:t}}
+    if(x.k==='dish')return{...x,add:`Bake until the middle of the dish reaches ${x.min}°F (check with a food thermometer).`};
+    const n=r.steps.length,V=r.steps.map((t,i)=>H_COOK.test(t)?i:-1).filter(i=>i>=0),i0=r.steps.findIndex(t=>has(x,t)||/\bmeat\b|\beverything\b|\ball (?:the |of the |other )*ingredients\b/i.test(t));let at=-1;
+    if(i0>=0){if(slow&&!['ground','fish'].includes(x.k))at=r.steps.findIndex((t,i)=>i>=i0&&/\bon (?:low|high)\b|\bhours?\b/i.test(t)&&H_COOK.test(t));
+      if(at<0){const own=V.filter(i=>i>=i0&&(has(x,r.steps[i])||/\bmeat\b/i.test(r.steps[i])));at=own.length?own[own.length-1]:V.find(i=>i>=i0)??-1;if(at>=0&&x.k!=='ground'&&bake>at)at=bake}}
+    if(x.k==='egg'&&bake>=0)at=bake;if(x.k==='stuff'&&V.length)at=V[V.length-1];
+    const least=slow||x.k==='whole'||x.k==='game'?'at least ':'';
+    return{...x,at:at<0?n:at+1,add:x.k==='stuff'?`Cook until the middle of the stuffing reaches ${x.min}°F too (check with a food thermometer).`:x.k==='egg'?`Cook until the middle reaches ${x.min}°F (check with a food thermometer).`:`Cook until the ${x.name} reaches ${least}${x.min}°F inside (check with a food thermometer)${x.k==='whole'?', then let it rest for 3 minutes':''}.`}})}
 /* The safety filter: plain rules, run on the phone. 'block' must be fixed; 'look' is a warning.
    It can miss things and flag good recipes, so a person always decides. */
 function screenRecipe(r,by=''){
@@ -2813,16 +2862,13 @@ function screenRecipe(r,by=''){
   if(/\b(?:thc|cbd|cannabis|cannabutter|marijuana|kratom)\b/.test(all))add('block','Mentions a drug ingredient',"Those can't be shared here.");
   if(/\b(?:essential oils?|lye)\b/.test(all))add('look','Uses an ingredient that can be harmful','Essential oils and lye need special care.');
   // temperatures
-  const cooked=/broth|stock|bouillon|soup|seasoning|rotisserie|cooked|canned|leftover|gravy|base|ramen|nuggets|patties|deli|smoked|pepperoni|flavou?r/;
-  const raw=re=>r.ingredients.some(x=>{x=x.toLowerCase();return re.test(x)&&!cooked.test(x)});
-  const poultry=raw(/\b(?:chicken|turkey|duck|hen)s?\b/),ground=raw(/\b(?:ground (?:beef|pork|chuck|round|meat|lamb|veal|sausage)|hamburger|meatloaf mix|(?:italian|breakfast|pork) sausages?)\b/);
-  const temps=[...st.matchAll(/(\d{2,3})\s*(?:°|º|degrees?|deg\b)?\s*(f|c)?\b/g)].filter(m=>/°|º|deg|[fc]$/.test(m[0])).map(m=>(m[2]==='c'||/celsius/.test(st)&&!m[2])?+m[1]*9/5+32:+m[1]).filter(t=>t<=212);
-  const inner=[...st.matchAll(/\b(?:internal|inside|center|thermometer|reach(?:es)?)\b[^.\n]{0,45}?\b(\d{3})\s*(?:°|º|degrees?|f\b)/g)].map(m=>+m[1]).filter(t=>t<=212);
-  const heat=(what,min)=>{if(inner.some(t=>t<min))add('look','The '+what+' temperature looks too low',`It should reach ${min}°F inside.`);else if(!temps.some(t=>t>=min))add('look','Add a safe temperature',`${what[0].toUpperCase()+what.slice(1)} should reach ${min}°F inside. Add that to your steps.`)};
-  if(poultry)heat(/turkey/.test(ing)&&!/chicken/.test(ing)?'turkey':/duck/.test(ing)&&!/chicken/.test(ing)?'duck':'chicken',165);else if(ground)heat('ground meat',160);
+  heatNeeds(r).forEach(h=>{const n='the '+h.name;out.push(h.low?{lv:'look',t:`The temperature for ${n} looks too low`,why:`It should reach ${h.min}°F inside.`,heat:h}:{lv:'look',t:`Add a safe temperature for ${n}`,why:`${n[0].toUpperCase()+n.slice(1)} should reach ${h.min}°F inside.`,heat:h})});
   // time and storage
   const out1=/\b(?:leave|left|let|sit|sits|rest|thaw|defrost|marinate|cool)\b[^.\n]{0,60}\b(?:counter|countertop|room temp\w*)\b/,long=/overnight|\b(?:[3-9]|\d{2})\s*(?:to \d+\s*)?(?:hours?|hrs?)\b/;
   if(st.split(/[.\n]/).some(x=>/\b(?:thaw|defrost)\b[^\n]*\bcounter/.test(x)||out1.test(x)&&long.test(x)))add('look','Food may sit out too long','Keep it in the fridge. Two hours at room temperature is the limit for most foods.');
+  const says=f=>r.steps.some(t=>t.toLowerCase().split(/[.;!\n]/).some(f));
+  if(heatMeats(r).some(x=>x.k==='poultry')&&says(x=>/\b(?:rins(?:e|ed|ing)|wash(?:ed|ing)?)\b(?:(?!\b(?:hands?|knife|board|counter|after|before|then|add)\b)[^.]){0,30}\b(?:chicken|turkey|poultry|duck|hens?|bird)\b/.test(x)||/\b(?:chicken|turkey|poultry|duck|hens?|bird)\b(?:(?!\b(?:hands?|knife|board|then|and wash)\b)[^.]){0,20}\brins(?:e|ed)\b(?! (?:your|the) )/.test(x)))add('look','Rinsing raw poultry can spread germs','Skip the rinse and pat it dry instead. Cooking it through kills the germs.');
+  if(says(x=>/\brice\b(?! (?:vinegar|wine|noodle|paper))/.test(x)&&!/\bsoak|uncooked|\bdry rice/.test(x)&&!/fridge|refrigerat|chill|freez/.test(x)&&/\b(?:cool|sit|sits|stand|leave|left|rest)\b/.test(x)&&(/room temp|\bcounter\b|overnight|cool completely|completely cool/.test(x)||/\b(?:[2-9]|\d\d|two|three|four|several|a few)\s*(?:to \d+\s*)?(?:hours?|hrs?)\b/.test(x))))add('look','Cooked rice may sit out too long','Cool it quickly and put it in the fridge within 2 hours.');
   const slow=r.method==='slow'||/slow cooker|crock ?-?pot/.test(st);
   if(slow&&/\bfrozen (?:(?:boneless|skinless|raw|whole)[ ,]*)*(?:chicken|turkey|beef|pork|roast|meat)\b(?! ?balls)/.test(ing+'\n'+st))add('look','Frozen meat in a slow cooker','Thaw meat in the fridge first, so it heats fast enough.');
   if(slow&&/\b(?:dry|dried) (?:red )?kidney beans?\b/.test(all))add('look','Dried kidney beans in a slow cooker','Boil them for 10 minutes first. Slow cooking alone leaves a natural toxin.');
@@ -2859,10 +2905,16 @@ function renderShare(){
     <button class="opt" data-sh="com" ${no?'disabled':''}>${ic('com')}<span class="x"><b>Share to community</b><span class="meta">${esc(no||"For everyone who uses Off the Clock Kitchen, once it's approved")}</span></span><i>›</i></button>
     <button class="btn2 full" data-sh="close" style="margin-top:14px">Cancel</button>`}
   else if(sh.step==='fix'){const F=screenRecipe(r),blk=F.some(f=>f.lv==='block');
-    h=`<h3>${blk?'Almost ready':'Worth a look'}</h3><div class="meta" style="margin-top:4px">${blk?'Please fix these before sharing.':'These could help people cook it safely.'}</div>${flagList(F)}
-    <div class="acts" style="margin:16px 0 0"><button class="btn" style="flex:1" data-sh="edit">Edit recipe</button>${blk?'<button class="btn2" data-sh="close">Not now</button>':'<button class="btn2" data-sh="anyway">Share as it is</button>'}</div>`}
+    h=`<h3>${blk?'Almost ready':'Worth a look'}</h3><div class="meta" style="margin-top:4px">${blk?'Please fix these before sharing.':'These could help people cook it safely.'}</div>${sh.said?`<p class="msg" role="status" style="margin:10px 0 0">${esc(sh.said)}</p>`:''}${F.map((f,i)=>`<div class="warn ${f.lv}"><b>${esc(f.t)}</b>${esc(f.why)}${f.heat?`<button class="btn full" data-sh="heat:${i}" style="margin-top:10px">${f.heat.low?'Fix the temperature':'Add the safe temperature'}</button>`:''}</div>`).join('')}
+    <div class="acts" style="margin:16px 0 0"><button class="${F.some(f=>f.heat)?'btn2':'btn'}" style="flex:1" data-sh="edit">Edit recipe</button>${blk?'<button class="btn2" data-sh="close">Not now</button>':'<button class="btn2" data-sh="anyway">Share as it is</button>'}</div>`}
+  else if(sh.step==='heat'){const x=sh.heat;
+    h=`<h3>${x.low?'Fix the temperature':'Add the safe temperature'}</h3><p class="meta" style="margin:4px 0 0">${x.low?`Step ${x.i+1} will say this instead. You can change the words.`:'This becomes a new step. You can change the words.'}</p>
+    ${x.low?`<div class="lbl">Step ${x.i+1} now</div><div class="pv">${esc(r.steps[x.i])}</div>`:''}<label class="lbl" for="shHeat">${x.low?'New step '+(x.i+1):'New step'}</label><textarea class="f" id="shHeat" rows="4" maxlength="500">${esc(sh.txt)}</textarea>
+    ${x.low?'':`<label class="lbl" for="shAt">Where it goes</label><select class="sel" id="shAt" style="width:100%">${r.steps.map((t,i)=>`<option value="${i+1}" ${sh.at===i+1?'selected':''}>After step ${i+1}: ${esc(t.length>44?t.slice(0,42).trim()+'…':t)}</option>`).join('')}</select>`}
+    <p class="msg" id="shMsg" role="status"></p><p class="note" style="margin:8px 0 12px">Temperature from FoodSafety.gov. This saves to your own recipe too.</p>
+    <div class="acts" style="margin:0"><button class="btn" style="flex:1" data-sh="heatsave">Save</button><button class="btn2" data-sh="heatback">Back</button></div>`}
   else{const n=r.ingredients.length-3;
-    h=`<h3>Share to community</h3><div class="lbl">This is all that gets shared</div><div class="pv"><b>${esc(r.name)}</b><ul>${r.ingredients.slice(0,3).map(i=>`<li>${esc(i)}</li>`).join('')}</ul><div class="meta" style="margin-top:6px">${n>0?'+ '+plural(n,'more ingredient')+' and ':'And '}${plural(r.steps.length,'step')}${r.servings||r.thaw||r.freezes?', plus servings, freezing and thawing details':''}. Your notes stay private.</div></div>
+    h=`<h3>Share to community</h3>${sh.said?`<p class="msg" role="status" style="margin:6px 0 0">${esc(sh.said)}</p>`:''}<div class="lbl">This is all that gets shared</div><div class="pv"><b>${esc(r.name)}</b><ul>${r.ingredients.slice(0,3).map(i=>`<li>${esc(i)}</li>`).join('')}</ul><div class="meta" style="margin-top:6px">${n>0?'+ '+plural(n,'more ingredient')+' and ':'And '}${plural(r.steps.length,'step')}${r.servings||r.thaw||r.freezes?', plus servings, freezing and thawing details':''}. Your notes stay private.</div></div>
     <label class="lbl" for="shNick">Your name or nickname (optional)</label><input class="f" id="shNick" maxlength="30" autocomplete="off" placeholder="Like Nana K" value="${esc(sh.nick)}"><div class="meta" id="shBy" style="margin-top:6px">${esc(byLine(sh.nick))}</div>
     <label class="ck"><input type="checkbox" id="shOk" ${sh.ok?'checked':''}><span>This recipe is mine to share, and I know copies people save can't be taken back.</span></label>
     <p class="msg" id="shMsg" role="status"></p>
@@ -2870,13 +2922,18 @@ function renderShare(){
     <div class="acts" style="margin:0"><button class="btn" style="flex:1" data-sh="go">${addToQueue?'Add to approvals':'Continue to email'}</button><button class="btn2" data-sh="close">Cancel</button></div>`}
   $('shareSheet').innerHTML=`<div class="dim" data-sh="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Share recipe">${h}</div>`;
 }
-$('shareSheet').addEventListener('input',e=>{if(!sh)return;if(e.target.id==='shNick'){sh.nick=e.target.value;$('shBy').textContent=byLine(sh.nick)}if(e.target.id==='shOk')sh.ok=e.target.checked});
+$('shareSheet').addEventListener('input',e=>{if(!sh)return;if(e.target.id==='shNick'){sh.nick=e.target.value;$('shBy').textContent=byLine(sh.nick)}if(e.target.id==='shOk')sh.ok=e.target.checked;if(e.target.id==='shHeat')sh.txt=e.target.value;if(e.target.id==='shAt')sh.at=+e.target.value});
 $('shareSheet').addEventListener('click',async e=>{
   const b=e.target.closest('[data-sh]');if(!b||!sh||b.disabled)return;const k=b.dataset.sh,r=items.get(sh.id);
   if(k==='close'||!r){closeShare();return}
   if(k==='edit'){closeShare();rLoad(r);return}
   if(k==='com'){sh.step=screenRecipe(r).length?'fix':'com';renderShare();return}
-  if(k==='anyway'){sh.step='com';renderShare();return}
+  if(k.startsWith('heat:')){const h=screenRecipe(r)[+k.slice(5)]?.heat;if(h){sh={...sh,step:'heat',heat:h,txt:h.low?h.to:h.add,at:h.at,said:''};renderShare()}return}
+  if(k==='heatback'){sh.step='fix';renderShare();return}
+  if(k==='heatsave'){const t=sh.txt.replace(/\s+/g,' ').trim();if(!t){$('shMsg').textContent='Write the step first, or tap Back.';return}
+    const st=[...r.steps],x=sh.heat;if(x.low)st[x.i]=t;else st.splice(sh.at,0,t);items.set(r.id,{...r,steps:st});saveLocal();render();
+    sh.said=`Saved in your recipe as step ${x.low?x.i+1:sh.at+1}.`;sh.step=screenRecipe(items.get(r.id)).length?'fix':'com';renderShare();return}
+  if(k==='anyway'){sh.said='';sh.step='com';renderShare();return}
   if(k==='friend'){const t=recipeText(r);closeShare();
     if(AND&&AND.shareText){AND.shareText(t,r.name);return}
     if(navigator.share){try{await navigator.share({title:r.name,text:t})}catch(e){}return}
@@ -3080,14 +3137,14 @@ function sortItem(o,at,home,food){let {name,n,can,line}=o;const low=name.toLower
   let to=['freezer','fridge','pantry'].includes(at)?at:'',ask=false;if(!to){const hit=(L_AT.find(([,re])=>re.test(low))||[])[0];to=fz?'freezer':known?(f.g==='pantry'?'pantry':'fridge'):hit||'pantry';ask=!known&&!hit&&!fz}
   const g=known?f.g:/cheese|cream(?!\w)|\bmilk|yogurt/.test(low)&&!/ice cream|sauce|mix/.test(low)?'dairy':/sausage|chicken|beef|turkey|pork|fish|steak/.test(low)&&!/broth|gravy|soup|jerky|sauce|stock/.test(low)?'meat':/noodle|soup|beans?\b|rice|pasta|shells?|orzo|ramen|mix|flour|baking|starch|gravy|broth/.test(low)?'pantry':'other';
   const x=known&&f.lbs?lbOf(line,f):0,lb=x?Math.max(.5,Math.round(x*2)/2):0;return{name,as,to,g,ask,lb,est:!!lb&&!/\b(lbs?|pounds?|oz|ounces?)\b/i.test(line)}}
-function readList(text,home,start=''){const out=[];let at=start,prevBlank=true;
+function readList(text,home){const out=[];let at='',prevBlank=true;
   const lines=String(text).slice(0,20000).replace(/\r/g,'').replace(/[“”]/g,'"').replace(/’/g,"'").replace(/(\w+)\.\s+(?=[A-Z])/g,(m,w)=>/^(dr|st|mr|mrs|ms|\d+)$/i.test(w)?m:w+'\n').split('\n');
   const put=(t,p)=>{for(let c of commaSplit(t)){c=c.trim();if(!c)continue;
       const a=c.split(/\s+(?:and|&)\s+/i),parts=a.length>1&&!L_KEEP.test(c)&&!OWN.test(c.toLowerCase())&&a.every((y,j)=>{const i=listItem(y);return i&&(listFood(i.name)||(j>0&&/^(a|an|some|\d+|one|two|three|four|five|six)\s/i.test(y)))})?a:[c];
       for(const y of parts){const i=listItem(y);if(i&&out.length<300)out.push({...sortItem(i,p,home),words:i.name.split(' ').length})}}};
   for(const raw of lines){let t=raw.trim();if(!t){prevBlank=true;continue}
     const bare=t.replace(/^[#*_\s=-]+|[#*_\s=-]+$/g,''),h=bare.replace(/:$/,'').toLowerCase().replace(/^(in )?(the |my |our )/,'').trim(),colon=/:$/.test(bare),blank=prevBlank;prevBlank=false;
-    const own=(S().secs||[]).find(x=>lc(x)===h),pl=own&&(colon||blank)?own:placeOf(h)||placeOf(colon?h+':':h);if(pl){at=pl==='any'?start:pl;continue}
+    const own=(S().secs||[]).find(x=>lc(x)===h),pl=own&&(colon||blank)?own:placeOf(h)||placeOf(colon?h+':':h);if(pl){at=pl==='any'?'':pl;continue}
     const W=h.split(/[\s,&\/]+|\band\b/).filter(x=>x&&x!=='and');if(W.length&&W.every(w=>L_CAT.test(w))&&(W.length===1||colon||/[,&\/]|\band\b|\b(goods|items|foods?|stuff|supplies)$/.test(h))&&(colon||W.some(w=>L_PURE.test(w))||(blank&&W.length>1)))continue;
     if(colon&&W.length<5&&!listFood(h))continue;
     const m=t.match(/^[#*\s]*([A-Za-z ]{3,24})\s*(?::|\s[-–—])\s*(.+)$/);if(m){const h1=m[1].trim().toLowerCase().replace(/^(in )?(the |my |our )/,''),p=(S().secs||[]).find(x=>lc(x)===h1)||placeOf(h1)||placeOf(h1+':');if(p){at='';put(m[2],p==='any'?'':p);continue}
@@ -3117,11 +3174,11 @@ function sortSheet(){const home=ks.from==='house',G=[['fridge','Fridge'],['freez
   return `<h3>Does this look right?</h3><p class="meta" style="margin:4px 0 12px">Tap anything to change it. Nothing is saved until you add it.${home?' Everything here goes in House inventory.':''}</p><button class="btn full" data-ks="addlist" ${R.length?'':'disabled'}>Add ${plural(R.length,'thing')}</button><button class="btn2 full" data-ks="repaste" style="margin-top:10px">Back to my list</button>
   ${sec('Check these',E.filter(([r])=>r.ask),home?"I'm not sure which section these go in. I put them in Kitchen supplies.":"I'm not sure where these go. I put them in Pantry.")}${home?SECL().map(c=>sec(secName(c),E.filter(([r])=>r.sec===c&&!r.ask))).join(''):G.map(([k,l])=>sec(l,E.filter(([r])=>r.to===k&&!r.ask))).join('')}${R.length>8?`<button class="btn full" data-ks="addlist" style="margin-top:16px">Add ${plural(R.length,'thing')}</button>`:''}`}
 function sortClick(k){const r=ks.R&&ks.R[ks.i];
-  if(k==='sortit'){const R=readList(ks.text,ks.from==='house',ks.from==='freezer'?'freezer':'');pasteKeep=ks.text;if(!R.length||(R.length===1&&R[0].words>7)){ks.err=R.length?'Put each thing on its own line, or a comma between them. Then try again.':"I couldn't find anything in that. Put each thing on its own line.";renderKs();return}ks={t:'sort',from:ks.from,R,i:-1};renderKs();return}
+  if(k==='sortit'){const R=readList(ks.text,ks.from==='house');pasteKeep=ks.text;if(!R.length||(R.length===1&&R[0].words>7)){ks.err=R.length?'Put each thing on its own line, or a comma between them. Then try again.':"I couldn't find anything in that. Put each thing on its own line.";renderKs();return}ks={t:'sort',from:ks.from,R,i:-1};renderKs();return}
   if(k==='repaste'){openPaste(ks.from);return}
   if(k==='addlist'){const from=ks.from,A=ks.R,L=[],M=[];let n=0;A.forEach(x=>{if(x.to==='house'){const o={name:x.name,sec:x.sec||houseSec(x.name)||'Kitchen'},old=houseOld(o);L.push(old?{...o,sec:x.picked?o.sec:old.sec,have:x.have||old.have,par:old.par}:{...o,have:x.have||1,par:1})}
       else if(x.meal){if(!all('frzm').some(f=>f.name.toLowerCase()===x.name.toLowerCase()&&frzN(f))){frzAdd(x.name,x.n);n++}}else M.push(readFood({...x,at:x.to}))});
-    const uniq=[...new Map(M.map(x=>[x.id,x])).values()];if(n||uniq.some(x=>x.frozen))openFrz();pasteKeep='';closeKs();const t=addHouse(L,uniq);if(n&&!kitOn())setKit({on:true,hide:false});if(uniq.length||n)show('kitchen');else{show('home');setTab('home:inv')}
+    const uniq=[...new Map(M.map(x=>[x.id,x])).values()];pasteKeep='';closeKs();const t=addHouse(L,uniq);if(n&&!kitOn())setKit({on:true,hide:false});if(uniq.length||n)show('kitchen');else{show('home');setTab('home:inv')}
     const msg=n?(t.startsWith('Every')?'':t+' ')+`${plural(n,'meal')} added to Freezer.`:t;saveLocal();render();renderKitchen();flash(msg);return}
   if(r&&secPick(k,v=>{r.sec=v;r.ask=false;r.picked=true},renderKs))return;
   if(k.startsWith('row:')){ks.nw=false;const i=+k.slice(4);ks.i=ks.i===i?-1:i}
@@ -3174,7 +3231,6 @@ const FOODS=[
  ['Frozen meatballs','pantry',0,/meatball/,{fz:1}],['Frozen hash browns','pantry',0,/hash ?brown/,{fz:1}],['Frozen peas and carrots','pantry',0,/peas/,{fz:1}],
  ['Tortellini','dairy',14,/tortellini|ravioli/],['Egg noodles','pantry',0,/egg noodle/],['Peanut butter','pantry',0,/peanut butter/],
  ['Ground turkey','meat',2,/ground turkey/],['Ground beef','meat',2,/ground (beef|chuck|round|meat)|hamburger( meat)?$/],
- ['Breakfast sausage','meat',2,/^(?!.*\b(smoked|italian|polish|summer|andouille|chicken|beef|hot)\b).*(breakfast sausage|sausage (breakfast )?(links?|patt(y|ies))\b|\b(maple|jimmy dean|frozen) .*sausage)/,{each:.0625}],
  ['Italian sausage','meat',2,/(italian|ground|breakfast|pork) sausage/],['Smoked sausage','meat',7,/smoked sausage|kielbasa|andouille|polska|polish sausage|^sausage/,{each:.8}],
  ['Cooked chicken','meat',3,/(rotisserie|cooked|canned|leftover|shredded) chicken|chicken nugget|chicken pattie/,{lbs:0}],
  ['Whole chicken','meat',2,/whole chicken/,{each:4}],['Chicken thighs','meat',2,/chicken (thigh|leg|drumstick)/,{each:.3}],
@@ -3220,16 +3276,6 @@ const kChips=(cur,p)=>`<div class="chips wrap" style="margin:0 0 10px;padding:0"
 const F_GROUPS=[['meat','Meat and fish'],['dairy','Dairy and eggs'],['veg','Vegetables and fruit'],['pantry','Cans, pasta and bread'],['other','Other']];
 const READY=['Eggs','Milk','Butter','Shredded cheese','Onions','Garlic','Potatoes','Pasta','Pasta sauce','Rice','Bread','Tortillas','Canned tomatoes','Black beans','Broth','Soy sauce','Ketchup','Mayo','Flour','Sugar'];
 const lbTxt=n=>fmtQ(n)+' lb';
-/* ----- sausage counted in links -----
-   settings.kit.ln[name] = {k: food key, pk: links in a package, use: links cooked for a breakfast, at: where a new package goes}.
-   The food still keeps lb, so the planner works the same: links = lb / LINK. */
-const LINK={'breakfast sausage':.0625,'italian sausage':.25,'smoked sausage':.2};
-const lnAll=()=>(S().kit||{}).ln||{};
-const lnFor=(k,name)=>{const A=lnAll(),x=A[String(name||'').toLowerCase()];return x&&x.k===k?{...x,name}:(([n,v])=>v&&{...v,name:v.name||n})(Object.entries(A).filter(([,v])=>v.k===k).pop()||[])||null};
-const lnOf=f=>{const x=f&&f.lbs&&LINK[f.key]&&lnAll()[f.name.toLowerCase()];return x&&x.k===f.key?x:null};
-const linksOf=(f,lb=f.lb)=>Math.round(lb/LINK[f.key]);
-function lnSet(f,v){const A={...lnAll()},n=f.name.toLowerCase(),o=A[n];delete A[n];if(v)A[n]={...o,...v,k:f.key,name:f.name};items.set('settings',{...S(),kit:{...(S().kit||{}),ln:A}})}
-function amtOf(f,lb=f.lb){const x=lnOf(f);if(!x)return lbTxt(lb);const n=linksOf(f,lb),p=Math.floor(n/x.pk),r=n%x.pk;return plural(n,'link')+(p&&x.pk>1?` (${plural(p,'package')}${r?` and ${r}`:''})`:'')}
 const cleanFood=t=>{let s=String(t).toLowerCase().replace(/\([^)]*\)/g,' ').replace(/\b(boneless|skinless|bone.in|skin.on|lean|extra|raw|large|small|medium|fresh)\b,?/g,' ').replace(/\s+/g,' ').trim();return s};
 // foods whose name holds another food's name ("apple cider vinegar" isn't apples): never matched to the list above
 const OWN=/\bvinegar\b|(fish|krill|cod liver) oil|garlic oil|\bgravy\b|(corn ?bread|muffin|cake|pancake|brownie) mix|fried onions|hot pockets?|pizza rolls?|\w*chips\b|jerky|frozen chicken (?:strip|tender|finger|nugget)|frozen (?:fries|vegetables|pizza)|corn dogs?|ramen|mac(?:aroni)? (?:and|&) cheese|cheese (sauce|dip)|\bqueso\b|\bfeta\b|(blue|goat) cheese|pasta salad|chocolate milk|rice.a.roni|apple (juice|cider|sauce)|applesauce|^(?!.*(cream of|condensed)).*\bsoup\b/;
@@ -3242,17 +3288,13 @@ function foodOf(text){
   if(OWN.test(a))return ownFood(p,t);
   return FOODS.find(f=>f.re.test(a))||(a!==t&&FOODS.find(f=>f.re.test(t)))||ownFood(p,t)}
 // "chicken thighs or breasts", "ground beef or Italian sausage": either one will do
-// Italian sausage at home will also do for a breakfast
-function foodOpts(text){const t=cleanFood(text);if(!/ or /.test(t)){const f=foodOf(text);return f.key==='breakfast sausage'?[f,FOODS.find(x=>x.key==='italian sausage')]:[f]}
+function foodOpts(text){const t=cleanFood(text);if(!/ or /.test(t))return[foodOf(text)];
   const chk=/chicken/.test(t),out=[];t.split(/,(?! )| or /).forEach(x=>{const y=chk&&!/chicken/.test(x)?'chicken '+x:x,f=foodOf(y);if(FOODS.includes(f)&&!out.includes(f))out.push(f)});return out.length?out:[foodOf(text)]}
 // pounds of meat in an ingredient line; 0 = can't tell
 function lbOf(line,f,amts){const a=amts||parseIng(line).amts;let n=0;
   for(const x of a){if(x.u==='lb')n+=x.q;else if(x.u==='oz')n+=x.q/16;else if(x.u==='kg')n+=x.q*2.2}
   if(n)return n;const s=String(line).toLowerCase();let m=s.match(/([\d.]+)(?:\s*(?:-|to)\s*[\d.]+)?\s*(?:lbs?|pounds?)\b/);if(m)return +m[1];
   const k=a.filter(x=>['','package','can'].includes(x.u)).reduce((t,x)=>t+x.q,0);m=s.match(/([\d.]+)(?:\s*(?:-|to)\s*[\d.]+)?[\s-]*(?:oz|ounces?)\b/);if(m)return +m[1]/16*(k||1);
-  // a package of something counted in links is all its links
-  const L=f&&LINK[f.key]&&lnFor(f.key);if(L){const q=a.reduce((t,x)=>t+(x.u==='package'?x.q*L.pk:/\blinks?\b/.test(s)&&!x.u?x.q:0),0);if(q)return q*LINK[f.key]}
-  if(!L&&f&&f.key==='breakfast sausage'&&a.some(x=>x.u==='package'))return 0;
   return f&&f.each&&k?k*f.each:0}
 // the four basics everyone is assumed to have; other seasonings never count as missing, but flour, sugar, rice and butter do
 const BASICS=['Oil','Salt','Pepper','Garlic powder'];
@@ -3299,7 +3341,7 @@ function stockAt(d,skipPlan){const L=new Map();d=d||TODAY();
 // what a breakfast or lunch made that day takes; nothing for leftovers or a day it's skipped
 const smallMemo=new Map();
 function smallNeeds(d,k){const m=items.get(mealId(d,k));if(!m||m.skip||!m.text||m.fz||['left','prep','easy','free'].includes(m.auto)||/^Leftovers/i.test(m.text))return[];
-  const r=recipeByName(m.text);if(r)return needsOf(r);const x=ideaByName(m.text);if(!x)return[];const sc=m.sc||folks(),key=x.name+'|'+sc+'|'+JSON.stringify(linkUse(x));if(!smallMemo.has(key))smallMemo.set(key,needsOf({ingredients:ideaIngs(x,sc)}));return smallMemo.get(key)}
+  const r=recipeByName(m.text);if(r)return needsOf(r);const x=ideaByName(m.text);if(!x)return[];const sc=m.sc||folks(),key=x.name+'|'+sc;if(!smallMemo.has(key))smallMemo.set(key,needsOf({ingredients:ideaIngs(x,sc)}));return smallMemo.get(key)}
 // the recipe being cooked on day d (not leftovers, not from the freezer)
 function cookRec(d){const m=din(d);if(m&&(m.skip||m.fz||['left','frz','easy','free'].includes(m.auto)))return null;const t=mealText(d,'d');if(!t||/^Leftovers/i.test(t))return null;const r=recipeByName(t.split(' + ')[0]);return r&&!r.needs?r:null}
 function matchRec(r,L,x2){const o={have:[],miss:[],soon:[],short:[]};
@@ -3309,10 +3351,6 @@ function matchRec(r,L,x2){const o={have:[],miss:[],soon:[],short:[]};
     o.have.push({k,lb:want,of:e.lb,left:e.left});if(e.left<=1)o.soon.push(k.name)}
   return o}
 const andList=a=>a.length<2?a.join(''):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
-// keeps the name they typed ("Sausage links") while recipes still know what it is
-function ownName(name,f){const n=((listItem(name)||{}).name||name).trim().slice(0,60);return!n||f.own||parseIng(n).key===parseIng(f.name).key||n.toLowerCase()===f.name.toLowerCase()?f:{...f,name:n[0].toUpperCase()+n.slice(1),own:true}}
-// after adding to the freezer, make sure its section is open
-function openFrz(){const fo=S().fold||{};if(fo['kit:frz'])items.set('settings',{...S(),fold:{...fo,'kit:frz':false}})}
 // o.f = the food as already known (moving, thawing), so its own name is kept and never read again
 function kitAdd(name,o={}){const f=o.f||foodOf(name),frozen=o.frozen??f.fz,g0=o.got===undefined?TODAY():o.got,got=g0||(frozen||f.g==='pantry'||!keepOf(f)[0]?'':TODAY());
   const id='fd_'+(f.own?f.name.toLowerCase():f.key).replace(/[^a-z0-9]+/g,'-').slice(0,50)+(frozen?'_f':f.lbs?'_'+(g0||'0'):''),old=items.get(id);
@@ -3323,7 +3361,7 @@ const kitHas=k=>foods().some(f=>f.key===k);
 
 /* ----- Kitchen page ----- */
 const dayAgo=d=>d===TODAY()?'today':diffDays(d,TODAY())===1?'yesterday':diffDays(d,TODAY())<7?wdName(d):nice(d);
-function foodMeta(f){const o=[];if(f.lbs)o.push(f.lb==null?'Amount not set':amtOf(f));if(f.frozen){if(f.lbs)o.push('raw')}else if(shelf(f))o.push((daysLeft(f)<0?'was good until ':'use by ')+nice(shelf(f)));else if(f.got&&f.g!=='pantry')o.push('bought '+dayAgo(f.got));
+function foodMeta(f){const o=[];if(f.lbs)o.push(f.lb==null?'Amount not set':lbTxt(f.lb));if(f.frozen){if(f.lbs)o.push('raw')}else if(shelf(f))o.push((daysLeft(f)<0?'was good until ':'use by ')+nice(shelf(f)));else if(f.got&&f.g!=='pantry')o.push('bought '+dayAgo(f.got));
   if(f.lbs&&!f.frozen&&f.got){const x=[...Array(14)].map((_,i)=>addDays(TODAY(),i)).find(d=>{const r=cookRec(d);return r&&needsOf(r).some(n=>n.o.some(k=>k.key===f.key))});
     if(x&&daysLeft(f,x)<0&&!tooOld(f))o.push(`for ${wdName(x)}, so freeze it`)}
   const t=o.join(', ');return t[0]?t[0].toUpperCase()+t.slice(1):''}
@@ -3367,15 +3405,9 @@ function openKitAdd(from){ks={t:'add',from,text:'',lb:1,dest:'',sec:'',have:1,pa
 const addSec=t=>ks.sec||houseSec(t)||'Kitchen';
 // where a typed thing goes: the word decides, and unknown words stay on the page you're on
 function destOf(t){if(ks.from==='house')return'house';if(ks.dest)return ks.dest;if(!t.trim())return ks.from;if(houseSec(t))return'house';const f=foodOf(t);if(ks.from==='freezer')return'freezer';if(FOODS.includes(f))return'kitchen';return ks.from}
-const isMealName=t=>{const r=recipeByName(t);return !!r||!FOODS.includes(foodOf(t))&&!/\bsausages?( links?| patt(y|ies))?$/i.test(t.trim())};
-// sausage can be counted in links: ks.cnt = on, pks = packages, pk = links in each, use = cooked for a breakfast
-const lnName=t=>ownName(t,foodOf(t)).name.toLowerCase();
-const ksLn=(f,t)=>{const o=lnAll()[lnName(t)];return{on:ks.cnt??(!!o||/\blinks?\b/i.test(t)),pks:ks.pks||1,pk:ks.pk||o?.pk||12,use:ks.use||o?.use||Math.min(12,2*folks())}};
-const cntStp=(l,v,k,one)=>`<div class="ksr"><span>${l}</span><span class="stp"><button type="button" data-ks="${k}-" aria-label="One less${one?' '+one:''}">−</button><b>${v}</b><button type="button" data-ks="${k}+" aria-label="One more${one?' '+one:''}">+</button></span></div>`;
-const cntChips=on=>`<div class="chips" style="margin:12px 0 0"><button type="button" class="chip ${on?'on':''}" data-ks="cnt:1" aria-pressed="${on}">Count links</button><button type="button" class="chip ${on?'':'on'}" data-ks="cnt:0" aria-pressed="${!on}">Use pounds</button></div>`;
+const isMealName=t=>{const r=recipeByName(t);return !!r||!FOODS.includes(foodOf(t))};
 function ksAddBody(){const t=ks.text,d=destOf(t),f=t.trim()?foodOf(t):null,cooked=d==='freezer'&&t.trim()&&(ks.cooked??isMealName(t));
-  const ln=f&&f.lbs&&LINK[f.key]&&d!=='house'&&!cooked?ksLn(f,t):null;
-  return `${ln?cntChips(ln.on):''}${ln&&ln.on?cntStp('Packages',ln.pks,'pks','package')+cntStp('Links in each package',ln.pk,'pk','link')+(f.key==='breakfast sausage'?cntStp('Links you cook for a breakfast',ln.use,'use','link'):'')+`<p class="note" style="margin:8px 0 0">That's ${plural(ln.pks*ln.pk,'link')}. When you check it off your shopping list, a new package goes in ${DEST[d]}.</p>`:f&&f.lbs&&d!=='house'&&!cooked?`<div class="ksr"><span>How much?</span>${stepper(ks.lb,'lb')}</div>`:''}
+  return `${f&&f.lbs&&d!=='house'&&!cooked?`<div class="ksr"><span>How much?</span>${stepper(ks.lb,'lb')}</div>`:''}
   ${d==='house'?`<div class="ksr"><span>How many do you have?</span><span class="stp"><button type="button" data-ks="have-" aria-label="One less">−</button><b>${ks.have}</b><button type="button" data-ks="have+" aria-label="One more">+</button></span></div><div class="ksr"><span>Keep at least</span><span class="stp"><button type="button" data-ks="par-" aria-label="One less">−</button><b>${ks.par}</b><button type="button" data-ks="par+" aria-label="One more">+</button></span></div>`:''}
   ${d==='freezer'&&t.trim()?`<div class="chips" style="margin:12px 0 0"><button type="button" class="chip ${cooked?'on':''}" data-ks="cooked" aria-pressed="${!!cooked}">A meal I cooked</button><button type="button" class="chip ${cooked?'':'on'}" data-ks="raw" aria-pressed="${!cooked}">Food to cook with</button></div>`:''}
   <div class="ksr"><span>Goes in <b>${DEST[d]}${d==='house'&&t.trim()?': '+esc(secName(addSec(t))):''}</b></span><button type="button" class="lnk" data-ks="pick">Change</button></div>
@@ -3383,15 +3415,15 @@ function ksAddBody(){const t=ks.text,d=destOf(t),f=t.trim()?foodOf(t):null,cooke
 const ksBy=f=>{const s=shelf({...f,got:ks.got,op:ks.op});return s?`Use by <b>${esc(nice(s))}</b>. If the package says sooner, go by that.`:''};
 function renderKs(){
   if(!ks){closeKs();return}let h='';
-  if(ks.t==='add')h=`<h3>What do you have?</h3><p class="meta" style="margin:4px 0 12px">${ks.from==='house'?'This goes in House inventory. For food, use Meals, then Kitchen.':'Add something you have at home.'}</p><form id="fKs"><input class="f" type="text" id="ksText" maxlength="80" autocomplete="off" aria-label="What you have" placeholder="${ks.from==='house'?'Like dish soap':'Like chicken breast'}" value="${esc(ks.text)}"><div id="ksBody">${ksAddBody()}</div><button class="btn full" style="margin-top:12px">Add</button>${ks.from==='house'?'':'<button type="button" class="btn2 full" data-ks="list" style="margin-top:10px">Tap from a list instead</button>'}<button type="button" class="btn2 full" data-paste="${from0()}" style="margin-top:10px">Paste a list</button><button type="button" class="btn2 full" data-ks="close" style="margin-top:10px">Close</button></form>`;
-  else if(ks.t==='left'){const f=items.get(ks.id);if(!f){closeKs();return}h=`<h3>How much ${esc(f.name.toLowerCase())} is left?</h3>${ks.cnt?cntStp('Links left',ks.ct,'ct','link'):`<div class="ksr" style="justify-content:center">${stepper(ks.lb,'lb')}</div>`}<div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1" data-ks="saveleft">Save</button><button class="btn2" style="flex:1" data-ks="gone">All gone</button></div>`}
+  if(ks.t==='add')h=`<h3>What do you have?</h3><p class="meta" style="margin:4px 0 12px">${ks.from==='house'?'This goes in House inventory. For food, use Meals, then Kitchen.':'Add something you have at home.'}</p><form id="fKs"><input class="f" type="text" id="ksText" maxlength="80" autocomplete="off" aria-label="What you have" placeholder="${ks.from==='house'?'Like dish soap':'Like chicken breast'}" value="${esc(ks.text)}"><div id="ksBody">${ksAddBody()}</div><div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1">Add</button><button class="btn2" name="more" value="1">Add another</button></div>${ks.from==='house'?'':'<button type="button" class="btn2 full" data-ks="list" style="margin-top:10px">Tap from a list instead</button>'}<button type="button" class="btn2 full" data-paste="${from0()}" style="margin-top:10px">Paste a list</button><button type="button" class="btn2 full" data-ks="close" style="margin-top:10px">Close</button></form>`;
+  else if(ks.t==='left'){const f=items.get(ks.id);if(!f){closeKs();return}h=`<h3>How much ${esc(f.name.toLowerCase())} is left?</h3><div class="ksr" style="justify-content:center">${stepper(ks.lb,'lb')}</div><div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1" data-ks="saveleft">Save</button><button class="btn2" style="flex:1" data-ks="gone">All gone</button></div>`}
   else if(ks.t==='edit'){const f=items.get(ks.id);if(!f){closeKs();return}
-    h=`<h3>${esc(f.name)}</h3>${f.lbs&&LINK[f.key]?cntChips(ks.cnt):''}${ks.cnt?cntStp('Links you have',ks.ct,'ct','link')+cntStp('Links in a package',ks.pk,'pk','link')+(f.key==='breakfast sausage'?cntStp('Links you cook for a breakfast',ks.use,'use','link'):''):f.lbs?`<div class="ksr"><span>How much?</span>${stepper(ks.lb,'lb')}</div>`:''}${f.frozen?'':`<div class="ksr"><label for="ksGot">Bought on</label><input type="date" class="sel" id="ksGot" max="${TODAY()}" value="${esc(ks.got)}"></div>${!f.lbs&&keepOf(f)[1]&&f.g!=='pantry'?`<div class="ksr"><label for="ksOp">Opened on</label><input type="date" class="sel" id="ksOp" max="${TODAY()}" value="${esc(ks.op||'')}"></div>`:''}<p class="note" id="ksBy">${ksBy(f)}</p><div class="lbl" style="margin:12px 0 6px">Section</div>${kChips(ks.sc,'ksc:')}${daysLeft(f)<=7?'<p class="note" style="margin-top:0">It shows under Use first for now, because it has 7 days or less.</p>':''}`}
+    h=`<h3>${esc(f.name)}</h3>${f.lbs?`<div class="ksr"><span>How much?</span>${stepper(ks.lb,'lb')}</div>`:''}${f.frozen?'':`<div class="ksr"><label for="ksGot">Bought on</label><input type="date" class="sel" id="ksGot" max="${TODAY()}" value="${esc(ks.got)}"></div>${!f.lbs&&keepOf(f)[1]&&f.g!=='pantry'?`<div class="ksr"><label for="ksOp">Opened on</label><input type="date" class="sel" id="ksOp" max="${TODAY()}" value="${esc(ks.op||'')}"></div>`:''}<p class="note" id="ksBy">${ksBy(f)}</p><div class="lbl" style="margin:12px 0 6px">Section</div>${kChips(ks.sc,'ksc:')}${daysLeft(f)<=7?'<p class="note" style="margin-top:0">It shows under Use first for now, because it has 7 days or less.</p>':''}`}
     <button class="btn full" data-ks="saveedit" style="margin-top:12px">Save</button><button class="btn2 full" data-ks="move" style="margin-top:10px">${f.frozen?'Thawed: move to the fridge':SNOW+'Move to the freezer'}</button><button class="btn2 full" data-ks="tohouse" style="margin-top:10px">Move to House inventory</button><button class="btn2 full" data-ks="remove" style="margin-top:10px">Take it off</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`}
   else if(ks.t==='meal'){const f=items.get(ks.id);if(!f||!frzN(f)){closeKs();return}const o=frzB(f)[0];
     h=`<h3>${esc(f.name)}</h3><p class="meta" style="margin:4px 0">Oldest frozen ${esc(nice(o.d))}, best by ${esc(nice(bestBy(f,o)))}. One is dinner for everyone you cook for.</p><div class="ksr"><span>How many?</span><span class="stp"><button data-frz="${esc(f.id)}" data-d="-1" aria-label="One less">−</button><b>${frzN(f)}</b><button data-frz="${esc(f.id)}" data-d="1" aria-label="One more">+</button></span></div>
     <div class="ksr"><label for="ksMo">Best within</label><select class="sel" id="ksMo" data-frzmo="${esc(f.id)}">${[1,2,3,4,6,9,12].map(m=>`<option value="${m}" ${(f.months||FRZ_MONTHS)===m?'selected':''}>${plural(m,'month')}</option>`).join('')}</select></div><p class="note">Best-by dates are about taste. Food kept frozen solid stays safe longer.</p><button class="btn full" data-ks="close">Done</button>`}
-  else if(ks.t==='paste')h=`<h3>Paste a list</h3><p class="meta" style="margin:4px 0 10px">Copy it from your notes or a text, then paste it here. You can also tap the microphone on your keyboard and say it. Put each thing on its own line, or a comma between them.${ks.from==='house'?' Everything goes in House inventory. For food, use Meals, then Kitchen.':ks.from==='freezer'?' It goes in Freezer unless you write another place, like Fridge.':''}</p><textarea class="f" id="ksPaste" rows="9" maxlength="20000" aria-label="Your list" placeholder="${ks.from==='house'?'Paper towels&#10;Vitamin D&#10;Dog food':'2 lb ground beef&#10;Eggs&#10;Frozen peas'}">${esc(ks.text)}</textarea>${ks.err?`<p class="msg" role="alert">${esc(ks.err)}</p>`:''}<button class="btn full" data-ks="sortit" style="margin-top:12px">Sort my list</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button><p class="note">Your list is sorted on this ${AND?'phone':'device'}. The app doesn't send it anywhere.</p>`;
+  else if(ks.t==='paste')h=`<h3>Paste a list</h3><p class="meta" style="margin:4px 0 10px">Copy it from your notes or a text, then paste it here. You can also tap the microphone on your keyboard and say it. Put each thing on its own line, or a comma between them.${ks.from==='house'?' Everything goes in House inventory. For food, use Meals, then Kitchen.':''}</p><textarea class="f" id="ksPaste" rows="9" maxlength="20000" aria-label="Your list" placeholder="${ks.from==='house'?'Paper towels&#10;Vitamin D&#10;Dog food':'2 lb ground beef&#10;Eggs&#10;Frozen peas'}">${esc(ks.text)}</textarea>${ks.err?`<p class="msg" role="alert">${esc(ks.err)}</p>`:''}<button class="btn full" data-ks="sortit" style="margin-top:12px">Sort my list</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button><p class="note">Your list is sorted on this ${AND?'phone':'device'}. The app doesn't send it anywhere.</p>`;
   else if(ks.t==='sort')h=sortSheet();
   else if(ks.t==='many')h=manySheet();
   else if(ks.t==='sec')h=secSheet();
@@ -3448,16 +3480,13 @@ $('kitSheet').addEventListener('submit',e=>{e.preventDefault();if(!ks||!ks.text.
   const t=ks.text.trim(),d=destOf(t),from=ks.from,name=t[0].toUpperCase()+t.slice(1);let said='';
   if(d==='house'){const k=parseIng(t).key,old=all('inv').find(v=>parseIng(v.name).key===k);if(old)items.set(old.id,{...old,...(ks.sec?{sec:ks.sec}:{}),have:(old.have||0)+ks.have});else{const id=uid('i');items.set(id,{id,kind:'inv',name:name.slice(0,80),sec:addSec(t),have:ks.have,par:ks.par,created:Date.now()})}said=`${name} added to House inventory.`}
   else if(d==='freezer'&&(ks.cooked??isMealName(t))){frzAdd(name,1);said=`${name} added to Freezer.`}
-  else{const f=ownName(t,foodOf(t)),ln=f.lbs&&LINK[f.key]?ksLn(f,t):null;if(ln)lnSet(f,ln.on?{pk:ln.pk,use:ln.use,at:d}:null);
-    const r=kitAdd(t,{f,frozen:d==='freezer'?true:foodOf(t).fz,lb:!f.lbs?0:ln&&ln.on?ln.pks*ln.pk*LINK[f.key]:lbOf(t,null)||ks.lb});if(!kitOn())items.set('settings',{...S(),kit:{...(S().kit||{}),on:true}});said=`${items.get(r.id).name} added to ${d==='freezer'?'Freezer':'Kitchen'}.`}
-  if(d==='freezer')openFrz();
-  saveLocal();render();renderKitchen();ks={...ks,text:'',lb:1,cnt:undefined,pks:0,pk:0,use:0,dest:'',sec:'',nw:false,have:1,par:1,pick:false,cooked:undefined,from};renderKs();$('ksText').focus();$('ksBody').insertAdjacentHTML('beforebegin',`<p class="msg" role="status">${esc(said)}</p>`);flash(said)});
+  else{const r=kitAdd(t,{frozen:d==='freezer'?true:foodOf(t).fz,lb:foodOf(t).lbs?(lbOf(t,null)||ks.lb):0});if(!kitOn())items.set('settings',{...S(),kit:{...(S().kit||{}),on:true}});said=`${items.get(r.id).name} added to ${d==='freezer'?'Freezer':'Kitchen'}.`}
+  saveLocal();render();renderKitchen();if(e.submitter?.name!=='more'){closeKs();flash(said);return}
+  ks={...ks,text:'',lb:1,dest:'',sec:'',nw:false,have:1,par:1,pick:false,cooked:undefined,from};renderKs();$('ksText').focus();$('ksBody').insertAdjacentHTML('beforebegin',`<p class="msg" role="status">${esc(said)}</p>`);flash(said)});
 $('kitSheet').addEventListener('click',e=>{const b=e.target.closest('[data-ks]');if(!b||!ks)return;const k=b.dataset.ks,f=ks.id&&items.get(ks.id);
   if(k==='close'){closeKs();return}
   if(ks.t==='sort'||k==='sortit'){sortClick(k);return}
   if(k==='addhouse'){const {L,M}=ks;closeKs();flash(addHouse(L,M));return}
-  if(k.startsWith('cnt:')){ks.cnt=k==='cnt:1';if(ks.t==='add')$('ksBody').innerHTML=ksAddBody();else{if(ks.cnt){ks.pk=ks.pk||12;ks.use=ks.use||Math.min(12,2*folks());ks.ct=f.lb?linksOf(f,ks.lb||f.lb):ks.pk}else ks.lb=Math.max(.5,Math.round((ks.ct||0)*LINK[f.key]*2)/2);renderKs()}return}
-  if(/^(pks|pk|use|ct)[+-]$/.test(k)){const n=k.slice(0,-1),v=ks.t==='add'?ksLn(foodOf(ks.text),ks.text)[n]:ks[n]||0;ks[n]=Math.max(n==='ct'?0:1,Math.min(n==='ct'?600:60,v+(k.endsWith('+')?1:-1)));if(ks.t==='add')$('ksBody').innerHTML=ksAddBody();else renderKs();return}
   if(/^(lb|have|par)[+-]$/.test(k)){const n=k.slice(0,-1),up=k.endsWith('+');if(n==='lb')ks.lb=Math.max(ks.t==='left'?0:.5,Math.min(50,(ks.lb??.5)+(up?.5:-.5)));else ks[n]=Math.max(n==='par'?1:0,Math.min(99,ks[n]+(up?1:-1)));
     if(ks.t==='add')$('ksBody').innerHTML=ksAddBody();else renderKs();return}
   if(ks.t==='add'&&secPick(k,v=>{ks.sec=v;ks.pick=false},()=>{$('ksBody').innerHTML=ksAddBody()}))return;
@@ -3467,21 +3496,21 @@ $('kitSheet').addEventListener('click',e=>{const b=e.target.closest('[data-ks]')
   if(k==='pick'){ks.pick=!ks.pick;$('ksBody').innerHTML=ksAddBody()}
   else if(k.startsWith('to:')){ks.dest=k.slice(3);ks.pick=false;$('ksBody').innerHTML=ksAddBody()}
   else if(k==='cooked'||k==='raw'){ks.cooked=k==='cooked';$('ksBody').innerHTML=ksAddBody()}
-  else if(k==='list'){const z=ks.from==='freezer';closeKs();openKitList(false,z)}
-  else if(k==='saveleft'){if(ks.cnt)ks.lb=ks.ct*LINK[f.key];if(!ks.lb){closeKs();foodGone(f);return}items.set(f.id,{...f,lb:ks.lb});closeKs();afterKit();kitSay(`${f.name}: ${amtOf(items.get(f.id))} left.`)}
+  else if(k==='list'){closeKs();openKitList(false)}
+  else if(k==='saveleft'){if(!ks.lb){closeKs();foodGone(f);return}items.set(f.id,{...f,lb:ks.lb});closeKs();afterKit();kitSay(`${f.name}: ${lbTxt(items.get(f.id).lb)} left.`)}
   else if(k==='gone'){closeKs();foodGone(f)}
   else if(k==='remove'){closeKs();foodGone(f)}
   else if(k.startsWith('ksc:')){ks.sc=k.slice(4);renderKs()}
-  else if(k==='saveedit'){if(LINK[f.key]&&f.lbs){lnSet(f,ks.cnt?{pk:ks.pk,use:ks.use,at:f.frozen?'freezer':lnOf(f)?.at||'kitchen'}:null);if(ks.cnt){if(!ks.ct){closeKs();foodGone(f);return}ks.lb=ks.ct*LINK[f.key]}}if(!f.frozen&&ks.sc)kSecSet(f,ks.sc);const n={...f,lb:f.lbs?ks.lb:null,got:f.frozen?f.got:ks.got};delete n.opa;if(ks.op&&!f.frozen)n.op=ks.op;else delete n.op;items.set(f.id,n);closeKs();afterKit()}
-  else if(k==='move'){const lb=ks.cnt?ks.ct*LINK[f.key]:ks.lb;if(!f.frozen){openFrz();if(lnOf(f))lnSet(f,{at:'freezer'})}items.delete(f.id);kitAdd(f.name,{f,frozen:!f.frozen,lb:f.lbs?lb:0,src:f.src});closeKs();afterKit();kitSay(f.frozen?`${f.name} is in the fridge now. Use it in the next day or two.`:`${f.name} is in the freezer. You'll get a reminder to thaw it when it's on your plan.`)}
+  else if(k==='saveedit'){if(!f.frozen&&ks.sc)kSecSet(f,ks.sc);const n={...f,lb:f.lbs?ks.lb:null,got:f.frozen?f.got:ks.got};delete n.opa;if(ks.op&&!f.frozen)n.op=ks.op;else delete n.op;items.set(f.id,n);closeKs();afterKit()}
+  else if(k==='move'){const lb=ks.lb;items.delete(f.id);kitAdd(f.name,{f,frozen:!f.frozen,lb:f.lbs?lb:0,src:f.src});closeKs();afterKit();kitSay(f.frozen?`${f.name} is in the fridge now. Use it in the next day or two.`:`${f.name} is in the freezer. You'll get a reminder to thaw it when it's on your plan.`)}
   else if(k.startsWith('ai:')){const x=k.slice(3);ks.off.has(x)?ks.off.delete(x):ks.off.add(x);renderKs()}
   else if(k==='aigo'){const m=aiText();closeKs();show('aiback');if(AND&&AND.shareText)AND.shareText(m,'Dinner ideas');else if(navigator.share)navigator.share({text:m}).catch(()=>{});else navigator.clipboard?.writeText(m).then(()=>flash('Copied. Paste it into any AI chat.')).catch(()=>{})}
 });
 document.addEventListener('click',e=>{const b=e.target.closest('[data-fedit],[data-fused],[data-zedit],[data-basic],[data-kundo],[data-kbuy],[data-kitadd]');if(!b)return;const d=b.dataset;
   if(d.kitadd)openKitAdd(d.kitadd);
-  else if(d.fedit){const f=items.get(d.fedit);if(f){const x=lnOf(f);ks={t:'edit',id:f.id,lb:f.lb,cnt:!!x,ct:x?linksOf(f,f.lb||0):0,pk:x?.pk||0,use:x?.use||0,got:f.got,op:f.op||'',sc:kSec(f)};renderKs()}}
+  else if(d.fedit){const f=items.get(d.fedit);if(f){ks={t:'edit',id:f.id,lb:f.lb,got:f.got,op:f.op||'',sc:kSec(f)};renderKs()}}
   else if(d.zedit){ks={t:'meal',id:d.zedit};renderKs()}
-  else if(d.fused){const f=items.get(d.fused);if(!f)return;if(lnOf(f)){ks={t:'left',id:f.id,cnt:true,ct:Math.max(0,linksOf(f,f.lb||0)-(lnOf(f).use&&f.key==='breakfast sausage'?lnOf(f).use:1))};renderKs()}else if(f.lbs){ks={t:'left',id:f.id,lb:Math.max(0,(f.lb??1)-1)};renderKs()}else foodGone(f)}
+  else if(d.fused){const f=items.get(d.fused);if(!f)return;if(f.lbs){ks={t:'left',id:f.id,lb:Math.max(0,(f.lb??1)-1)};renderKs()}else foodGone(f)}
   else if(d.kundo){if(kitSay.u){kitSay.u();afterKit();$('kitMsg').textContent=''}}
   else if(d.kbuy){addGroceries([d.kbuy]);$('kitMsg').textContent=d.kbuy+' is on your shopping list.'}
   else if(d.basic){const o=new Set(kitOut()),n=d.basic,open=all('grocery').filter(g=>!g.done&&g.why==='out'&&g.base===n);if(o.has(n)){o.delete(n);open.forEach(g=>items.delete(g.id))}else{o.add(n);if(!all('grocery').some(g=>!g.done&&groKey(g)===parseIng(n).key))addGroceries([{key:parseIng(n).key,base:n,amts:[],why:'out'}])}
@@ -3489,9 +3518,9 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-fedit],[da
 
 /* ----- What do you have? checklist ----- */
 let kl=null;
-function openKitList(ready,fz){kl={on:new Map(),ready,fz:!!fz,extra:[]};if(ready)READY.forEach(n=>kl.on.set(n.toLowerCase(),0));show('kitlist');renderKitList()}
-function renderKitList(){if(!kl)return;const have=new Set(foods().filter(f=>!kl.fz||f.frozen).map(f=>f.key));
-  $('klSub').textContent=kl.fz?"Tap everything that's in your freezer. It all goes in Freezer.":kl.ready?"These are common ones. Tap off anything you don't have.":"Tap everything you've got.";
+function openKitList(ready){kl={on:new Map(),ready,extra:[]};if(ready)READY.forEach(n=>kl.on.set(n.toLowerCase(),0));show('kitlist');renderKitList()}
+function renderKitList(){if(!kl)return;const have=new Set(foods().map(f=>f.key));
+  $('klSub').textContent=kl.ready?"These are common ones. Tap off anything you don't have.":"Tap everything you've got.";
   const LIST=[...FOODS.filter(f=>!/^(cooked chicken|condensed|stew beef|coconut milk)/.test(f.key)),...kl.extra];
   $('klBody').innerHTML=KSEC.map(([g,l])=>{const A=LIST.filter(f=>kSec(f)===g&&!have.has(f.key));if(!A.length)return'';const M=A.filter(f=>f.lbs&&kl.on.has(f.key));
     return `<div class="secH" style="border:0">${l}</div><div class="chips">${A.map(f=>{const on=kl.on.has(f.key);return `<button class="chip ${on?'on':''}" data-kl="${esc(f.key)}" aria-pressed="${on}">${on?'✓ ':''}${esc(f.name)}</button>`}).join('')}</div>${M.length?`<div class="card" style="margin-bottom:12px">${M.map(f=>`<div class="row"><div class="txt"><b>${esc(f.name)}</b></div><span class="stp"><button data-klb="${esc(f.key)}" data-d="-1" aria-label="Half a pound less">−</button><b>${lbTxt(kl.on.get(f.key))}</b><button data-klb="${esc(f.key)}" data-d="1" aria-label="Half a pound more">+</button></span></div>`).join('')}</div>`:''}`}).join('');
@@ -3499,8 +3528,8 @@ function renderKitList(){if(!kl)return;const have=new Set(foods().filter(f=>!kl.
 $('klBody').addEventListener('click',e=>{const b=e.target.closest('[data-kl],[data-klb]');if(!b)return;const f=[...FOODS,...kl.extra].find(x=>x.key===(b.dataset.kl||b.dataset.klb));
   if(b.dataset.kl)kl.on.has(f.key)?kl.on.delete(f.key):kl.on.set(f.key,f.lbs?1:0);else kl.on.set(f.key,Math.max(.5,kl.on.get(f.key)+b.dataset.d*.5));renderKitList()});
 $('fKl').addEventListener('submit',e=>{e.preventDefault();const v=val('klText');if(!v||!kl)return;const f=foodOf(v);if(!FOODS.includes(f)&&!kl.extra.some(x=>x.key===f.key))kl.extra.push(f);kl.on.set(f.key,f.lbs?1:0);$('klText').value='';renderKitList()});
-$('klSave').addEventListener('click',()=>{if(!kl)return;const n=kl.on.size;for(const [k,lb] of kl.on){const f=[...FOODS,...kl.extra].find(x=>x.key===k);kitAdd(f.name,{...(f.own?{f}:{}),lb,...(kl.fz?{frozen:true}:{}),got:kl.ready&&READY.some(r=>r.toLowerCase()===k)?'':TODAY()})}
-  const z=kl.fz;if(z)openFrz();kl=null;setKit({on:true});show('kitchen');kitSay(`Added ${plural(n,'item')}${z?' to Freezer':''}.`)});
+$('klSave').addEventListener('click',()=>{if(!kl)return;const n=kl.on.size;for(const [k,lb] of kl.on){const f=[...FOODS,...kl.extra].find(x=>x.key===k);kitAdd(f.name,{lb,got:kl.ready&&READY.some(r=>r.toLowerCase()===k)?'':TODAY()})}
+  kl=null;setKit({on:true});show('kitchen');kitSay(`Added ${plural(n,'item')}.`)});
 $('kitReady').addEventListener('click',()=>openKitList(true));$('kitOwn').addEventListener('click',()=>openKitList(false));
 $('kitNo').addEventListener('click',()=>{setKit({hide:true,on:false});renderKitchen()});
 $('kitFold').addEventListener('click',()=>{const f={...(S().fold||{})},shut=!kitFoldAll.every(x=>f[x]);KSEC.map(x=>'kit:'+x[0]).concat('kit:use','kit:frz').forEach(x=>{f[x]=shut});setS({fold:f});renderKitchen()});
@@ -3530,7 +3559,7 @@ function buyMissing(M){const have=new Set(all('grocery').filter(g=>!g.done).map(
 
 /* ----- Ask an AI: only what the message shows, only when they send it ----- */
 const aiFoods=()=>{const s=new Map();foods().filter(f=>!tooOld(f)).forEach(f=>{const k=f.own?f.name.toLowerCase():f.key,e=s.get(k);if(!e)s.set(k,{...f,k});else if(f.lb!=null&&e.lb!=null)e.lb+=f.lb});return [...s.values()]};
-function aiText(){const n=folks(),F=aiFoods().filter(f=>!ks.off.has(f.k)).map(f=>f.name.toLowerCase()+(f.lb!=null&&f.lbs?lnOf(f)?` (${plural(linksOf(f),'link')})`:` (${lbTxt(f.lb)})`:'')),B=BASICS.filter(b=>!kitOut().includes(b)).map(b=>b.toLowerCase());
+function aiText(){const n=folks(),F=aiFoods().filter(f=>!ks.off.has(f.k)).map(f=>f.name.toLowerCase()+(f.lb!=null&&f.lbs?` (${lbTxt(f.lb)})`:'')),B=BASICS.filter(b=>!kitOut().includes(b)).map(b=>b.toLowerCase());
   return `Give me one simple dinner recipe for ${n===1?'1 person':(n>=8?'8 or more':n)+' people'}. ${F.length?`Use only these: ${F.join(', ')}. `:''}${B.length?`I also have ${andList(B)}. `:''}Don't add anything else. Start with the recipe name. Then write "Ingredients" and list them with amounts, one per line. Then write "Steps" and number them, with cooking times and safe temperatures.`}
 document.addEventListener('click',e=>{if(e.target.closest('[data-askai]')){ks={t:'ai',off:new Set()};renderKs()}});
 let aiGot=null;
@@ -3618,7 +3647,7 @@ function setLeft(k,lb){const F=foods().filter(f=>f.key===k).sort((a,b)=>a.frozen
 // settings.usedTo = the last day already taken out
 function autoUse(){const y=addDays(TODAY(),-1),st=S();if(!st.usedTo||st.usedTo>y||diffDays(st.usedTo,y)>21){if(st.usedTo!==y)items.set('settings',{...st,usedTo:y});return}
   if(kitOn()&&st.sec?.meals!==false)for(let d=addDays(st.usedTo,1);d<=y;d=addDays(d,1))for(const k of ['b','l']){const N=haveOf(smallNeeds(d,k),d);openFoods(d,N);
-    N.filter(x=>x.k.lbs).forEach(x=>{let use=x.lb||1;foods().filter(f=>f.key===x.k.key&&f.lb!=null&&usable(f,d)).sort((a,b)=>a.frozen-b.frozen||(a.got<b.got?-1:1)).forEach(f=>{const u=Math.min(f.lb,use);use-=u;if(!u)return;if(f.lb-u<=.05)items.delete(f.id);else items.set(f.id,{...f,lb:lnOf(f)?f.lb-u:Math.round((f.lb-u)*4)/4||.25})})})}
+    N.filter(x=>x.k.lbs).forEach(x=>{let use=x.lb||1;foods().filter(f=>f.key===x.k.key&&f.lb!=null&&usable(f,d)).sort((a,b)=>a.frozen-b.frozen||(a.got<b.got?-1:1)).forEach(f=>{const u=Math.min(f.lb,use);use-=u;if(!u)return;if(f.lb-u<=.05)items.delete(f.id);else items.set(f.id,{...f,lb:Math.round((f.lb-u)*4)/4||.25})})})}
   if(st.usedTo!==y)items.set('settings',{...S(),usedTo:y})}
 /* ----- once a week: is the food without pounds still there? ----- */
 // settings.chkD = the last check. The next one is on a Saturday, before the new meal week.
@@ -3649,12 +3678,11 @@ function coverList(lines,late,before){const on=kitOn(),L=stockAt('',true),open=a
   return mergeLines(lines).map(x=>{const f=foodOpts(x.raw),b=basicOf(x.key),as=(st,note,amts)=>({...x,st,note:note||'',...(amts?{amts}:{})});
     if((b&&!kitOut().includes(b))||(!b&&x.staple&&!(on&&COUNTS.test(x.key))))return as('base','',[]);
     if(b)x={...x,base:b,amts:[]};const list=open.find(o=>o.key===x.key||f.some(k=>FOODS.includes(k)&&k.key===o.f.key)),want=f[0].lbs?lbOf(x.raw,f[0],x.amts):0;
-    const h=f.find(k=>L.get(k.key)&&!(late&&late.has(k.key))),e=h&&L.get(h.key),K=want&&LINK[f[0].key]&&lnFor(f[0].key);
+    const h=f.find(k=>L.get(k.key)&&!(late&&late.has(k.key))),e=h&&L.get(h.key);
     if(want){let left=want,note=[];
-      if(e&&h.lbs){const u=Math.min(e.lb,left);if(e.lb>=90)left=0;else{left-=u;e.lb-=u;if(e.lb<=.05)L.delete(h.key)}note.push(e.lb>=90?'In Kitchen':`You have ${K&&h.key===K.k?plural(Math.round(u/LINK[K.k]),'link'):lbTxt(u)}`)}
+      if(e&&h.lbs){const u=Math.min(e.lb,left);if(e.lb>=90)left=0;else{left-=u;e.lb-=u;if(e.lb<=.05)L.delete(h.key)}note.push(e.lb>=90?'In Kitchen':`You have ${lbTxt(u)}`)}
       if(left>.05&&list){const l=lbOf(list.g.text,f[0],list.g.amts||[]);if(!l)left=0;else{list.used=(list.used||0);const u=Math.min(l-list.used,left);left-=Math.max(0,u);list.used+=Math.max(0,u)}if(left<=.05)note=['On your list']}
       if(left<=.05)return as('have',note[0]==='On your list'?note[0]:'In Kitchen');
-      if(K)return as('buy',note.join(', '),[{q:Math.ceil(left/(K.pk*LINK[K.k])-.01),u:'package'}]);
       if(left<want-.05)return as('buy',note.join(', '),[{q:Math.ceil(left*4-.01)/4,u:'lb'}])}
     else if(e)return as('have','In Kitchen');
     if(!want&&list)return as('have','On your list');
@@ -3679,10 +3707,7 @@ function toggleGrocery(id){
     if(v){n.hit={id:v.id,prev:v.have||0};const have=g.invId?Math.max(v.have||0,v.par||0):(v.have||0)+Math.max(1,Math.round(g.amts?.find(a=>!a.u)?.q||1));items.set(v.id,{...v,have});n.where=`House inventory: now ${have}`}
     else if(!houseSec(name)){const b=basicOf(key);
       if(b&&kitOut().includes(b)){items.set('settings',{...S(),kit:{...S().kit,out:kitOut().filter(x=>x!==b)}});n.bas=b;n.where='Back in Basics'}
-      else if(kitOn()&&!b&&!(g.sec&&g.sec!=='Grocery')){const f=foodOf(name),K=LINK[f.key]&&lnFor(f.key,name);
-        // sausage counted in links comes home as whole packages, to the place they keep it
-        if(K){const p=Math.max(1,Math.ceil(lbOf(g.text,f,g.amts||[])/(K.pk*LINK[f.key])-.01),g.qty||1),F=ownName(K.name,f);n.fd=kitAdd(F.name,{f:F,frozen:K.at==='freezer',lb:p*K.pk*LINK[f.key],src:'shop'})}
-        else n.fd=kitAdd(name,{...(LINK[f.key]?{f:ownName(name,f)}:{}),lb:f.lbs?lbOf(g.text,f,g.amts):0,src:'shop'});n.where='Added to '+(items.get(n.fd.id).frozen?'Freezer':'Kitchen')}}
+      else if(kitOn()&&!b&&!(g.sec&&g.sec!=='Grocery')){const f=foodOf(name);n.fd=kitAdd(name,{lb:f.lbs?lbOf(g.text,f,g.amts):0,src:'shop'});n.where='Added to '+(items.get(n.fd.id).frozen?'Freezer':'Kitchen')}}
     items.set('settings',{...S(),got:{...Object.fromEntries(Object.entries(S().got||{}).filter(([,d])=>diffDays(d,TODAY())<=7)),[key]:TODAY()}})}
   else{const v=g.hit?items.get(g.hit.id):g.invId&&items.get(g.invId),pv=g.hit?g.hit.prev:g.prevHave;if(v&&pv!=null)items.set(v.id,{...v,have:pv});
     if(g.fd){if(g.fd.prev)items.set(g.fd.id,g.fd.prev);else items.delete(g.fd.id)}
@@ -3900,8 +3925,6 @@ setInterval(()=>{head();takeMeals();if(TODAY()!==lastDay){if(viewDay===lastDay)v
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){head();loadCalendar();if(!busy())render();setTimeout(()=>abRun(),4000)}});
 setInterval(()=>{if(!document.hidden){loadCalendar();if(!busy())render()}},15*60000);
 try{if(AND&&AND.takeLaunch){const s=AND.takeLaunch();if(s)handleLaunch(JSON.parse(s))}}catch(e){}
-// up to 5.29 a tap on a habit's day saved a stray work day instead: take those out
-[...items].forEach(([id,x])=>{if(x.kind==='shift'&&!/^\d{4}-\d\d-\d\d$/.test(x.date||''))items.delete(id)});
 if(!PERSONAL&&!S().setupDone)show('setup');
 }
 </script>
