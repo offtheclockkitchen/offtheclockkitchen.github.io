@@ -206,7 +206,7 @@ textarea.f{min-height:90px;line-height:1.4}
 .chips.swipe{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin-right:-16px;padding-right:16px}.chips.swipe::-webkit-scrollbar{display:none}.chips.swipe .chip{flex:none}
 .chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:6px 14px;min-height:40px;font-size:14px}
 body.noMeals [data-sec="meals"],body.noHome [data-sec="home"],body.noTasks [data-sec="tasks"]{display:none!important}
-body:not(.web) .webOnly,body.web .andOnly,body.pub .persOnly,body:not(.pub) .pubOnly{display:none!important}
+body:not(.free) .freeOnly,body:not(.web) .webOnly,body.web .andOnly,body.pub .persOnly,body:not(.pub) .pubOnly{display:none!important}
 body.insetup nav{display:none}body.insetup .noSetup,body.insetup.weekMode .calBox{display:none!important}
 .dgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:6px 0 4px}
 .dgrid b{font-size:12px;color:var(--mute);text-align:center;font-weight:700}
@@ -256,6 +256,11 @@ body.insetup nav{display:none}body.insetup .noSetup,body.insetup.weekMode .calBo
 .mbar{display:flex;gap:8px;margin:0 0 12px}.mbar .btn2{border-radius:999px;font-size:14px;padding:8px 10px;white-space:nowrap}#mMake{flex:1.35}#mGro{flex:1}#mDots{min-width:52px;font-size:20px;line-height:1}#mMore .full{flex:1 1 100%}
 .set input[type=time],.set input[type=number]{padding:6px 8px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:16px;min-height:44px}
 .set input[type=number]{width:5em}
+.plus{position:fixed;inset:0;z-index:25;background:var(--bg);overflow:auto;-webkit-overflow-scrolling:touch}.plus .in{max-width:600px;margin:0 auto;padding:16px 16px calc(28px + env(safe-area-inset-bottom))}
+.plus .top{background:var(--head);color:var(--headInk);border-radius:0 0 26px 26px;max-width:600px;margin:0 auto;padding:26px 20px 22px}.plus .top h1{margin:0}.plus .top p{margin:6px 0 0;font-size:15px;opacity:.9}
+.plus ul{margin:4px 0 16px;padding:0;list-style:none}.plus li{padding:6px 0 6px 28px;position:relative}.plus li:before{content:"✓";position:absolute;left:4px;color:var(--acc);font-weight:700}
+.plus .pr{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.plus .pr h3{margin:0}.plus .pr b{font-size:20px}.plus s{color:var(--mute);margin-right:8px;font-size:16px}
+#pvBar{position:sticky;top:0;z-index:30;display:flex;justify-content:space-between;align-items:center;gap:12px;background:var(--lav);color:var(--lavInk);padding:6px 16px;font-size:14px;font-weight:700}body.pvon .plus{padding-top:56px}#foot{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .back{background:none;border:0;color:var(--acc);font-weight:700;padding:14px 0 0;min-height:44px}
 .secH{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;padding:12px 0 2px;border-top:1px solid var(--line)}
 .card .secH:first-child{border-top:0}
@@ -339,6 +344,7 @@ window.applyTheme=function(name,style,mode){
 </head>
 <body>
 
+<div id="pvBar" style="display:none" role="status"><span id="pvT"></span><button class="btn2 small" id="pvStop">Stop preview</button></div>
 <header>
   <div class="wrap">
     <div id="hdToday">
@@ -360,6 +366,7 @@ window.applyTheme=function(name,style,mode){
     <div class="next" id="next"></div>
     <div class="box" id="ateBox" style="display:none;margin-top:14px"></div><div class="box" id="chkBox" style="display:none;margin-top:14px"></div>
     <div class="box" id="bkBox" style="display:none;margin-top:14px"><h3 id="bkT">Time for a backup</h3><p id="bkP"></p><div class="acts" style="margin:0"><button class="btn" id="bkGo" style="flex:1">Save a backup</button><button class="btn2" id="bkLater">Not now</button></div></div>
+    <div class="box" id="trBox" style="display:none;margin-top:14px"><h3 id="trT"></h3><p>After that, Fill my plan, Kitchen updates and widgets stop. Everything you entered stays, and planning by hand, recipes, shopping lists and backups stay free.</p><div class="acts" style="margin:0"><button class="btn" id="trGo" style="flex:1">See the choices</button><button class="btn2" id="trOk">OK</button></div></div>
 
     <div id="tiles"><div class="grp tl" data-tk="thaw" data-sec="meals"><h2 data-c="lThaw" data-hide><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.500v19M3.800 7.200l16.400 9.600M20.200 7.200L3.800 16.800"/></svg>Thaw tonight<i></i></h2>
     <div class="card" id="lThaw"></div></div>
@@ -449,6 +456,7 @@ window.applyTheme=function(name,style,mode){
   <section data-v="kitchen">
     <div class="ftabs" role="tablist"><button role="tab" data-go="meals" class="" aria-selected="false">Plan</button><button role="tab" data-go="recipes" class="" aria-selected="false">Recipes</button><button role="tab" data-go="kitchen" class="on" aria-selected="true">Kitchen</button><button role="tab" data-go="shop" class="" aria-selected="false">Shopping</button></div>
     <p class="msg" id="kitMsg" role="status"></p>
+    <p class="sub freeOnly">You can look at your food and take it off. Adding more is in the <span class="andOnly">full version.</span><span class="webOnly">Android app.</span></p>
     <div class="box" id="kitOffer"><h3>Want help using what you have?</h3><p>Start with a ready-made kitchen of common foods, then take off what you don't have. Or skip it. Your dinners get planned either way.</p><button class="btn full" id="kitReady">Start with a ready-made kitchen</button><button class="btn2 full" data-paste="kitchen" style="margin-top:10px">Paste a list I have</button><button class="btn2 full" id="kitOwn" style="margin-top:10px">Tap what I have</button><div style="text-align:center;margin-top:6px"><button class="lnk" id="kitNo">No thanks</button></div></div>
     <div class="box" id="chkBox2" style="display:none"></div>
     <div id="kitMain"><div class="acts" style="flex-wrap:nowrap"><button class="btn" style="flex:1" data-go="make">What can I make?</button><button class="btn2" data-kitadd="kitchen">+ Add</button></div>
@@ -784,8 +792,8 @@ window.applyTheme=function(name,style,mode){
       <h2 style="margin-top:4px">What do you want help with?</h2>
       <p class="sub">Start small. You can turn on more any time.</p>
       <div class="card">
-        <div class="set"><input type="checkbox" id="uMeals" checked><label for="uMeals"><b>Dinner plans</b><br><span class="meta">Dinners that fit your work days, recipes and a shopping list</span></label></div>
-        <div class="set"><input type="checkbox" id="uKit"><label for="uKit"><b>Track my kitchen</b><br><span class="meta">Know what you have and use it before it goes bad</span></label></div>
+        <div class="set"><input type="checkbox" id="uMeals" checked><label for="uMeals"><b>Dinner plans</b><br><span class="meta" id="uMealsT">Dinners that fit your work days, recipes and a shopping list</span></label></div>
+        <div class="set" id="uKitR"><input type="checkbox" id="uKit"><label for="uKit"><b>Track my kitchen</b><br><span class="meta">Know what you have and use it before it goes bad</span></label></div>
         <div class="set"><input type="checkbox" id="uTasks"><label for="uTasks"><b>To-dos and habits</b></label></div>
         <div class="set"><input type="checkbox" id="uHome"><label for="uHome"><b>Home</b><br><span class="meta">Chores and house supplies</span></label></div>
         <div class="set"><input type="checkbox" id="uGoals"><label for="uGoals"><b>Goals and notes</b></label></div>
@@ -797,7 +805,7 @@ window.applyTheme=function(name,style,mode){
     <div id="setup2" style="display:none">
       <p class="stepn" id="setN2">Step 2 of 3</p>
       <h2 style="margin-top:4px">When do you work?</h2>
-      <p class="sub">Your dinners are planned around this.</p>
+      <p class="sub" id="setS2">Your dinners are planned around this.</p>
       <div id="schSlotSetup"></div>
       <div class="acts" style="margin-top:14px"><button class="btn" id="setNext2" style="flex:1">Next</button><button class="btn2" id="setSkip">Skip for now</button><button class="btn2" id="setBack">Back</button></div>
     </div>
@@ -882,6 +890,7 @@ window.applyTheme=function(name,style,mode){
   <section data-v="widget">
     <button class="back" data-go="more">‹ More</button>
     <p class="sub">See your day without opening the app. My day shows today. This week shows your next dinners and work days.</p>
+    <p class="sub freeOnly">Widgets are in the full version.</p>
     <div class="acts"><button class="btn" data-wgadd="day" style="flex:1">Add My day</button><button class="btn2" data-wgadd="week" style="flex:1">Add This week</button></div>
     <p class="msg" id="wgMsg" role="status"></p>
     <h2>My day right now</h2>
@@ -894,6 +903,7 @@ window.applyTheme=function(name,style,mode){
   <section data-v="reminders">
     <button class="back" data-go="more">‹ More</button>
     <p class="msg" id="remMsg" role="status"></p>
+    <p class="sub freeOnly"><span class="andOnly">To-do, habit, streak and backup reminders are free. The others are in the full version.</span><span class="webOnly">To-do reminders are free. Thaw and dinner reminders are in the Android app.</span></p>
     <div class="box webOnly">
       <h3>Reminders in your calendar</h3>
       <p>This web version can't send alerts by itself, so it adds them to your phone's calendar. Your phone then alerts you, even when this app is closed.</p>
@@ -910,8 +920,8 @@ window.applyTheme=function(name,style,mode){
       <button class="btn2" id="icsOldOk">I've deleted them</button>
     </div>
     <div class="card webOnly">
-      <div class="set"><input type="checkbox" id="wThaw"><label for="wThaw"><b>Thaw reminders</b><br><span class="meta">8 PM, for meals that need meat out of the freezer</span></label></div>
-      <div class="set timed"><input type="checkbox" id="wDin"><label for="wDin"><b>Tonight's dinner</b><br><span class="meta">What's planned, each day you have a dinner</span></label><input type="time" id="wDinT" aria-label="Dinner reminder time"></div>
+      <div class="set paidR"><input type="checkbox" id="wThaw"><label for="wThaw"><b>Thaw reminders</b><br><span class="meta">8 PM, for meals that need meat out of the freezer</span></label></div>
+      <div class="set timed paidR"><input type="checkbox" id="wDin"><label for="wDin"><b>Tonight's dinner</b><br><span class="meta">What's planned, each day you have a dinner</span></label><input type="time" id="wDinT" aria-label="Dinner reminder time"></div>
       <div class="set"><input type="checkbox" id="wTask"><label for="wTask"><b>To-do reminders</b><br><span class="meta">For anything with a date and time</span></label></div>
     </div>
     <div class="box andOnly">
@@ -920,16 +930,16 @@ window.applyTheme=function(name,style,mode){
       <div class="acts" style="margin:0"><button class="btn" id="permBtn">Allow notifications</button><button class="btn2" id="testBtn">Send a test</button><button class="btn2" id="testMade" style="display:none">Test "Did you make it?"</button></div>
     </div>
     <div class="card andOnly">
-      <div class="set timed"><input type="checkbox" id="sMorn"><label for="sMorn"><b>Morning briefing</b><br><span class="meta">Your shift, events, to-dos, chores and dinner</span></label><input type="time" id="sMornT" aria-label="Morning briefing time"></div>
-      <div class="set timed"><input type="checkbox" id="sEve"><label for="sEve"><b>Evening wrap-up</b><br><span class="meta">Habits left and unfinished to-dos</span></label><input type="time" id="sEveT" aria-label="Evening wrap-up time"></div>
-      <div class="set"><input type="checkbox" id="sThaw"><label for="sThaw"><b>Thaw reminders</b><br><span class="meta">8 PM, for meals that need meat out of the freezer</span></label></div>
-      <div id="setMade"><div class="set timed" style="border-top:1px solid var(--line)"><input type="checkbox" id="sMade"><label for="sMade"><b>Did you make dinner?</b><br><span class="meta">Keeps Kitchen up to date on nights you cook</span></label><input type="time" id="sMadeT" aria-label="Time on days off"></div>
-      <div class="set timed" id="setMadeW"><label for="sMadeW" style="flex:1"><span class="meta">On days you work, ask at</span></label><input type="time" id="sMadeW"></div>
-      <div class="set"><input type="checkbox" id="sChk"><label for="sChk"><b>Weekly kitchen check</b><br><span class="meta">Saturdays at 3 PM: is it still there?</span></label></div></div>
+      <div class="set timed paidR"><input type="checkbox" id="sMorn"><label for="sMorn"><b>Morning briefing</b><br><span class="meta">Your shift, events, to-dos, chores and dinner</span></label><input type="time" id="sMornT" aria-label="Morning briefing time"></div>
+      <div class="set timed paidR"><input type="checkbox" id="sEve"><label for="sEve"><b>Evening wrap-up</b><br><span class="meta">Habits left and unfinished to-dos</span></label><input type="time" id="sEveT" aria-label="Evening wrap-up time"></div>
+      <div class="set paidR"><input type="checkbox" id="sThaw"><label for="sThaw"><b>Thaw reminders</b><br><span class="meta">8 PM, for meals that need meat out of the freezer</span></label></div>
+      <div id="setMade"><div class="set timed paidR" style="border-top:1px solid var(--line)"><input type="checkbox" id="sMade"><label for="sMade"><b>Did you make dinner?</b><br><span class="meta">Keeps Kitchen up to date on nights you cook</span></label><input type="time" id="sMadeT" aria-label="Time on days off"></div>
+      <div class="set timed paidR" id="setMadeW"><label for="sMadeW" style="flex:1"><span class="meta">On days you work, ask at</span></label><input type="time" id="sMadeW"></div>
+      <div class="set paidR"><input type="checkbox" id="sChk"><label for="sChk"><b>Weekly kitchen check</b><br><span class="meta">Saturdays at 3 PM: is it still there?</span></label></div></div>
       <div class="set"><input type="checkbox" id="sHab"><label for="sHab"><b>Habit reminders</b><br><span class="meta">At each habit's times, if not done yet</span></label></div>
       <div class="set"><input type="checkbox" id="sTask"><label for="sTask"><b>To-do and errand reminders</b><br><span class="meta">For anything with a time set</span></label></div>
-      <div class="set"><input type="checkbox" id="sMeal"><label for="sMeal"><b>Meal planning nudge</b><br><span class="meta">Saturdays at 4 PM, for the week ahead</span></label></div>
-      <div class="set"><input type="checkbox" id="sRev"><label for="sRev"><b>Weekly review</b><br><span class="meta">Saturdays at 7 PM</span></label></div>
+      <div class="set paidR"><input type="checkbox" id="sMeal"><label for="sMeal"><b>Meal planning nudge</b><br><span class="meta">Saturdays at 4 PM, for the week ahead</span></label></div>
+      <div class="set paidR"><input type="checkbox" id="sRev"><label for="sRev"><b>Weekly review</b><br><span class="meta">Saturdays at 7 PM</span></label></div>
       <div class="set"><input type="checkbox" id="sStreak"><label for="sStreak"><b>Streak saver</b><br><span class="meta">8 PM, if a habit streak is about to end</span></label></div>
       <div class="set"><input type="checkbox" id="sBk"><label for="sBk"><b>Backup reminder</b><br><span class="meta">A month after your last backup file</span></label></div>
     </div>
@@ -949,6 +959,7 @@ window.applyTheme=function(name,style,mode){
       <p class="andOnly"><b>Home screen widget:</b> it shows what you pick on your home screen, where anyone looking at your phone can read it. Nothing is sent anywhere.</p>
       <p class="webOnly"><b>Reading screenshots:</b> the text reader runs in this web app, on your phone. Your pictures and their text never leave it. The first time, it downloads the reader from this app's own website.</p>
       <p class="andOnly"><b>Reading screenshots:</b> Google's text reader runs on this phone, and your pictures and their text never leave it. Google's library does send Google technical details: your phone model, the app version, how well the reader worked, and an ID for this copy of the app.</p>
+      <p class="pubOnly andOnly"><b>Buying the full version:</b> Google Play handles the payment. We never see your card or your name. The app asks Google Play whether your purchase is active and remembers the answer on this phone. Google's purchase library may send Google technical details about how it worked. The date your free trial started is kept on this phone, even if you erase your data, and in your backups.</p>
       <button class="btn2 full pubOnly" id="ppOpen" style="margin-bottom:12px">Read the full privacy policy</button>
       <p id="storeWarn" style="color:var(--acc);display:none">Warning: the app couldn't save. Your entries may be lost when you close it.</p>
     </div>
@@ -993,6 +1004,7 @@ window.applyTheme=function(name,style,mode){
 <div id="askSheet"></div>
 <input type="file" id="ocrIn" accept="image/*" multiple hidden aria-label="Choose screenshots">
 <div id="addSheet"></div>
+<div id="plusSheet"></div>
 
 <nav><div>
   <button data-go="today" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="M9 15.2l2.1 2.1 4-4"/></svg>Today</button>
@@ -1010,7 +1022,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.31 (Dec 31)':'Test version 0.33 (Dec 31)';
+const VER=PERSONAL?'Version 5.32 (Dec 31)':'Test version 0.34 (Dec 31)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1071,6 +1083,25 @@ const all=k=>[...items.values()].filter(x=>x.kind===k);
 const DEF={id:'settings',kind:'settings',showJobs:PERSONAL,showCycle:PERSONAL,fold:{},jTags:[],jPin:'',morn:true,mornT:'08:00',eve:true,eveT:'21:00',hab:true,task:true,meal:true,rev:true,streak:true,thaw:true,made:true,chk:true,bk:true,madeT:'20:00',madeW:'21:30',wDin:true,wDinT:'16:00',jobGoal:2,theme:'pink',style:'jewel',mode:PERSONAL?'system':'light',cal:true,calHidden:[],plan:true,cycStart:'2026-01-04'};
 const S=()=>({...DEF,...(items.get('settings')||{})});
 function setS(p){items.set('settings',{...S(),...p});saveLocal();render()}
+/* ================= free and paid (Off the Clock Kitchen only) =================
+   PAID_ON is the off switch. false = everything is unlocked for everyone, and Google Play is never asked about purchases.
+   Set it to true only for launch. Life Manager is always unlocked (PERSONAL).
+   Android: 14-day trial from the first start with the switch on, then free, unless Google Play says a purchase is active.
+   Web: whoever used it before the switch went on stays unlocked ('old'); people who come later get the free version ('new').
+   Locked never deletes or hides anything: paid features just stop. */
+const PAID_ON=false,TRIAL=14,PLK='otck.plan';
+let PL={},PI={},PV=null; // PL = trial start (t) or web mark (w); PI = what Google Play said; PV = a preview, on this phone until it's stopped or the app closes
+// kept beside the data and inside the backup, so erasing or restoring never starts a new trial or locks out a tester
+function planMark(){if(PERSONAL)return;let a={};try{a=JSON.parse(localStorage.getItem(PLK)||'{}')||{}}catch(e){}const b=S().pl||{},n={...b,...a};
+  if(!AND)n.w=a.w==='old'||b.w==='old'?'old':a.w||(PAID_ON&&firstRun?'new':'old');
+  else if(PAID_ON){n.t=[a.t,b.t].filter(x=>/^\d{4}-\d\d-\d\d$/.test(x||'')).sort()[0]||TODAY();if(n.t>TODAY())n.t=TODAY()}
+  PL=n;if(!n.w&&!n.t)return;try{localStorage.setItem(PLK,JSON.stringify(n))}catch(e){}items.set('settings',{...S(),pl:n})}
+const trialLeft=()=>Math.max(0,TRIAL-diffDays(PL.t||TODAY(),TODAY()));
+const full=()=>PERSONAL||(PV?PV!=='free':!PAID_ON||(AND?!!PI.own||trialLeft()>0:PL.w==='old'));
+// the first day paid reminders and widgets stop, so ones set ahead don't outlive the trial ('' = no end)
+const paidEnd=()=>PERSONAL||PV||!PAID_ON||!AND||PI.own?'':addDays(PL.t||TODAY(),TRIAL);
+const PAIDK=['morn','eve','thaw','made','meal','rev','chk','wDin'];
+const kitUse=()=>kitOn()&&full(); // Kitchen counts for planning, shopping and questions
 const reTheme=()=>{const st=S();applyTheme(st.theme,st.style,st.mode)};
 
 /* ================= recipes ================= */
@@ -1165,7 +1196,7 @@ function dinnerType(d,depth=0){
   const w=workOn(d);if(!w)return'cook';
   const p=depth<3?dinnerType(addDays(d,-1),depth+1):'cook';return(p==='cook'||p==='am')?'left':'frz';
 }
-function setShift(d,v){if(v==='auto')items.delete('sh_'+d);else items.set('sh_'+d,{id:'sh_'+d,kind:'shift',date:d,w:v});saveLocal();const gap=new Set(oldFd().filter(x=>x>=TODAY()&&!mealText(x,'d')));refit();const F=oldFd().filter(x=>x>=TODAY()&&!gap.has(x)&&!mealText(x,'d')&&!din(x)?.skip);if(F.length){F.forEach(x=>{if(!mealText(x,'d'))fillNight(x)});mend();saveLocal()}render();renderMeals()}
+function setShift(d,v){if(v==='auto')items.delete('sh_'+d);else items.set('sh_'+d,{id:'sh_'+d,kind:'shift',date:d,w:v});saveLocal();const gap=new Set(oldFd().filter(x=>x>=TODAY()&&!mealText(x,'d')));refit();const F=!full()?[]:oldFd().filter(x=>x>=TODAY()&&!gap.has(x)&&!mealText(x,'d')&&!din(x)?.skip);if(F.length){F.forEach(x=>{if(!mealText(x,'d'))fillNight(x)});mend();saveLocal()}render();renderMeals()}
 function shiftSelect(d,cls=''){
   if(!S().plan)return'';const base=baseWork(d),o=shiftOv(d);
   const opt=(v,l)=>`<option value="${v}" ${(o??'auto')===v?'selected':''}>${l}</option>`;
@@ -1326,7 +1357,7 @@ function seasonOff(){const st=S();if(!PERSONAL||st.season!=null||!st.plans)retur
   for(let i=60;i>0;i--)for(const [k] of SLOTS){const d=addDays(t0,-i),e=planEntry(d,k),id=mealId(d,k);if(e&&!items.has(id))items.set(id,{id,kind:'meal',date:d,slot:k,text:e.t})}
   put(false);all('meal').filter(m=>m.date>=t0&&(m.auto||m.skip)&&!m.used).forEach(m=>items.delete(m.id));saveLocal()}
 // a seasonal plan never leaves a dinner open: leftovers, then the freezer, then something to cook. Cleared meals stay clear.
-function settle(){const t0=TODAY();let n=0;
+function settle(){if(!full())return 0;const t0=TODAY();let n=0;
   for(let i=0;i<28;i++){const d=addDays(t0,i);if(inSeason(d)&&!items.has(mealId(d,'d'))&&!planEntry(d)){fillNight(d,{first:true});n++}}
   for(let i=0;i<28;i++){const d=addDays(t0,i),e=planRaw(d,'l');if(e&&asWish(e.t)&&!items.has(mealId(d,'l'))){fillLunch(d);n++}}
   return n}
@@ -1421,11 +1452,11 @@ function fillBreakfast(d){const y=addDays(d,-1),nx=addDays(d,1),p=bfAt(y),q=bfAt
   if(same&&used<3)return put(same,ck);
   const one=bestSmall(d,'b',P);return one?put(one,d):false}
 // after a change: a day whose cooked meat is gone cooks its own
-function fixBf(){all('meal').filter(m=>m.slot==='b'&&m.auto==='bf'&&!m.skip&&m.date>=TODAY()&&m.ck).sort((a,b)=>a.date<b.date?-1:1).forEach(m=>{let ok=true;for(let x=m.ck;x<m.date;x=addDays(x,1))if(lc(bfAt(x)?.text||'')!==lc(m.text))ok=false;
+function fixBf(){if(!full())return;all('meal').filter(m=>m.slot==='b'&&m.auto==='bf'&&!m.skip&&m.date>=TODAY()&&m.ck).sort((a,b)=>a.date<b.date?-1:1).forEach(m=>{let ok=true;for(let x=m.ck;x<m.date;x=addDays(x,1))if(lc(bfAt(x)?.text||'')!==lc(m.text))ok=false;
   const y=addDays(m.date,-1),p=bfAt(y),c=p&&(p.ck||y);if(!ok||(m.ck<m.date&&c!==m.ck))items.set(m.id,{...m,ck:p&&lc(p.text)===lc(m.text)&&diffDays(c,m.date)<3?c:m.date})})}
 // planned breakfasts that aren't on the list any more are picked again
-function syncBf(){const B=all('meal').filter(m=>m.slot==='b'&&['bf','easy'].includes(m.auto)&&!m.skip&&m.date>=TODAY()&&(!m.ck||!bfPool(m.date).some(r=>r.name===m.text))).sort((a,b)=>a.date<b.date?-1:1);B.forEach(m=>items.delete(m.id));B.forEach(m=>fillBreakfast(m.date));fixBf();return B.length}
-function syncLl(){const t0=TODAY(),B=all('meal').filter(m=>m.slot==='l'&&m.date>=t0&&!m.skip&&!m.used&&((m.auto==='lunch'&&!llPool(m.date).some(r=>lc(r.name)===lc(m.text)))||m.auto==='easy')),D=new Set(B.map(m=>m.date));
+function syncBf(){if(!full())return 0;const B=all('meal').filter(m=>m.slot==='b'&&['bf','easy'].includes(m.auto)&&!m.skip&&m.date>=TODAY()&&(!m.ck||!bfPool(m.date).some(r=>r.name===m.text))).sort((a,b)=>a.date<b.date?-1:1);B.forEach(m=>items.delete(m.id));B.forEach(m=>fillBreakfast(m.date));fixBf();return B.length}
+function syncLl(){if(!full())return 0;const t0=TODAY(),B=all('meal').filter(m=>m.slot==='l'&&m.date>=t0&&!m.skip&&!m.used&&((m.auto==='lunch'&&!llPool(m.date).some(r=>lc(r.name)===lc(m.text)))||m.auto==='easy')),D=new Set(B.map(m=>m.date));
   all('meal').filter(m=>m.auto==='prep'&&D.has(m.ps)&&m.date>=t0).forEach(m=>{D.add(m.date);items.delete(m.id)});B.forEach(m=>items.delete(m.id));[...D].sort().forEach(d=>{if(!mealText(d,'l'))fillLunch(d,{days:D})});return D.size}
 // swapping one day swaps every day that shares the same cooked meat
 function swapBf(d){const cur=bfAt(d);if(!cur)return;const G=all('meal').filter(m=>m.slot==='b'&&m.auto==='bf'&&!m.skip&&m.date>=TODAY()&&(m.date===d||(cur.ck&&m.ck===cur.ck))).sort((a,b)=>a.date<b.date?-1:1),id=G[0]?.id||cur.id,ex=smallSwapped[id]||(smallSwapped[id]=new Set());ex.add(lc(cur.text));
@@ -1472,16 +1503,17 @@ function frzAdd(name,n=1){name=String(name).trim().slice(0,120);if(!name)return;
   let b=frzB(f).map(x=>({...x}));
   if(n>0){const t=b.find(x=>x.d===TODAY());if(t)t.n+=n;else b.push({d:TODAY(),n})}
   else{let k=-n;for(const x of b){const u=Math.min(k,x.n);x.n-=u;k-=u}b=b.filter(x=>x.n>0)}
-  frzSave(f,b);if(n<0){const P=all('meal').filter(m=>m.fz===id&&!m.used&&!m.skip&&m.date>=TODAY()).sort((x,y)=>x.date<y.date?-1:1).slice(frzN(items.get(id)));
+  frzSave(f,b);if(n<0&&full()){const P=all('meal').filter(m=>m.fz===id&&!m.used&&!m.skip&&m.date>=TODAY()).sort((x,y)=>x.date<y.date?-1:1).slice(frzN(items.get(id)));
     P.forEach(m=>items.delete(m.id));P.forEach(m=>m.slot==='l'?fillLunch(m.date):m.slot==='d'?fillNight(m.date):0);if(P.length)mend();saveLocal()}
   render();renderMeals()}
 function frzUse(){
+  if(!full())return;
   const t0=TODAY();let ch=0;
   for(const m of all('meal'))if(m.fz&&!m.used&&m.date<t0&&!m.skip){const f=items.get(m.fz);if(f){const b=frzB(f).map(x=>({...x}));if(b.length)b[0].n--;frzSave(f,b.filter(x=>x.n>0))}items.set(m.id,{...m,used:true});ch++}
   if(ch)saveLocal();
 }
 // with Kitchen on, only food that's really in the freezer needs thawing
-function mustThaw(item,r,d){if(!kitOn())return true;const O=foodOpts(item).map(o=>o.key).concat(r?needsOf(r).filter(n=>n.o[0].lbs).flatMap(n=>n.o.map(o=>o.key)):[]),F=foods().filter(f=>O.includes(f.key)&&f.lbs);
+function mustThaw(item,r,d){if(!kitUse())return true;const O=foodOpts(item).map(o=>o.key).concat(r?needsOf(r).filter(n=>n.o[0].lbs).flatMap(n=>n.o.map(o=>o.key)):[]),F=foods().filter(f=>O.includes(f.key)&&f.lbs);
   if(!F.some(f=>f.frozen))return false;const want=r?needsOf(r).filter(n=>n.o[0].lbs).reduce((s,n)=>s+n.lb,0)*(din(d)?.x2?2:1):0;
   return F.filter(f=>!f.frozen&&!tooOld(f,d)).reduce((s,f)=>s+(f.lb??99),0)<Math.max(want-.05,.1)}
 function thawFor(d){
@@ -1490,7 +1522,7 @@ function thawFor(d){
     const t=mealText(md,k);if(!t)return;const r=recipeByName(t)||ideaByName(t),e=fromPlan(md,k)?planEntry(md,k):null,th=(e&&e.thaw)||(r&&r.thaw);
     const m=items.get(mealId(md,k));if(m&&m.frozen){if(n===1)out.push({id:'th_'+md+'_'+k,item:'the frozen portion of '+t.replace(/^Leftovers: /,''),recipe:'dinner',meal:md,nights:1});return}
     if(m&&m.fz){if(n===1)out.push({id:'th_'+md+'_'+k,item:'a portion of '+t,recipe:k==='d'?'dinner':k==='l'?'lunch':'meal',meal:md,nights:1});return}
-    if(th&&th.item&&(th.nights||1)===n&&(items.get('th_'+md+'_'+k)?.done||mustThaw(th.item,r,md))){const f=kitOn()&&foodOf(th.item);out.push({id:'th_'+md+'_'+k,item:th.item+(m&&m.x2?' (double batch)':''),recipe:r?r.name:t,meal:md,nights:n,...(f?{fk:f.key,lb:((r&&needsOf(r).find(x=>x.o.some(o=>o.key===f.key))?.lb)||0)*(m&&m.x2?2:1)}:{})})}}));
+    if(th&&th.item&&(th.nights||1)===n&&(items.get('th_'+md+'_'+k)?.done||mustThaw(th.item,r,md))){const f=kitUse()&&foodOf(th.item);out.push({id:'th_'+md+'_'+k,item:th.item+(m&&m.x2?' (double batch)':''),recipe:r?r.name:t,meal:md,nights:n,...(f?{fk:f.key,lb:((r&&needsOf(r).find(x=>x.o.some(o=>o.key===f.key))?.lb)||0)*(m&&m.x2?2:1)}:{})})}}));
   return out.filter(x=>{const t=items.get(x.id);return !(t&&t.off&&t.item===x.item)});
 }
 
@@ -1526,7 +1558,7 @@ const ezParts=t=>{const x=ezIdea(t);if(x)return x.ingredients.map((n,i)=>({n,re:
   return(/mac(aroni)? (and|&) cheese/i.test(t)?[t]:String(t).split(/,| and | with | & | \+ /i)).map(n=>n.trim()).filter(Boolean).map(n=>({n,w:lc(n).replace(/s\b/g,'').split(/\W+/).filter(x=>x.length>2)}))};
 const ezFood=(p,d)=>foods().find(f=>{const n=f.name.toLowerCase();return usableNow(f,d)&&(p.re?p.re.test(n):p.w.length>0&&p.w.every(w=>n.includes(w)))});
 function easyMeal(d,ex){const L=MP().ez.filter(x=>x&&x.t&&!(ex&&ex.has(foodName(x.t)))&&!avoided({name:x.t,ingredients:ezParts(x.t).map(p=>p.n)})&&runOk(d,x.t)),near=t=>{let b=99;for(let j=-7;j<=7;j++)if(j&&dinFood(addDays(d,j))===foodName(t))b=Math.min(b,Math.abs(j));return b};
-  const r=L.map(x=>{const g=near(x.t);return{x,s:(kitOn()?-12*ezParts(x.t).filter(p=>!ezFood(p,d)).length:0)-(g<=7?(8-g)*3:0)+Math.random()*4}}).sort((a,b)=>b.s-a.s)[0];
+  const r=L.map(x=>{const g=near(x.t);return{x,s:(kitUse()?-12*ezParts(x.t).filter(p=>!ezFood(p,d)).length:0)-(g<=7?(8-g)*3:0)+Math.random()*4}}).sort((a,b)=>b.s-a.s)[0];
   return r?putNight(d,{text:r.x.t,auto:'easy',ez:1}):false}
 // ---- one side for a dinner that is only meat. On the dinner: sd = the side ('' = none wanted), sn = the recipe it was picked for ----
 const FULL=/\b(pasta|spaghetti|noodles?|penne|ziti|rotini|macaroni|lasagna|ravioli|tortellini|rice|tortillas?|taco shells|buns?|rolls?|bread|potato(es)?|hash ?browns?|cabbage|broccoli|green beans|vegetables|veggies|asparagus|couscous|quinoa|gnocchi|biscuits|carrots|zucchini|(black|kidney|pinto|refried|white) beans|corn)\b/;
@@ -1537,7 +1569,7 @@ function sidePool(d){const w=!!workOn(d);return[...recipes().filter(r=>r.cat==='
 function pickSide(d,ex){const L=stockAt(d),near=new Map();for(let j=-14;j<=14;j++){const m=j&&din(addDays(d,j));if(m&&m.sd)near.set(lc(m.sd),Math.min(near.get(lc(m.sd))||99,Math.abs(j)))}
   return sidePool(d).filter(r=>!(ex&&ex.has(lc(r.name)))).map(r=>{const m=L.size?matchRec(r,L):null,g=near.get(lc(r.name))||99;return{r,s:(m?m.miss.length?-3*m.miss.length:9:0)+(r.idea?0:5)-(g<=3?16:g<=7?9:g<=14?4:0)+Math.random()*3}}).sort((a,b)=>b.s-a.s)[0]?.r.name||''}
 // gives every coming dinner that needs one a side, and takes it off when the dinner changed
-function addSides(){all('meal').filter(m=>m.slot==='d'&&m.date>=TODAY()&&!m.skip&&!m.used).sort((a,b)=>a.date<b.date?-1:1).forEach(m=>{const r=cookRec(m.date),own=/ \+ /.test(m.text||'');
+function addSides(){if(!full())return;all('meal').filter(m=>m.slot==='d'&&m.date>=TODAY()&&!m.skip&&!m.used).sort((a,b)=>a.date<b.date?-1:1).forEach(m=>{const r=cookRec(m.date),own=/ \+ /.test(m.text||'');
   if(!r||own){if(m.sd!=null||m.sn){const o={...m};delete o.sd;delete o.sn;items.set(m.id,o)}return}
   if(m.sn===r.id)return;const o={...m,sn:r.id};if(needsSide(r))o.sd=pickSide(m.date);else delete o.sd;items.set(m.id,o)})}
 // the side eaten that night: made that day, or what's left with the leftovers
@@ -1550,7 +1582,7 @@ function setSide(d,how){const m=din(d),r=cookRec(d);if(!m||!r)return;let sd='';i
     if(!sd){$('mMsg').textContent='No other side fits that day. Add more in Meal settings.';return}}
   items.set(m.id,{...m,sd,sn:r.id});saveLocal();render();renderMeals();$('mMsg').textContent=sd?`${wdName(d)}'s side is now ${sd}.`:`No side on ${wdName(d)}.`}
 // dinners cooked on a day with no cooking are planned again
-function fixNoCook(){const D=futureAuto().filter(m=>m.date>TODAY()&&!m.used&&noCook(m.date)&&(['cook','quick','slow'].includes(m.auto)||(m.auto==='easy'&&!m.skip&&(m.ez?!MP().ez.some(x=>lc(x.t)===lc(m.text)):MP().ez.length)))).map(m=>m.date).sort();
+function fixNoCook(){if(!full())return 0;const D=futureAuto().filter(m=>m.date>TODAY()&&!m.used&&noCook(m.date)&&(['cook','quick','slow'].includes(m.auto)||(m.auto==='easy'&&!m.skip&&(m.ez?!MP().ez.some(x=>lc(x.t)===lc(m.text)):MP().ez.length)))).map(m=>m.date).sort();
   if(!D.length)return 0;D.forEach(d=>items.delete(mealId(d,'d')));const out={};mend(false,out);[...new Set([...D,...out.d])].sort().forEach(d=>{if(!mealText(d,'d'))fillNight(d)});const ld=new Set(out.l);out.l.sort().forEach(d=>{if(!mealText(d,'l'))fillLunch(d,{days:ld})});mend();return D.length}
 const servesN=r=>{const m=String(r.servings||'').match(/\d+/),n=m?+m[0]:0;return n>0&&n<=60?n:r.method==='quick'?4:6};
 const cover=(r,x2)=>Math.max(0,Math.floor(servesN(r)*(x2?2:1)/folks())-1);
@@ -1661,6 +1693,7 @@ function fillNight(d,o={}){
 // after any dinner changes: fix the leftovers it touches, and nothing else.
 // Fridge leftovers must follow their meal with no gap; frozen ones need a meal that freezes well.
 function mend(refill=true,out){
+  if(!full()){if(out){out.d=[];out.l=[]}return[]}
   const t0=TODAY(),used={},redo=[],ch=[],lunch=[];
   all('meal').forEach(m=>{if(m.auto==='frz'&&m.src&&!m.skip)used[m.src]=(used[m.src]||0)+1});
   all('meal').filter(m=>m.auto==='left'&&m.src&&!m.skip).sort((a,b)=>(a.slot!=='d')-(b.slot!=='d')||(a.date<b.date?-1:1)).forEach(m=>{const lun=m.slot!=='d';
@@ -1779,7 +1812,7 @@ const lstK=k=>k==='sd'?'sl':k,lstOf=k=>MP()[lstK(k)].filter(x=>x&&x.t);
 function renderLists(){$('bfN').textContent=myBf().length||'None yet';for(const k in LISTS){const X=LISTS[k],A=X.also?X.also():[],L=lstOf(k),on=new Set([...L.map(x=>lc(x.t)),...A.map(lc)]),T=X.ideas().filter(x=>!on.has(lc(x.name))&&!avoided(x));$(k+'N').textContent=L.length+A.length||'None yet';
   $(k+'List').innerHTML=(A.length?`<div class="meta" style="margin:6px 0">From your recipes: ${esc(andList(A))}.</div>`:'')+L.map((x,i)=>`<div class="askr"><div style="display:flex;align-items:center;justify-content:space-between"><b>${esc(x.t)}</b><button class="del" data-lx="${k}:${i}" aria-label="Remove ${esc(x.t)}">×</button></div>${X.w?`<div class="chips" style="margin:2px 0 0">${[['','Any day'],['work','Work days'],['off','Days off'],['wknd','Sat and Sun']].map(([w,l])=>`<button class="chip sm ${(x.w||'')===w?'on':''}" data-lw="${k}:${i}:${w}" aria-pressed="${(x.w||'')===w}">${l}</button>`).join('')}</div>`:''}</div>`).join('');
   $(k+'Tips').innerHTML=T.length?`<div class="lbl">Tap to add</div><div class="chips" style="margin:0">${T.map(x=>`<button class="chip sm" data-lt="${k}:${esc(x.name)}">+ ${esc(x.name)}</button>`).join('')}</div>`:''}}
-function setLst(k,L){setS({mp:{...MP(),[lstK(k)]:L}});const n=LISTS[k].sync();mend();saveLocal();render();renderMeals();renderPrefs();$('mpMsg').textContent=n?`Saved. ${plural(n,'planned meal')} changed to match.`:'Saved.'}
+function setLst(k,L){setS({mp:{...MP(),[lstK(k)]:L}});const n=full()?LISTS[k].sync():0;mend();saveLocal();render();renderMeals();renderPrefs();$('mpMsg').textContent=n?`Saved. ${plural(n,'planned meal')} changed to match.`:'Saved.'}
 function addLst(k,t){t=String(t).trim().replace(/\s+/g,' ').slice(0,80);if(!t)return;const L=lstOf(k);if(L.some(x=>lc(x.t)===lc(t))){$('mpMsg').textContent=t+' is already on your list.';return}const x=LISTS[k].ideas().find(x=>lc(x.name)===lc(t));setLst(k,[...L,{t:x?x.name:t,...(LISTS[k].w?{w:x?.wk?'wknd':''}:{})}])}
 for(const k in LISTS){$(k+'Add').addEventListener('click',()=>{addLst(k,$(k+'New').value);$(k+'New').value=''});$(k+'New').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();$(k+'Add').click()}});
   $(k+'Box').addEventListener('click',e=>{const b=e.target.closest('[data-lx],[data-lw],[data-lt]');if(!b)return;const D=b.dataset;if(D.lt)return addLst(k,D.lt.slice(k.length+1));const [,i,w]=(D.lx||D.lw).split(':'),L=lstOf(k).map(x=>({...x}));if(D.lx)L.splice(+i,1);else L[+i].w=w;setLst(k,L)})}
@@ -1791,7 +1824,7 @@ $('bfNew').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault()
 $('bfBox').addEventListener('click',e=>{const b=e.target.closest('[data-bfx],[data-bfw],[data-bft]');if(!b)return;const L=myBf().map(x=>({...x}));if(b.dataset.bft)return addBf(b.dataset.bft);
   if(b.dataset.bfx){L.splice(+b.dataset.bfx,1);return setBf(L)}const [i,w]=b.dataset.bfw.split(':');if(L[+i]){L[+i].w=w;setBf(L)}});
 // a food just added to the leave-out list comes out of every meal the app planned, in every week
-function dropAvoided(){const bad=all('meal').filter(m=>m.auto&&!m.skip&&!m.used&&m.date>=TODAY()&&m.text&&(r=>r&&avoided(r))(recipeByName(m.text.replace(/^Leftovers: /,'').split(' + ')[0])||ideaByName(m.text.replace(/^Leftovers: /,''))));
+function dropAvoided(){if(!full())return'';const bad=all('meal').filter(m=>m.auto&&!m.skip&&!m.used&&m.date>=TODAY()&&m.text&&(r=>r&&avoided(r))(recipeByName(m.text.replace(/^Leftovers: /,'').split(' + ')[0])||ideaByName(m.text.replace(/^Leftovers: /,''))));
   if(!bad.length)return'';bad.forEach(m=>items.delete(m.id));const D=k=>[...new Set(bad.filter(m=>m.slot===k).map(m=>m.date))].sort(),l=D('l'),days=new Set(l);
   D('d').forEach(d=>{if(!mealText(d,'d'))fillNight(d)});l.forEach(d=>{if(!mealText(d,'l'))fillLunch(d,{days})});D('b').forEach(d=>fillBreakfast(d));fixBf();mend();saveLocal();render();renderMeals();return`Saved. ${plural(bad.length,'planned meal')} changed to leave it out.`}
 function setMP(p){setS({mp:{...MP(),...p}});renderPrefs();$('mpMsg').textContent=futureAuto().length?'Saved. To use it for nights already planned, go to Plan, tap ⋯, then Change or redo my plan.':'Saved.'}
@@ -2174,7 +2207,7 @@ function choreRow(c,o={}){
 function recPills(r){return (r.starter?'<span class="pill gray">Starter recipe</span>':'')+(r.needs?'<span class="pill amb">Needs details</span>':'')+(r.source==='tiktok'?'<span class="pill gray">TikTok</span>':'')+(r.com?'<span class="pill gray">Community</span>':'')+(r.shared?'<span class="pill gray">From a friend</span>':'')+`<span class="pill">${esc(CATS[r.cat]||'Dinner')}${r.method?': '+esc(METHODS[r.method]):''}</span>`+(r.freezes?'<span class="pill gray">Freezes well</span>':'')+(r.thaw?`<span class="pill amb">Thaw ${esc(r.thaw.item)}${r.thaw.nights===2?' · 2 nights':''}</span>`:'')+(seasTag(r)?`<span class="pill gray">${esc(SEASONS.find(x=>x[0]===seasTag(r))[1])}</span>`:'')}
 
 /* ================= render ================= */
-const MENU_ICON={widget:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>',sched:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v2.500l1.800 1.200"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>',notes:'<path d="M6 3.500h8.500L19 8v12.500H6zM14 3.500V8h5M9 12.500h7M9 16h5"/>',journal:'<path d="M5 5.500A2 2 0 0 1 7 3.500h12v17H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-1.500h12M9 7.500h6"/>',jobs:'<rect x="3.500" y="7.500" width="17" height="12" rx="2"/><path d="M9 7.500V5h6v2.500M3.500 12.500h17"/>',cycle:'<path d="M4 11a8 8 0 0 1 14-4.500L20 8.500M20 4v4.500h-4.500M20 13a8 8 0 0 1-14 4.500L4 15.500M4 20v-4.500h4.500"/>',cook:'<path d="M5 10.500h14V17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2.500 12.500H5M19 12.500h2.500M9 4v3M12 3v4M15 4v3"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',look:'<path d="M12 3.500s6.500 6.500 6.500 11a6.500 6.500 0 0 1-13 0c0-4.500 6.500-11 6.500-11z"/>',reminders:'<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>',sections:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',backup:'<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11"/>'};
+const MENU_ICON={plus:'<path d="M12 3.8l2.5 5.2 5.7.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>',widget:'<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="16" height="7" rx="1.5"/>',sched:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4M12 13v2.500l1.800 1.200"/>',goals:'<circle cx="12" cy="12" r="8.5"/><circle cx="12" cy="12" r="4.5"/><circle cx="12" cy="12" r=".6"/>',notes:'<path d="M6 3.500h8.500L19 8v12.500H6zM14 3.500V8h5M9 12.500h7M9 16h5"/>',journal:'<path d="M5 5.500A2 2 0 0 1 7 3.500h12v17H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-1.500h12M9 7.500h6"/>',jobs:'<rect x="3.500" y="7.500" width="17" height="12" rx="2"/><path d="M9 7.500V5h6v2.500M3.500 12.500h17"/>',cycle:'<path d="M4 11a8 8 0 0 1 14-4.500L20 8.500M20 4v4.500h-4.500M20 13a8 8 0 0 1-14 4.500L4 15.500M4 20v-4.500h4.500"/>',cook:'<path d="M5 10.500h14V17a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM2.500 12.500H5M19 12.500h2.500M9 4v3M12 3v4M15 4v3"/>',calendar:'<rect x="3.5" y="5" width="17" height="15.5" rx="2.5"/><path d="M3.5 10h17M8 3v4M16 3v4"/>',look:'<path d="M12 3.500s6.500 6.500 6.500 11a6.500 6.500 0 0 1-13 0c0-4.500 6.500-11 6.500-11z"/>',reminders:'<path d="M6 16.500V11a6 6 0 0 1 12 0v5.500l1.500 1.500h-15zM10 20.500h4"/>',sections:'<path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/>',backup:'<rect x="5" y="11" width="14" height="9.5" rx="2"/><path d="M8 11V7.500a4 4 0 0 1 8 0V11"/>'};
 function menuList(a){const st=S(),sec=st.sec||{};
   a=a.filter(([v])=>!(v==='goals'&&sec.goals===false)&&!(v==='notes'&&sec.notes===false));
   if(PERSONAL)return a;
@@ -2241,7 +2274,7 @@ function render(){
   const secsIn=[...new Set([...SECL(),...I.map(v=>v.sec)])];$('invMany').style.display=I.length?'':'none';
   $('lInv').innerHTML=I.length||own.length?secsIn.map(c=>{const A=I.filter(v=>v.sec===c),o=own.includes(c);return A.length||o?`<div class="secH" style="display:flex;justify-content:space-between;align-items:center"><span>${esc(secName(c))}</span>${o?`<button class="lnk" style="padding:0 0 0 12px" data-secedit="${esc(c)}" aria-label="Rename or delete ${esc(c)}">Edit</button>`:''}</div>${A.map(invRow).join('')||'<div class="meta" style="padding:10px 0">Nothing here yet.</div>'}`:''}).join(''):'<div class="empty">Add things you keep stocked, like paper towels or dog food.</div>';
   // shopping list
-  renderShop();renderAte();renderBk();if(document.querySelector('section[data-v="kitchen"].on'))renderKitchen();
+  document.body.classList.toggle('free',!full());renderShop();renderAte();renderBk();renderTrial();if(document.querySelector('section[data-v="kitchen"].on'))renderKitchen();
   // recipes
   const RC=recipes(),nNeed=RC.filter(r=>r.needs).length;$('tRec').textContent=plural(RC.length,'recipe')+(nNeed?' · '+nNeed+' need details':'');
   const fq=$('rFind').value.trim().toLowerCase();
@@ -2267,11 +2300,11 @@ function render(){
   if(document.activeElement!==$('sJobGoal'))$('sJobGoal').value=st.jobGoal;
   // more menu
   const tn=THEMES[st.theme]||THEMES.pink;
-  const menu=menuList([['goals','Goals',`${W.filter(g=>g.done).length} of ${W.length} weekly goals done`],['notes','Notes',N.length?plural(N.length,'note'):'Jot things down'],['journal','Journal & mood',st.jPin&&!jOpen?'Locked':(e?.mood||e?.text?'Written today':'Write today\'s entry')],...(st.showJobs?[['jobs','Job hunt',`${plural(nNew,'new job')} · ${appliedToday()} applied today`]]:[]),...(st.showCycle?[['cycle','Work cycle',st.plan?'Week '+(Math.floor(cycIdx(t0)/7)+1)+' of 4 · '+workLine(t0):'Off']]:[]),['calendar','Calendar',calOK()?'Connected · '+plural(calCals.length,'calendar'):(AND?'Show your events on Today':'Works in the installed app')],...cookMenu(),...(AND?[['widget','Home screen widget','Your day at a glance']]:[]),['look','Color theme',tn.name+' '+(st.style==='pastel'?'pastel':'jewel')+' · '+({system:'Match phone',light:'Light',dark:'Dark'})[st.mode]],['reminders','Reminders',AND?'Notifications and nudges':'Add alerts to your phone\'s calendar'],['backup','Privacy & backup','Save or restore your data'],['sections','Sections','Choose what shows in the app']]);
-  $('menu').innerHTML=[['Planning',v=>!['calendar','reminders','widget','look','sections','backup'].includes(v)],['Settings',v=>['calendar','reminders','widget','look','sections'].includes(v)],['Privacy',v=>v==='backup']].map(([h,f])=>{const M=menu.filter(m=>f(m[0]));return M.length?`<h2>${h}</h2><div class="card menu">${M.map(([v,t,s])=>`<button data-go="${v}"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MENU_ICON[v]||''}</svg></span><span class="x"><b>${t}</b><span>${esc(s)}</span></span><i>›</i></button>`).join('')}</div>`:''}).join('');
+  const menu=menuList([['goals','Goals',`${W.filter(g=>g.done).length} of ${W.length} weekly goals done`],['notes','Notes',N.length?plural(N.length,'note'):'Jot things down'],['journal','Journal & mood',st.jPin&&!jOpen?'Locked':(e?.mood||e?.text?'Written today':'Write today\'s entry')],...(st.showJobs?[['jobs','Job hunt',`${plural(nNew,'new job')} · ${appliedToday()} applied today`]]:[]),...(st.showCycle?[['cycle','Work cycle',st.plan?'Week '+(Math.floor(cycIdx(t0)/7)+1)+' of 4 · '+workLine(t0):'Off']]:[]),['calendar','Calendar',calOK()?'Connected · '+plural(calCals.length,'calendar'):(AND?'Show your events on Today':'Works in the installed app')],...cookMenu(),...(AND?[['widget','Home screen widget','Your day at a glance']]:[]),['look','Color theme',tn.name+' '+(st.style==='pastel'?'pastel':'jewel')+' · '+({system:'Match phone',light:'Light',dark:'Dark'})[st.mode]],['reminders','Reminders',AND?'Notifications and nudges':'Add alerts to your phone\'s calendar'],['backup','Privacy & backup','Save or restore your data'],['sections','Sections','Choose what shows in the app'],...plusMenu()]);
+  $('menu').innerHTML=[['Your version',v=>v==='plus'],['Planning',v=>!['plus','calendar','reminders','widget','look','sections','backup'].includes(v)],['Settings',v=>['calendar','reminders','widget','look','sections'].includes(v)],['Privacy',v=>v==='backup']].map(([h,f])=>{const M=menu.filter(m=>f(m[0]));return M.length?`<h2>${h}</h2><div class="card menu">${M.map(([v,t,s])=>`<button data-go="${v}"><span class="c"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${MENU_ICON[v]||''}</svg></span><span class="x"><b>${t}</b><span>${esc(s)}</span></span><i>›</i></button>`).join('')}</div>`:''}).join('');
   // settings pages
   renderIcs();
-  for(const [id,k] of [['sMorn','morn'],['sEve','eve'],['sHab','hab'],['sTask','task'],['sMeal','meal'],['sRev','rev'],['sStreak','streak'],['sThaw','thaw'],['sMade','made'],['sChk','chk'],['sBk','bk'],['wThaw','thaw'],['wTask','task'],['wDin','wDin'],['sCal','cal'],['sPlan','plan'],['sShowJobs','showJobs'],['sShowCycle','showCycle']])$(id).checked=!!st[k];
+  for(const [id,k] of [['sMorn','morn'],['sEve','eve'],['sHab','hab'],['sTask','task'],['sMeal','meal'],['sRev','rev'],['sStreak','streak'],['sThaw','thaw'],['sMade','made'],['sChk','chk'],['sBk','bk'],['wThaw','thaw'],['wTask','task'],['wDin','wDin'],['sCal','cal'],['sPlan','plan'],['sShowJobs','showJobs'],['sShowCycle','showCycle']])$(id).checked=!!st[k]&&(full()||!PAIDK.includes(k));
   for(const [id,k] of [['sSecTasks','tasks'],['sSecMeals','meals'],['sSecHome','home'],['sSecGoals','goals'],['sSecNotes','notes']])$(id).checked=(st.sec||{})[k]!==false;$('sSecKit').checked=kitOn();
   document.querySelectorAll('[data-foldkey]').forEach(g=>{const f=!!(st.fold||{})[g.dataset.foldkey];g.classList.toggle('folded',f);const b=g.querySelector('.fold');if(b){b.textContent=f?'Show':'Hide';b.setAttribute('aria-expanded',String(!f))}});
   renderSnd();$('setMade').style.display=kitOn()?'':'none';$('setMadeW').style.display=st.plan&&st.made?'':'none';for(const [i,k] of [['sMadeT','madeT'],['sMadeW','madeW']])if(document.activeElement!==$(i))$(i).value=st[k];
@@ -2314,7 +2347,7 @@ function renderMeals(){
   const np=mOff===0?diffDays(s,t0):0;
   $('mWeek').innerHTML=(np?`<button class="mpast" data-mpast="1" aria-expanded="${pastOpen}"><span>Earlier this week: ${plural(np,'day')} already past</span><b>${pastOpen?'Hide':'Show'}</b></button>`:'')+cards.slice(pastOpen?0:np).join('');
   // open nights inside the planned stretch, for example after a schedule change
-  {const gap=planGap();
+  {const gap=full()?planGap():0;
   $('mMsg').textContent=gap?`${plural(gap,'night')} in your plan ${gap===1?'has':'have'} no dinner. ${S().hideFill?'Tap ⋯, then the Fill button':'Tap the Fill button'}.`:''}renderWks();renderPrefs();
   growAll();
 }
@@ -2358,6 +2391,7 @@ function buildReminders(){
   if(st.task)T.filter(t=>!t.done&&t.due&&t.time).slice(0,300).forEach((t,k)=>out.push({id:40000+k,at:at(t.due,t.time),k:'task',title:t.text,body:t.errand?'Errand reminder':'To-do reminder',tab:'today'}));
   if(st.chk&&kitOn()&&st.sec?.meals!==false&&st.chkD){const d=chkDue()<t0?t0:chkDue();out.push({k:'chk',id:5900,at:at(d,'15:00'),title:'Weekly kitchen check',body:'Tap what ran out, so your plan only counts on food you have.',tab:'kitchen'})}
   if(st.bk&&st.bkD)out.push({k:'bk',id:5950,at:at(bkDue()<t0?t0:bkDue(),'18:00'),title:'Time for a backup',body:"Your data is only on this phone. Save a backup file.",tab:'backup'});
+  {const on=full(),end=paidEnd(),x=end?parse(end).getTime():Infinity;for(let i=out.length;i--;)if(PAIDK.includes(out[i].k)&&(!on||out[i].at>=x))out.splice(i,1)}
   const Q=st.quiet||{};out.forEach(r=>{if(Q[r.k])r.q=1;delete r.k});
   return out.filter(r=>r.at>now+30000).sort((a,b)=>a.at-b.at).slice(0,240);
 }
@@ -2366,8 +2400,8 @@ function buildReminders(){
 function icsList(){
   const st=S(),t0=TODAY(),out=[],now=Date.now(),add=(d,tm,title,note)=>{const [h,m]=tm.split(':').map(Number),x=parse(d);x.setHours(h,m,0,0);if(x.getTime()>now)out.push({d,tm,title,note,key:[d,tm,title].join('|')})};
   if(st.sec?.meals!==false)for(let i=0;i<28;i++){const d=addDays(t0,i);
-    if(st.thaw)thawFor(d).filter(x=>!items.get(x.id)?.done).forEach(x=>add(d,'20:00',`Thaw ${x.item}`,`For ${x.recipe} on ${wdName(x.meal)}.`));
-    if(st.wDin&&mealText(d,'d'))add(d,st.wDinT,'Dinner: '+dinnerShown(d)+(sideOf(d)?' with '+sideOf(d):''),'')}
+    if(st.thaw&&full())thawFor(d).filter(x=>!items.get(x.id)?.done).forEach(x=>add(d,'20:00',`Thaw ${x.item}`,`For ${x.recipe} on ${wdName(x.meal)}.`));
+    if(st.wDin&&full()&&mealText(d,'d'))add(d,st.wDinT,'Dinner: '+dinnerShown(d)+(sideOf(d)?' with '+sideOf(d):''),'')}
   if(st.task)tasks().filter(t=>!t.done&&t.due&&t.time).slice(0,200).forEach(t=>add(t.due,t.time,t.text,'To-do'));
   const seen=new Set();return out.filter(e=>!seen.has(e.key)&&seen.add(e.key)).sort((a,b)=>(a.d+a.tm).localeCompare(b.d+b.tm))}
 const icsSent=()=>S().ics||{};
@@ -2439,7 +2473,8 @@ async function ocrRead(files){
 function ocrPick(add){if(ocrBusy)return;ocrAppend=add;const i=$('ocrIn');i.value='';i.click()}
 $('ocrIn').addEventListener('change',e=>ocrRead([...e.target.files]));
 let syncT=0;
-function syncSoon(){clearTimeout(syncT);syncT=setTimeout(()=>{try{if(AND&&AND.setReminders)AND.setReminders(JSON.stringify(buildReminders()))}catch(e){}try{if(AND&&AND.setWidget)AND.setWidget(JSON.stringify(widgetData()))}catch(e){}},800)}
+function syncSoon(){if(PV)return; // a preview never touches the real reminders and widgets
+  clearTimeout(syncT);syncT=setTimeout(()=>{try{if(AND&&AND.setReminders)AND.setReminders(JSON.stringify(buildReminders()))}catch(e){}try{if(AND&&AND.setWidget)AND.setWidget(JSON.stringify(widgetData()))}catch(e){}},800)}
 function permUI(){
   if(!AND){$('permText').textContent='Reminders work once the app is installed on your phone.';$('permBtn').style.display='none';$('testBtn').style.display='none';return}
   const s=AND.notifyStatus?AND.notifyStatus():'unknown';
@@ -2462,6 +2497,7 @@ const BACKTO={mealprefs:'meals',kitlist:'kitchen',make:'kitchen',aiback:'kitchen
 let recRet=null;
 function show(v){
   if(v==='plan'&&!tasksOn())v='today';
+  if((v==='make'||v==='kitlist'||v==='aiback')&&!full()){needPlus();return}
   if(!document.querySelector(`section[data-v="${v}"]`))v='today';
   const was=!!document.querySelector('section[data-v="comrec"].on');
   if(v==='make'){const c=document.querySelector('section[data-v].on')?.dataset.v;if(c==='meals'||c==='kitchen'){BACKTO.make=c;$('mkBack').dataset.go=c;$('mkBack').textContent=c==='meals'?'‹ Plan':'‹ Kitchen'}}
@@ -2485,7 +2521,7 @@ function show(v){
   if(v==='jentry'&&S().jPin&&!jOpen){show('journal');return}
   scrollTo(0,back?back.y:0);if(back)requestAnimationFrame(()=>scrollTo(0,back.y));
 }
-window.goBack=()=>{if(ask){closeAsk();return true}if(ks){closeKs();return true}if(pl){closePlan();return true}if(sh){closeShare();return true}if(ad){ad==='pick'?closeAdd():renderAdd('pick');return true}const c=document.querySelector('section[data-v].on')?.dataset.v;if(BACKTO[c]){show(BACKTO[c]);return true}if(PARENT[c]){show(PARENT[c]);return true}if(c==='today'&&viewDay!==TODAY()){viewDay=TODAY();loadCalendar();render();return true}if(c&&c!=='today'){show('today');return true}return false};
+window.goBack=()=>{if(plus){closePlus();return true}if(ask){closeAsk();return true}if(ks){closeKs();return true}if(pl){closePlan();return true}if(sh){closeShare();return true}if(ad){ad==='pick'?closeAdd():renderAdd('pick');return true}const c=document.querySelector('section[data-v].on')?.dataset.v;if(BACKTO[c]){show(BACKTO[c]);return true}if(PARENT[c]){show(PARENT[c]);return true}if(c==='today'&&viewDay!==TODAY()){viewDay=TODAY();loadCalendar();render();return true}if(c&&c!=='today'){show('today');return true}return false};
 function setView(d){viewDay=d;loadCalendar();render();scrollTo(0,0)}
 $('dPrev').addEventListener('click',()=>setView(addDays(viewDay,-7)));
 $('dNext').addEventListener('click',()=>setView(addDays(viewDay,7)));
@@ -2713,7 +2749,7 @@ document.addEventListener('click',e=>{
   else if(d.slot)toggleSlot(d.slot,d.d,+d.i);
   else if(d.hday)toggleHabit(d.hday,d.d);
   else if(d.thaw){const x=items.get(d.thaw);if(x&&x.done){if(x.mv){if(x.mv.was)items.set(x.mv.was.id,x.mv.was);if(x.mv.prev)items.set(x.mv.id,x.mv.prev);else items.delete(x.mv.id)}del(d.thaw)}
-    else{const th=thawFor(viewDay).find(y=>y.id===d.thaw),f=th&&th.fk&&foods().find(y=>y.frozen&&y.lbs&&foodOpts(th.item).some(o=>o.key===y.key));let mv; // thawed meat moves to the fridge side of Kitchen
+    else{const th=thawFor(viewDay).find(y=>y.id===d.thaw),f=full()&&th&&th.fk&&foods().find(y=>y.frozen&&y.lbs&&foodOpts(th.item).some(o=>o.key===y.key));let mv; // thawed meat moves to the fridge side of Kitchen
       if(f){const n=f.lb!=null&&th.lb&&th.lb<f.lb-.05?th.lb:null;if(n)items.set(f.id,{...f,lb:f.lb-n});else items.delete(f.id);mv={...kitAdd(f.name,{f,frozen:false,lb:n||f.lb||0}),was:f}}
       put({id:d.thaw,kind:'thaw',done:true,date:TODAY(),...(mv?{mv}:{})})}}
   else if(d.thawx){const th=thawFor(viewDay).find(y=>y.id===d.thawx);if(th){put({id:th.id,kind:'thaw',off:true,item:th.item,date:TODAY()});flash('Reminder removed.')}}
@@ -3044,6 +3080,60 @@ function renderAb(){const i=abInfo(),L=[];$('abOff').style.display=i.on?'none':'
     if(i.local)L.push('This file is on this phone, so you would lose it with the phone. Tap Choose another place and pick Drive.')}
   else if(S().ab)L.push("It isn't on for this phone yet.");
   $('abS').innerHTML=L.filter(Boolean).map(esc).join('<br>');$('abS').style.display=L.length?'':'none'}
+/* ================= the full version: paywall, trial note, preview =================
+   Billing.kt (Off the Clock Kitchen only) talks to Google Play and calls onPlan(). Prices always come from Google Play, never from here. */
+const PV_NAME={pay:'paywall',sale:'paywall with a sale',trial:'free trial',note:'trial ending soon',free:'free version'};
+let plus=null; // null, {t:'pay', msg, busy} or {t:'pick'} (preview list) or {t:'web'}
+const planRead=()=>{try{PI=PAID_ON&&!PERSONAL&&AND&&AND.planInfo?JSON.parse(AND.planInfo()):{}}catch(e){PI={}}};
+function closePlus(){plus=null;$('plusSheet').innerHTML='';if(PV==='pay'||PV==='sale')setPV(null)}
+function openPlus(){plus={t:'pay'};if(!PV&&PAID_ON&&AND&&AND.planStart){if(!PI.y||!PI.l)PI.loading=true;AND.planStart()}renderPlus();$('plusSheet').querySelector('.plus').focus()}
+// a paid feature was tapped while it's locked
+function needPlus(){if(AND)openPlus();else{plus={t:'web'};renderPlus()}}
+const plusLeft=()=>PV==='trial'?9:PV==='note'?2:PV?0:trialLeft();
+const plusState=()=>PI.own==='lifetime'?'Lifetime. Thank you!':PI.own?'Yearly plan is on':full()&&plusLeft()?`Free trial: ${plural(plusLeft(),'day')} left`:'Free version';
+const plusMenu=()=>!PERSONAL&&AND&&(PAID_ON||PV)?[['plus','Full version',plusState()]]:[];
+const CANCEL='To cancel: Google Play > your profile picture > Payments & subscriptions > Subscriptions.';
+function renderPlus(){if(!plus){closePlus();return}
+  if(plus.t==='web'){$('plusSheet').innerHTML=`<div class="dim" data-plus="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="In the Android app"><h3>In the Android app</h3><p style="margin:6px 0 14px">Planning and Kitchen are in the Android app. Everything you entered here stays.</p><button class="btn full" data-plus="close">OK</button></div>`;return}
+  if(plus.t==='pick'){$('plusSheet').innerHTML=`<div class="dim" data-plus="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Preview"><h3>Preview</h3><p class="meta" style="margin:4px 0 12px">See what people will see after launch. It only changes this phone, and it ends when you tap Stop preview or close the app. Changes you make to your plan or food are real.</p>${Object.entries(PV_NAME).map(([k,n])=>`<button class="btn2 full" data-plus="pv:${k}" style="margin-bottom:10px">${n[0].toUpperCase()+n.slice(1)}</button>`).join('')}<button class="btn2 full" data-plus="close">Cancel</button></div>`;return}
+  const pv=!!PV,G='Price from Google Play',P=pv?{y:{p:G},l:PV==='sale'?{p:'Sale price',f:'Regular price',e:Date.now()+12096e5}:{p:G}}:PI,y=P.y,l=P.l,own=PI.own,left=plusLeft(),dis=plus.busy?'disabled':'';
+  const head=own==='lifetime'?'You have the full version for life. Thank you!':own?'Your yearly plan is on. Thank you!':left?`You have ${plural(left,'day')} left in your free trial.`:'Your free trial has ended. Everything you entered is still here.';
+  const yr=own?'':y?`<div class="box"><div class="pr"><h3>Yearly</h3><b>${esc(y.p)}${pv?'':' a year'}</b></div><p style="margin:8px 0 12px">Renews automatically every year at ${pv?'the price from Google Play':esc(y.p)} until you cancel. ${esc(CANCEL)}</p><button class="btn full" data-plus="buy:yearly" ${dis}>Get yearly</button></div>`:'';
+  const lf=own==='lifetime'?'':l?`<div class="box"><div class="pr"><h3>Lifetime</h3><span>${l.f?`<s aria-label="Regular price ${esc(l.f)}">${esc(l.f)}</s>`:''}<b>${esc(l.p)}</b></span></div><p style="margin:8px 0 12px">Pay once. It never renews.${l.f&&l.e?` Sale ends ${esc(new Date(l.e).toLocaleDateString(undefined,{month:'long',day:'numeric'}))}.`:''}${own?" Buying it doesn't cancel your yearly plan. Cancel that in Google Play too, so you aren't charged again.":''}</p><button class="btn full" data-plus="buy:lifetime" ${dis}>Get lifetime</button></div>`:'';
+  const none=own==='lifetime'||(y||own)&&l?'':PI.loading?'<p class="sub">Getting prices from Google Play…</p>':`<div class="box"><p style="margin:0 0 10px">${y||l?'One of the choices':'Prices'} can't be loaded right now. Check your internet connection and that you're signed in to Google Play.</p><button class="btn2 full" data-plus="retry">Try again</button></div>`;
+  $('plusSheet').innerHTML=`<div class="plus" role="dialog" aria-modal="true" aria-label="Full version" tabindex="-1"><div class="top"><h1>The full version</h1><p>${esc(head)}</p></div><div class="in">
+    <p class="msg" role="status">${esc(plus.msg||'')}</p>${PI.pend?'<div class="box"><p style="margin:0">Google Play is still processing your payment. This unlocks by itself when it goes through.</p></div>':''}
+    <ul><li><b>Fill my plan:</b> meals planned around your shifts, with leftovers for work days</li><li><b>Kitchen and freezer:</b> what you have, and what to use first</li><li><b>Reminders and widgets:</b> thaw reminders, daily summaries and your day on your home screen</li></ul>
+    ${lf&&yr?yr+lf:yr||lf}${none}
+    ${own==='lifetime'&&PI.sub?`<div class="box"><p style="margin:0">Your yearly plan is still on too. Cancel it so you aren't charged again. ${esc(CANCEL)}</p></div>`:''}
+    <button class="btn2 full" data-plus="restore" ${dis}>Restore purchases</button>
+    ${own!=='lifetime'||PI.sub?'<button class="btn2 full" data-plus="manage" style="margin-top:10px">Manage subscription</button>':''}
+    <button class="btn2 full" data-plus="close" style="margin-top:10px">${own?'Close':'Not now'}</button>
+    <p class="note" style="margin-top:16px">Always free: planning meals by hand, recipes, community recipes, shopping lists, to-dos, habits, chores, House, goals, notes and backups. Google Play handles payments.</p></div></div>`}
+const PLUS_MSG={bought:'Thank you! Everything is unlocked.',restored:'Your purchase is back. Everything is unlocked.',none:"Google Play didn't find a purchase. Check that you're signed in with the Google account you used to buy it.",offline:"Couldn't reach Google Play. Check your internet connection and try again.",err:"That didn't go through. Nothing was unlocked. Please try again.",pending:'Google Play is processing your payment.'};
+// Google Play answered: prices, a purchase, a refund, or an error
+window.onPlan=m=>{const was=full();planRead();if(plus){plus.busy=false;plus.msg=PLUS_MSG[m]||''}
+  if(full()!==was)planSwitch();else if(!busy())render();if(plus&&plus.t==='pay')renderPlus()};
+// locked or unlocked: when it opens up again, the plan catches up with shifts changed meanwhile
+function planSwitch(){const holes=()=>oldFd().filter(x=>x>=TODAY()&&!mealText(x,'d')&&!din(x)?.skip);
+  if(full()&&all('meal').length){const was=new Set(holes());refit();holes().filter(x=>!was.has(x)).forEach(x=>{if(!mealText(x,'d'))fillNight(x)});if(myBf().length)syncBf();mend()}saveLocal();render();renderMeals();renderKitchen();permUI()}
+function setPV(k){const was=full();PV=k;document.body.classList.toggle('pvon',!!k);$('pvBar').style.display=k?'':'none';$('pvT').textContent=k?'Preview: '+PV_NAME[k]:'';if(full()!==was)planSwitch();else render();syncSoon()}
+$('pvStop').addEventListener('click',()=>{plus=null;$('plusSheet').innerHTML='';setPV(null)});
+$('plusSheet').addEventListener('click',e=>{const b=e.target.closest('[data-plus]');if(!b||!plus)return;const k=b.dataset.plus;
+  if(k==='close'){closePlus();return}
+  if(k.startsWith('pv:')){const v=k.slice(3);closePlus();setPV(v);if(v==='pay'||v==='sale')openPlus();else show(v==='free'?'meals':v==='note'?'today':'more');return}
+  if(PV){plus.msg="This is a preview. Nothing is for sale yet.";renderPlus();$('plusSheet').querySelector('.plus').scrollTop=0;return}
+  if(!PAID_ON||!AND)return;
+  if(k==='manage'){AND.planManage();return}
+  plus.msg='';if(k.startsWith('buy:')){plus.busy=true;AND.planBuy(k.slice(4))}else if(k==='restore'){plus.busy=true;AND.planRestore()}else if(k==='retry'){PI.loading=true;AND.planStart()}renderPlus()});
+function renderTrial(){const n=plusLeft(),k=!PERSONAL&&AND&&viewDay===TODAY()&&(PV?PV==='note':PAID_ON&&!PI.own&&n>0&&n<=2&&!S().trX);$('trBox').style.display=k?'':'none';if(k)$('trT').textContent=`Your free trial ends ${n===1?'tomorrow':'in 2 days'}`}
+$('trGo').addEventListener('click',openPlus);$('trOk').addEventListener('click',()=>{if(PV)setPV(null);else setS({trX:1})});
+// everything paid is stopped here, before its own button hears the tap
+const PAID_TAP='#mFill,#mFill2,#mRedo,#mFillOpen,#mWhat button,[data-swap],[data-swapsm],[data-usefrz],[data-side$=":on"],[data-go="make"],[data-kitadd]:not([data-kitadd="house"]),[data-paste]:not([data-paste="house"]),#kitReady,#kitOwn,#kitTurn,#kitMany,#iToKit,[data-ks="tokit"],[data-frz][data-d="1"],[data-frzadd],[data-wgadd],[data-askai],#testMade,.paidR input,.paidR button';
+document.addEventListener('click',e=>{const go=e.target.closest('[data-go="plus"]');if(!go&&(full()||!e.target.closest(PAID_TAP)))return;e.preventDefault();e.stopImmediatePropagation();if(go)openPlus();else needPlus()},true);
+// the preview: press and hold the version in More. It can only lock things, and it's gone once the switch is on
+if(!PAID_ON&&!PERSONAL&&AND){let t=0;const f=$('foot'),off=()=>clearTimeout(t);f.addEventListener('pointerdown',()=>{off();t=setTimeout(()=>{plus={t:'pick'};renderPlus()},700)});['pointerup','pointercancel','pointerleave'].forEach(x=>f.addEventListener(x,off));f.addEventListener('contextmenu',e=>e.preventDefault())}
+if(PAID_ON&&!PERSONAL&&AND)document.addEventListener('visibilitychange',()=>{if(!document.hidden&&AND.planStart)AND.planStart()});
 const abName=()=>(PERSONAL?'life-manager':'off-the-clock-kitchen')+'-auto-backup.json';
 $('abGo').addEventListener('click',()=>{if(AND&&AND.autoPick)AND.autoPick(abName())});$('abMove').addEventListener('click',()=>AND.autoPick(abName()));$('abNow').addEventListener('click',()=>abRun(true));
 $('abStop').addEventListener('click',()=>{AND.autoOff();abBusy=false;setS({ab:0});renderAb();$('abS').style.display='';$('abS').textContent='Turned off. Your last backup file is still where you saved it.'});
@@ -3052,7 +3142,7 @@ function restoreText(t){
     if(d&&(d.type==='life-manager-recipes'||Array.isArray(d.recipes))){const m=importRecipes(d.recipes,d.replace);show('recipes');$('rMsg2').textContent=m;return}
     const arr=Array.isArray(d)?d:d.items;if(!Array.isArray(arr))throw 0;
     const m=new Map();arr.forEach(x=>{if(x&&typeof x.id==='string'&&KINDS.includes(x.kind))m.set(x.id,x)});
-    if(!m.size)throw 0;items=m;migrate();seasonOff();settle();saveLocal();reTheme();render();renderMeals();if(!S().setupDone)setS({setupDone:true});say('Restored '+plural(m.size,'item')+' from backup.');
+    if(!m.size)throw 0;items=m;planMark();migrate();seasonOff();settle();saveLocal();reTheme();render();renderMeals();if(!S().setupDone)setS({setupDone:true});say('Restored '+plural(m.size,'item')+' from backup.');
   }catch(err){const t='That file is not a '+APP+' backup.';if(document.querySelector('section[data-v="setup"].on')){$('setBkM').textContent=t;return}say(t)}
 }
 $('bExport').addEventListener('click',()=>{
@@ -3081,7 +3171,7 @@ $('bCopy').addEventListener('click',async()=>{
 let wipeArm=0;
 $('bWipe').addEventListener('click',()=>{
   if(Date.now()-wipeArm>4000){wipeArm=Date.now();$('bWipe').textContent='Tap again to erase everything';setTimeout(()=>$('bWipe').textContent='Erase all data',4000);return}
-  items=new Map();items.set('settings',{...DEF,v:4});book=null;if(AND&&AND.helperOff)AND.helperOff();if(AND&&AND.autoOff)AND.autoOff();try{localStorage.removeItem(BK)}catch(e){}saveLocal();reTheme();render();renderMeals();$('bWipe').textContent='Erase all data';wipeArm=0;say('All data erased from this phone.');
+  items=new Map();items.set('settings',{...DEF,v:4});planMark();book=null;if(AND&&AND.helperOff)AND.helperOff();if(AND&&AND.autoOff)AND.autoOff();try{localStorage.removeItem(BK)}catch(e){}saveLocal();reTheme();render();renderMeals();$('bWipe').textContent='Erase all data';wipeArm=0;say('All data erased from this phone.');
 });
 
 /* ================= things shared or opened into the app ================= */
@@ -3096,10 +3186,10 @@ function readFood(x){const name=String(x&&x.name||'').replace(/\s+/g,' ').trim()
 function openHouse(L,M){const N=(v,lo,d)=>Number.isFinite(+v)&&v!==null&&v!==''?Math.max(lo,Math.min(99,Math.round(+v))):d,seen=new Map(),fd=new Map();
   L.slice(0,300).forEach(x=>{const name=String(x&&x.name||'').replace(/\s+/g,' ').trim().slice(0,80);if(name)seen.set(name.toLowerCase(),{name,sec:SECL().includes(x.sec)&&x.sec!=='Grocery'?x.sec:houseSec(name)||'Kitchen',have:N(x.have,0,1),par:N(x.par,1,1)})});
   M.slice(0,400).forEach(x=>{const f=readFood(x);if(f)fd.set(f.id,f)});
-  const A=[...seen.values()],B=[...fd.values()];if(B.length&&!A.length)show('kitchen');else{show('home');setTab('home:inv')}
+  const A=[...seen.values()],B=full()?[...fd.values()]:[];if(!full()&&fd.size&&!A.length){needPlus();return}if(B.length&&!A.length)show('kitchen');else{show('home');setTab('home:inv')}
   if(!A.length&&!B.length){flash('There were no items in that file.');return}ks={t:'house',L:A,M:B};renderKs()}
 const houseOld=x=>all('inv').find(v=>v.name.trim().toLowerCase()===x.name.toLowerCase());
-function addHouse(L,M){let n=0,u=0;L.forEach(x=>{const old=houseOld(x);if(old){if(old.have!==x.have||old.par!==x.par||old.sec!==x.sec){items.set(old.id,{...old,sec:x.sec,have:x.have,par:x.par});u++}}else{const id=uid('i')+n;items.set(id,{id,kind:'inv',...x,created:Date.now()+n});n++}});
+function addHouse(L,M){let n=0,u=0;if(!full())M=[];L.forEach(x=>{const old=houseOld(x);if(old){if(old.have!==x.have||old.par!==x.par||old.sec!==x.sec){items.set(old.id,{...old,sec:x.sec,have:x.have,par:x.par});u++}}else{const id=uid('i')+n;items.set(id,{id,kind:'inv',...x,created:Date.now()+n});n++}});
   M.forEach(x=>{const old=items.get(x.id);if(old){if(x.lb&&old.lb!==x.lb&&x.f.lbs){items.set(x.id,{...old,lb:x.lb||null});u++}return}kitAdd(x.f.name,{f:x.f,frozen:x.frozen,lb:x.lb,got:x.got});n++});
   if(M.length&&!kitOn())setKit({on:true,hide:false});
   saveLocal();render();renderKitchen();return n||u?[n?`${plural(n,'item')} added`:'',u?`${u} updated`:''].filter(Boolean).join(', ')+'.':'Everything was already there.'}
@@ -3348,7 +3438,7 @@ const useSoon=(f,d)=>daysLeft(f,d)<=1;
 const tooOld=(f,d)=>daysLeft(f,d)<0;
 // what is still free to use on day d, after the other planned dinners take their share
 function stockAt(d,skipPlan){const L=new Map();d=d||TODAY();
-  if(!kitOn())return L;
+  if(!kitUse())return L;
   for(const f of foods()){if(tooOld(f,d))continue;const e=L.get(f.key)||{lb:0,left:99,name:f.name};e.n=(e.n||0)+1;e.lb+=f.lbs?(f.lb==null?99:f.lb):1;e.left=Math.min(e.left,daysLeft(f,d));if(f.frozen)e.fz=(e.fz||0)+(f.lb==null?99:f.lb);L.set(f.key,e)}
   if(!skipPlan&&L.size)for(let i=0;i<14;i++){const x=addDays(TODAY(),i);if(x===d)continue;const r=cookRec(x);if(!r)continue;
     for(const n of needsOf(r)){if(!n.o[0].lbs){
@@ -3447,6 +3537,7 @@ function renderKs(){
   if(!ks){closeKs();return}let h='';
   if(ks.t==='add')h=`<h3>What do you have?</h3><p class="meta" style="margin:4px 0 12px">${ks.from==='house'?'This goes in House inventory. For food, use Meals, then Kitchen.':'Add something you have at home.'}</p><form id="fKs"><input class="f" type="text" id="ksText" maxlength="80" autocomplete="off" aria-label="What you have" placeholder="${ks.from==='house'?'Like dish soap':'Like chicken breast'}" value="${esc(ks.text)}"><div id="ksBody">${ksAddBody()}</div><div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1">Add</button><button class="btn2" name="more" value="1">Add another</button></div>${ks.from==='house'?'':'<button type="button" class="btn2 full" data-ks="list" style="margin-top:10px">Tap from a list instead</button>'}<button type="button" class="btn2 full" data-paste="${from0()}" style="margin-top:10px">Paste a list</button><button type="button" class="btn2 full" data-ks="close" style="margin-top:10px">Close</button></form>`;
   else if(ks.t==='left'){const f=items.get(ks.id);if(!f){closeKs();return}h=`<h3>How much ${esc(f.name.toLowerCase())} is left?</h3>${ks.cnt?cntStp('Links left',ks.ct,'ct','link'):`<div class="ksr" style="justify-content:center">${stepper(ks.lb,'lb')}</div>`}<div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1" data-ks="saveleft">Save</button><button class="btn2" style="flex:1" data-ks="gone">All gone</button></div>`}
+  else if((ks.t==='edit'||ks.t==='meal')&&!full()){const f=items.get(ks.id);if(!f||(ks.t==='meal'&&!frzN(f))){closeKs();return}h=`<h3>${esc(f.name)}</h3><p class="meta" style="margin:4px 0 14px">${esc(ks.t==='meal'?`${plural(frzN(f),'dinner')}, best by ${nice(bestBy(f,frzB(f)[0]))}`:foodMeta(f))}</p>${ks.t==='meal'?`<button class="btn full" data-frz="${esc(f.id)}" data-d="-1">Used one</button>`:'<button class="btn full" data-ks="remove">Take it off</button>'}<button class="btn2 full" data-ks="close" style="margin-top:10px">Close</button>`}
   else if(ks.t==='edit'){const f=items.get(ks.id);if(!f){closeKs();return}
     h=`<h3>${esc(f.name)}</h3>${f.lbs&&LINK[f.key]?cntChips(ks.cnt):''}${ks.cnt?cntStp('Links you have',ks.ct,'ct','link')+cntStp('Links in a package',ks.pk,'pk','link')+(f.key==='breakfast sausage'?cntStp('Links you cook for a breakfast',ks.use,'use','link'):''):f.lbs?`<div class="ksr"><span>How much?</span>${stepper(ks.lb,'lb')}</div>`:''}${f.frozen?'':`<div class="ksr"><label for="ksGot">Bought on</label><input type="date" class="sel" id="ksGot" max="${TODAY()}" value="${esc(ks.got)}"></div>${!f.lbs&&keepOf(f)[1]&&f.g!=='pantry'?`<div class="ksr"><label for="ksOp">Opened on</label><input type="date" class="sel" id="ksOp" max="${TODAY()}" value="${esc(ks.op||'')}"></div>`:''}<p class="note" id="ksBy">${ksBy(f)}</p><div class="lbl" style="margin:12px 0 6px">Section</div>${kChips(ks.sc,'ksc:')}${daysLeft(f)<=7?'<p class="note" style="margin-top:0">It shows under Use first for now, because it has 7 days or less.</p>':''}`}
     <button class="btn full" data-ks="saveedit" style="margin-top:12px">Save</button><button class="btn2 full" data-ks="move" style="margin-top:10px">${f.frozen?'Thawed: move to the fridge':SNOW+'Move to the freezer'}</button><button class="btn2 full" data-ks="tohouse" style="margin-top:10px">Move to House inventory</button><button class="btn2 full" data-ks="remove" style="margin-top:10px">Take it off</button><button class="btn2 full" data-ks="close" style="margin-top:10px">Cancel</button>`}
@@ -3520,8 +3611,8 @@ $('kitSheet').addEventListener('click',e=>{const b=e.target.closest('[data-ks]')
   if(ks.t==='sort'||k==='sortit'){sortClick(k);return}
   if(k==='addhouse'){const {L,M}=ks;closeKs();flash(addHouse(L,M));return}
   if(k.startsWith('cnt:')){ks.cnt=k==='cnt:1';if(ks.t==='add')$('ksBody').innerHTML=ksAddBody();else{if(ks.cnt){ks.pk=ks.pk||12;ks.use=ks.use||Math.min(12,2*folks());ks.ct=f.lb?linksOf(f,ks.lb||f.lb):ks.pk}else ks.lb=Math.max(.5,Math.round((ks.ct||0)*LINK[f.key]*2)/2);renderKs()}return}
-  if(/^(pks|pk|use|ct)[+-]$/.test(k)){const n=k.slice(0,-1),v=ks.t==='add'?ksLn(foodOf(ks.text),ks.text)[n]:ks[n]||0;ks[n]=Math.max(n==='ct'?0:1,Math.min(n==='ct'?600:60,v+(k.endsWith('+')?1:-1)));if(ks.t==='add')$('ksBody').innerHTML=ksAddBody();else renderKs();return}
-  if(/^(lb|have|par)[+-]$/.test(k)){const n=k.slice(0,-1),up=k.endsWith('+');if(n==='lb')ks.lb=Math.max(ks.t==='left'?0:.5,Math.min(50,(ks.lb??.5)+(up?.5:-.5)));else ks[n]=Math.max(n==='par'?1:0,Math.min(99,ks[n]+(up?1:-1)));
+  if(/^(pks|pk|use|ct)[+-]$/.test(k)){const n=k.slice(0,-1),v=ks.t==='add'?ksLn(foodOf(ks.text),ks.text)[n]:ks[n]||0;ks[n]=Math.max(n==='ct'?0:1,Math.min(n==='ct'?!full()&&f?.lb!=null?linksOf(f,f.lb):600:60,v+(k.endsWith('+')?1:-1)));if(ks.t==='add')$('ksBody').innerHTML=ksAddBody();else renderKs();return}
+  if(/^(lb|have|par)[+-]$/.test(k)){const n=k.slice(0,-1),up=k.endsWith('+');if(n==='lb')ks.lb=Math.max(ks.t==='left'?0:.5,Math.min(!full()&&f?.lb!=null?f.lb:50,(ks.lb??.5)+(up?.5:-.5)));else ks[n]=Math.max(n==='par'?1:0,Math.min(99,ks[n]+(up?1:-1)));
     if(ks.t==='add')$('ksBody').innerHTML=ksAddBody();else renderKs();return}
   if(ks.t==='add'&&secPick(k,v=>{ks.sec=v;ks.pick=false},()=>{$('ksBody').innerHTML=ksAddBody()}))return;
   if(ks.t==='many'){manyClick(k);return}
@@ -3611,7 +3702,7 @@ let ate=null;
 const ateOf=d=>(S().ateD||{})[d]||(S().ate===d?'yes':'');
 function setAte(d,v){const A=Object.fromEntries(Object.entries(S().ateD||{}).filter(([k])=>diffDays(k,TODAY())<=7));setS({ateD:{...A,[d]:v}})}
 const usable=(f,d)=>!tooOld(f,d)&&!(f.got>d);
-function ateNeeds(d){const r=kitOn()&&S().sec?.meals!==false&&cookRec(d);if(!r)return[];const N=haveOf(needsOf(r),d,din(d)?.x2?2:1);return[...N,...haveOf(sideNeeds(d),d).filter(x=>!N.some(y=>y.k.key===x.k.key))]}
+function ateNeeds(d){const r=kitUse()&&S().sec?.meals!==false&&cookRec(d);if(!r)return[];const N=haveOf(needsOf(r),d,din(d)?.x2?2:1);return[...N,...haveOf(sideNeeds(d),d).filter(x=>!N.some(y=>y.k.key===x.k.key))]}
 // the needs that Kitchen has something for: k = which food, f = the one that fits the recipe's words best
 function haveOf(N,d,x=1){return N.flatMap(n=>{const o=n.o.find(k=>foods().some(f=>f.key===k.key&&usable(f,d)));if(!o)return[];const w=cleanFood(n.line).split(/\W+/).filter(t=>t.length>2);
   const f=foods().filter(f=>f.key===o.key&&usable(f,d)).map(f=>[f,f.name.toLowerCase().split(/\W+/).filter(t=>w.includes(t)).length+(f.op?.5:0)]).sort((a,b)=>b[1]-a[1])[0][0];return[{k:o,lb:n.lb*x,f}]})}
@@ -3639,13 +3730,13 @@ function settleNo(d,to){const m=din(d),name=cookRec(d)?.name||'Dinner';let ch=[]
     if(!to){const same=ch.filter(x=>cookRec(x)?.name===name);same.forEach(x=>{items.delete(mealId(x,'d'));fillNight(x,{ex:new Set([name.toLowerCase()])})});if(same.length)mend()}});items.set('settings',{...S(),ateQ:''});return(to?`${name} is now on ${to===TODAY()?'tonight':wdName(to)}. `:'Skipped. ')+mendMsg(ch.filter(x=>x!==to))}
 // nights behind us that nobody answered for
 const askable=d=>!ateOf(d)&&d>=(S().kitD||TODAY())&&ateNeeds(d).length>0;
-function guessMade(){if(kitOn())for(let i=3;i>0;i--){const d=addDays(TODAY(),-i);if(askable(d))openFoods(d,ateNeeds(d),true)}}
+function guessMade(){if(kitUse())for(let i=3;i>0;i--){const d=addDays(TODAY(),-i);if(askable(d))openFoods(d,ateNeeds(d),true)}}
 function askDay(){const t0=TODAY();if(new Date().getHours()>=16&&askable(t0))return t0;return[1,2].map(i=>addDays(t0,-i)).find(askable)||''}
 // answers tapped on the notification while the app was closed: {"date|recipe":"yes"}
-function takeMeals(){let A={};try{if(AND&&AND.takeMeals)A=JSON.parse(AND.takeMeals()||'{}')}catch(e){}let n=0;
+function takeMeals(){if(!full())return;let A={};try{if(AND&&AND.takeMeals)A=JSON.parse(AND.takeMeals()||'{}')}catch(e){}let n=0;
   for(const [k,v] of Object.entries(A)){const i=k.indexOf('|'),d=k.slice(0,i);if(!/^\d{4}-\d\d-\d\d$/.test(d)||ateOf(d)||!kitOn()||cookRec(d)?.name!==k.slice(i+1))continue;if(v==='yes')madeIt(d);else notMade(d);n++}
   if(n){saveLocal();render();renderKitchen();renderMeals()}}
-function renderAte(){const B=[$('ateBox'),$('ateBox2')],st=S(),t0=TODAY(),q=st.ateQ&&diffDays(st.ateQ,t0)<=2&&cookRec(st.ateQ)?st.ateQ:'',d=q||askDay(),r=d&&cookRec(d),u=kitOn()&&st.ateU&&st.ateU.on===t0?st.ateU:null;renderChk();
+function renderAte(){if(!full()){$('ateBox').style.display=$('ateBox2').style.display='none';ate=null;renderChk();return}const B=[$('ateBox'),$('ateBox2')],st=S(),t0=TODAY(),q=st.ateQ&&diffDays(st.ateQ,t0)<=2&&cookRec(st.ateQ)?st.ateQ:'',d=q||askDay(),r=d&&cookRec(d),u=kitOn()&&st.ateU&&st.ateU.on===t0?st.ateU:null;renderChk();
   if(!r&&!u){B.forEach(b=>b.style.display='none');ate=null;return}
   const undo=u?`<div class="undo"><span>${u.v==='yes'?'Saved. You made':q===u.d?'You didn\'t make':'Saved. You didn\'t make'} ${esc(u.name)}.</span><button class="lnk" data-ate="undo">Undo</button></div>`:'';let h='';
   if(q){const to=moveDay(q);h=`<h3>What about ${esc(r.name)}?</h3><p style="margin:0 0 10px">The nights after it will be fixed to match.</p><div class="acts" style="margin:0">${to?`<button class="btn" data-ate="move" data-to="${to}">${to===t0?'Make it tonight':diffDays(t0,to)===1?'Move it to tomorrow':'Move it to '+wdName(to)}</button>`:''}<button class="btn2" data-ate="skip">Skip it</button></div>`}
@@ -3679,8 +3770,8 @@ function setLeft(k,lb){const F=foods().filter(f=>f.key===k).sort((a,b)=>a.frozen
 
 /* ----- breakfasts and lunches: once the day is over, their meat comes out by itself ----- */
 // settings.usedTo = the last day already taken out
-function autoUse(){const y=addDays(TODAY(),-1),st=S();if(!st.usedTo||st.usedTo>y||diffDays(st.usedTo,y)>21){if(st.usedTo!==y)items.set('settings',{...st,usedTo:y});return}
-  if(kitOn()&&st.sec?.meals!==false)for(let d=addDays(st.usedTo,1);d<=y;d=addDays(d,1))for(const k of ['b','l']){const N=haveOf(smallNeeds(d,k),d);openFoods(d,N);
+function autoUse(){if(PV)return;const y=addDays(TODAY(),-1),st=S();if(!st.usedTo||st.usedTo>y||diffDays(st.usedTo,y)>21){if(st.usedTo!==y)items.set('settings',{...st,usedTo:y});return}
+  if(kitUse()&&st.sec?.meals!==false)for(let d=addDays(st.usedTo,1);d<=y;d=addDays(d,1))for(const k of ['b','l']){const N=haveOf(smallNeeds(d,k),d);openFoods(d,N);
     N.filter(x=>x.k.lbs).forEach(x=>{let use=x.lb||1;foods().filter(f=>f.key===x.k.key&&f.lb!=null&&usable(f,d)).sort((a,b)=>a.frozen-b.frozen||(a.got<b.got?-1:1)).forEach(f=>{const u=Math.min(f.lb,use);use-=u;if(!u)return;if(f.lb-u<=.05)items.delete(f.id);else items.set(f.id,{...f,lb:lnOf(f)?f.lb-u:Math.round((f.lb-u)*4)/4||.25})})})}
   if(st.usedTo!==y)items.set('settings',{...S(),usedTo:y})}
 /* ----- once a week: is the food without pounds still there? ----- */
@@ -3689,7 +3780,7 @@ const chkDue=()=>{let d=addDays(S().chkD||TODAY(),4);while(dow(d)!==6)d=addDays(
 function chkList(){const t0=TODAY(),m=new Map();for(let d=S().chkD||t0;d<t0;d=addDays(d,1)){const r=cookRec(d),N=[...(r&&ateOf(d)!=='no'?[...needsOf(r),...sideNeeds(d)]:[]),...smallNeeds(d,'b'),...smallNeeds(d,'l')];haveOf(N.filter(n=>!n.o[0].lbs||!known(n.o[0].key)),d).forEach(x=>m.set(x.f.id,x.f));if(din(d)?.ez)ezParts(din(d).text).forEach(p=>{const f=ezFood(p,d);if(f)m.set(f.id,f)})}
   foods().filter(f=>tooOld(f)).forEach(f=>m.set(f.id,f));return[...m.values()].filter(f=>items.has(f.id)).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,30)}
 let chkGone=new Set();
-function renderChk(){const L=kitOn()&&S().sec?.meals!==false&&S().chkD&&S().chkL!==TODAY()&&chkDue()<=TODAY()?chkList():[];
+function renderChk(){const L=kitUse()&&S().sec?.meals!==false&&S().chkD&&S().chkL!==TODAY()&&chkDue()<=TODAY()?chkList():[];
   const h=L.length?`<h3>Weekly kitchen check</h3><p style="margin:0 0 6px">Your meals used these. Tap anything that's gone.</p><div class="chips wrapc">${L.map(f=>{const on=chkGone.has(f.id);return`<button class="chip ${on?'on':''}" data-chk="${esc(f.id)}" aria-pressed="${on}">${on?'✓ ':''}${esc(f.name)}${tooOld(f)?' (past its date)':''}</button>`}).join('')}</div><div class="acts" style="margin:12px 0 0"><button class="btn" style="flex:1" data-chk="done">${chkGone.size?'Take out '+plural(chkGone.size,'item'):'I still have it all'}</button><button class="btn2" data-chk="later">Later</button></div>`:'';
   [$('chkBox'),$('chkBox2')].forEach((b,i)=>{b.style.display=h&&(i||viewDay===TODAY())?'':'none';b.innerHTML=h})}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-chk]');if(!b)return;const k=b.dataset.chk;
@@ -3700,13 +3791,13 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-chk]');if(
 /* ================= what a plan needs from the store ================= */
 // ingredients for n days from a date, with double batches, skipping leftovers and freezer meals
 // late = food at home now that will be past its date by the night that needs it
-function planIngs(s,n){const late=new Set(),ing=[],miss=new Set(),t0=TODAY();for(let i=0;i<n;i++)for(const [k] of SLOTS){const d=addDays(s,i),t=mealText(d,k);if(!t||d<t0)continue;const e=fromPlan(d,k)?planEntry(d,k):null;if(e&&e.noShop)continue;const mi=items.get(mealId(d,k));if(mi&&mi.ez&&!mi.skip){ezParts(t).filter(p=>!kitOn()||!ezFood(p,d)).forEach(p=>ing.push(p.n));continue}if(mi&&(mi.fz||['left','easy','free','prep'].includes(mi.auto)))continue;
+function planIngs(s,n){const late=new Set(),ing=[],miss=new Set(),t0=TODAY();for(let i=0;i<n;i++)for(const [k] of SLOTS){const d=addDays(s,i),t=mealText(d,k);if(!t||d<t0)continue;const e=fromPlan(d,k)?planEntry(d,k):null;if(e&&e.noShop)continue;const mi=items.get(mealId(d,k));if(mi&&mi.ez&&!mi.skip){ezParts(t).filter(p=>!kitUse()||!ezFood(p,d)).forEach(p=>ing.push(p.n));continue}if(mi&&(mi.fz||['left','easy','free','prep'].includes(mi.auto)))continue;
   if(k==='d'&&d===t0&&ateOf(t0))continue;
-  if(kitOn()&&d>t0){const r=recipeByName(t)||ideaByName(t);if(r)needsOf(r).forEach(n=>n.o.forEach(o=>{const F=foods().filter(f=>f.key===o.key);if(!o.lbs&&F.length&&F.every(f=>tooOld(f,d)))late.add(o.key)}))}
-  [t,e&&e.side].filter(Boolean).forEach(name=>{if(/^Leftovers/i.test(name))return;const r=recipeByName(name);if(r)for(let z=mi&&mi.x2?2:1;z--;)ing.push(...r.ingredients.filter(x=>!(e&&e.have||[]).some(h=>x.toLowerCase().includes(h))));else{const x=ideaByName(name);if(x)ing.push(...ideaIngs(x,mi&&mi.sc||folks()));else if(!mi||!['bf','lunch'].includes(mi.auto))miss.add(name)}});if(k==='d'){ing.push(...sideIngs(d));if(kitOn()&&d>t0)sideNeeds(d).forEach(n=>n.o.forEach(o=>{const F=foods().filter(f=>f.key===o.key);if(!o.lbs&&F.length&&F.every(f=>tooOld(f,d)))late.add(o.key)}))}}return{ing,miss,late}}
+  if(kitUse()&&d>t0){const r=recipeByName(t)||ideaByName(t);if(r)needsOf(r).forEach(n=>n.o.forEach(o=>{const F=foods().filter(f=>f.key===o.key);if(!o.lbs&&F.length&&F.every(f=>tooOld(f,d)))late.add(o.key)}))}
+  [t,e&&e.side].filter(Boolean).forEach(name=>{if(/^Leftovers/i.test(name))return;const r=recipeByName(name);if(r)for(let z=mi&&mi.x2?2:1;z--;)ing.push(...r.ingredients.filter(x=>!(e&&e.have||[]).some(h=>x.toLowerCase().includes(h))));else{const x=ideaByName(name);if(x)ing.push(...ideaIngs(x,mi&&mi.sc||folks()));else if(!mi||!['bf','lunch'].includes(mi.auto))miss.add(name)}});if(k==='d'){ing.push(...sideIngs(d));if(kitUse()&&d>t0)sideNeeds(d).forEach(n=>n.o.forEach(o=>{const F=foods().filter(f=>f.key===o.key);if(!o.lbs&&F.length&&F.every(f=>tooOld(f,d)))late.add(o.key)}))}}return{ing,miss,late}}
 // sort each ingredient into: buy, already covered, or a basic. Only the missing pounds are bought.
 // before = what the days ahead of this week still need: that food at home, or on the list, is already spoken for
-function coverList(lines,late,before){const on=kitOn(),L=stockAt('',true),open=all('grocery').filter(g=>!g.done).map(g=>({g,key:groKey(g),f:foodOf(g.base||g.text)})),I=all('inv'),got=S().got||{},t0=TODAY();
+function coverList(lines,late,before){const on=kitUse(),L=stockAt('',true),open=all('grocery').filter(g=>!g.done).map(g=>({g,key:groKey(g),f:foodOf(g.base||g.text)})),I=all('inv'),got=S().got||{},t0=TODAY();
   if(before&&before.length)mergeLines(before).forEach(x=>{const f=foodOpts(x.raw);let w=f[0].lbs?lbOf(x.raw,f[0],x.amts):0;if(!w)return;const h=on&&f.find(k=>L.get(k.key)),e=h&&L.get(h.key);
     if(e&&e.lb>=90)return;if(e){const u=Math.min(e.lb,w);e.lb-=u;w-=u;if(e.lb<=.05)L.delete(h.key)}const g=w>.05&&open.find(o=>o.key===x.key||f.some(k=>FOODS.includes(k)&&k.key===o.f.key));if(g)g.used=(g.used||0)+w});
   return mergeLines(lines).map(x=>{const f=foodOpts(x.raw),b=basicOf(x.key),as=(st,note,amts)=>({...x,st,note:note||'',...(amts?{amts}:{})});
@@ -3742,7 +3833,7 @@ function toggleGrocery(id){
     if(v){n.hit={id:v.id,prev:v.have||0};const have=g.invId?Math.max(v.have||0,v.par||0):(v.have||0)+Math.max(1,Math.round(g.amts?.find(a=>!a.u)?.q||1));items.set(v.id,{...v,have});n.where=`House inventory: now ${have}`}
     else if(!houseSec(name)){const b=basicOf(key);
       if(b&&kitOut().includes(b)){items.set('settings',{...S(),kit:{...S().kit,out:kitOut().filter(x=>x!==b)}});n.bas=b;n.where='Back in Basics'}
-      else if(kitOn()&&!b&&!(g.sec&&g.sec!=='Grocery')){const f=foodOf(name),K=LINK[f.key]&&lnFor(f.key,name);
+      else if(kitUse()&&!b&&!(g.sec&&g.sec!=='Grocery')){const f=foodOf(name),K=LINK[f.key]&&lnFor(f.key,name);
         // sausage counted in links comes home as whole packages, to the place they keep it
         if(K){const p=Math.max(1,Math.ceil(lbOf(g.text,f,g.amts||[])/(K.pk*LINK[f.key])-.01),g.qty||1),F=ownName(K.name,f);n.fd=kitAdd(F.name,{f:F,frozen:K.at==='freezer',lb:p*K.pk*LINK[f.key],src:'shop'})}
         else n.fd=kitAdd(name,{...(LINK[f.key]?{f:ownName(name,f)}:{}),lb:f.lbs?lbOf(g.text,f,g.amts):0,src:'shop'});n.where='Added to '+(items.get(n.fd.id).frozen?'Freezer':'Kitchen')}}
@@ -3761,13 +3852,13 @@ function renderShop(){const GR=all('grocery').sort((a,b)=>secIx(a.sec)-secIx(b.s
   $('lGro').innerHTML=op.length?op.map(g=>{const s=g.sec||'Grocery',hd=s!==last?`<div class="secH">${esc(secName(s))}</div>`:'';last=s;return hd+row(g)}).join(''):'<div class="empty">Nothing to buy.</div>';
   $('gotBox').style.display=dn.length?'':'none';$('lGot').innerHTML=dn.map(row).join('');
   $('tShop').textContent=op.length?plural(op.length,'item')+' to buy':'Nothing to buy';
-  if(document.querySelector('section[data-v="shop"].on')){const P=planIngs(TODAY(),7),n=P.ing.length?coverList(P.ing,P.late).filter(c=>c.st==='buy').length:0;$('needBox').style.display=n?'':'none';if(n)$('needT').textContent=`You need ${plural(n,'thing')} for this week`;$('needS').textContent=kitOn()?'Checked against your plan, Kitchen and House inventory.':'Checked against your plan and House inventory.'}}
+  if(document.querySelector('section[data-v="shop"].on')){const P=planIngs(TODAY(),7),n=P.ing.length?coverList(P.ing,P.late).filter(c=>c.st==='buy').length:0;$('needBox').style.display=n?'':'none';if(n)$('needT').textContent=`You need ${plural(n,'thing')} for this week`;$('needS').textContent=kitUse()?'Checked against your plan, Kitchen and House inventory.':'Checked against your plan and House inventory.'}}
 $('needGo').addEventListener('click',()=>{const P=planIngs(TODAY(),7);openPicker(P.ing,'For the next 7 days'+(P.miss.size?'. No recipe saved for: '+[...P.miss].join(', '):''),P.late)});
 
 /* ================= questions after planning: servings, then double batches ================= */
 let ask=null,noDbl=false;
 const knownServ=r=>/\d/.test(r.servings||'');
-function askMeals(days,o={}){if(ask)return;const S0=new Map();
+function askMeals(days,o={}){if(ask||!full())return;const S0=new Map();
   if(MP().n&&!o.quiet)days.forEach(d=>{const r=din(d)&&cookRec(d);if(r&&!knownServ(r)&&!r.noServ&&(r.cat==='main'||r.cat==='soup'))S0.set(r.id,0)});
   if(S0.size){ask={t:'serv',L:[...S0.keys()].map(id=>({id,v:0})),days};renderAsk();return}askDbl(days)}
 function askDbl(days){const n=folks(),L=[];[...new Set(days)].sort().forEach(d=>{const m=din(d),r=cookRec(d);if(!m||!r||m.dbl||d<TODAY()||!(r.cat==='main'||r.cat==='soup'))return;const s=servesN(r),small=MP().n&&(knownServ(r))&&s<n;
@@ -3800,7 +3891,7 @@ function wgRows(d){const st=S(),sec=st.sec||{},i=diffDays(TODAY(),d),meals=sec.m
     const T=thawFor(d).filter(x=>!items.get(x.id)?.done).map(x=>({l:'For '+wdName(x.meal),t:x.item[0].toUpperCase()+x.item.slice(1),f:', for '+wdName(x.meal)}));add('thaw','ice','Thaw tonight',T.length,T,'total')}
   if(tasksOn()){const T=tasks().filter(t=>!t.done&&(!t.due||t.due<=d)).sort(byScore).map(t=>({l:(!t.due?'No date':t.due<d?'Overdue':'Due today')+(t.time&&t.due===d?', '+tfmt(t.time):''),t:t.text}));add('todo','check','To do',T.length,T,'total')}
   if(meals){const G=all('grocery').filter(g=>!g.done).sort((a,b)=>a.created-b.created).map(g=>({l:'To buy',t:g.text}));add('shop','bag','Shopping',G.length,G,'to buy');
-    const F=kitOn()?foods().filter(f=>useSoon(f,d)&&!tooOld(f,d)).map(f=>({l:'Use soon',t:f.name})):[];add('soon','clock','Use soon',F.length,F,'total')}
+    const F=kitUse()?foods().filter(f=>useSoon(f,d)&&!tooOld(f,d)).map(f=>({l:'Use soon',t:f.name})):[];add('soon','clock','Use soon',F.length,F,'total')}
   {const E=eventsOn(d).map(e=>({l:e.allDay?'All day':tms(e.begin),t:e.title||'(No title)',x:e.allDay?0:e.end||e.begin}));add('event','clock','Calendar',E.length,E,'today')}
   if(tasksOn()){const H=slotsFor(d).filter(s=>i>0||!slotDone(s.h,d,s.i)).map(s=>({l:s.time?tfmt(s.time):'Any time',t:s.h.name}));add('habit','check','Habits',H.length,H,'left')}
   if(sec.home!==false){const C=chores().filter(c=>choreDueOn(c,d)&&c.last!==d).map(c=>({l:'Chore',t:c.name}));add('chore','check','Chores',C.length,C,'due')}
@@ -3810,8 +3901,9 @@ function wgRows(d){const st=S(),sec=st.sec||{},i=diffDays(TODAY(),d),meals=sec.m
   const R=src.filter(s=>s.n).map(s=>s.k==='dinner'?{i:s.ic,...s.L[0]}:s.k==='event'?{i:s.ic,l:s.name,t:'',alts:s.L}:{i:s.ic,l:`${s.name}, ${s.n} ${s.unit}`,t:s.k==='thaw'?s.L[0].t+s.L[0].f:'Next: '+s.L[0].t});
   return{pill,rows:R.length?R:src.length?[{i:'check',l:'Today',t:'All clear'}]:[{i:'clock',l:'Work',t:pill||'Pick what to show in the app'}],more:0}}
 function widgetData(){const t0=TODAY(),cs=document.documentElement.style,c={};['head','headInk','card','ink','mute','acc','lav','lavInk'].forEach(k=>c[k]=cs.getPropertyValue('--'+k).trim());
-  const D=[...Array(8)].map((_,i)=>addDays(t0,i)),short=d=>parse(d).toLocaleDateString(undefined,{weekday:'short'});
-  return{c,days:D.map(d=>({d,name:wdName(d),...wgRows(d)})),week:[...Array(14)].map((_,i)=>addDays(t0,i)).map(d=>({d,n:short(d),t:S().sec?.meals===false?'':dinnerShown(d)||'Not planned',w:S().plan&&workOn(d)?1:0}))}}
+  if(!full())return{c,days:[],week:[],msg:'Open the app'};const end=paidEnd(),ok=d=>!end||d<end;
+  const D=[...Array(8)].map((_,i)=>addDays(t0,i)).filter(ok),short=d=>parse(d).toLocaleDateString(undefined,{weekday:'short'});
+  return{c,days:D.map(d=>({d,name:wdName(d),...wgRows(d)})),...(end?{msg:'Open the app'}:{}),week:[...Array(14)].map((_,i)=>addDays(t0,i)).filter(ok).map(d=>({d,n:short(d),t:S().sec?.meals===false?'':dinnerShown(d)||'Not planned',w:S().plan&&workOn(d)?1:0}))}}
 function renderWidget(){$('wgList').innerHTML=WG.map(([k,t,m])=>`<div class="set"><input type="checkbox" id="wg_${k}" data-wg="${k}" ${wgOn(k)?'checked':''}><label for="wg_${k}"><b>${t}</b>${m?`<br><span class="meta">${m}</span>`:''}</label></div>`).join('');
   const x=wgRows(TODAY());$('wgPrev').innerHTML=`<div class="wgh"><b>${esc(wdName(TODAY()))}</b>${x.pill?`<span>${esc(x.pill)}</span>`:''}</div><div class="wgb">${x.rows.map(r=>r.alts?{...r,l:r.l+', '+r.alts.length+' today',t:'Next: '+r.alts[0].l+' '+r.alts[0].t}:r).map(r=>`<div><span class="meta">${esc(r.l)}</span><b>${esc(r.t)}</b></div>`).join('')}${x.more?`<span class="meta">+ ${x.more} more</span>`:''}</div>`}
 $('wgList').addEventListener('change',e=>{const k=e.target.dataset.wg;if(k){setS({wg:{...(S().wg||{}),[k]:e.target.checked}});renderWidget()}});
@@ -3819,7 +3911,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-wgadd]');i
 
 /* ================= public edition: schedule editor, setup, starter plan ================= */
 let calMonth=TODAY().slice(0,7);
-function refit(){ // after a schedule change, clear planned dinners whose day changed; the leftovers from them go too
+function refit(){if(!full()){saveLocal();return} // after a schedule change, clear planned dinners whose day changed; the leftovers from them go too
   const t0=TODAY();for(const m of futureAuto())if(m.lv==null?!PERSONAL:m.lv!==level(m.date))items.delete(m.id);
   mend(false);settle();fixNoCook();syncLl();mend();saveLocal()}
 function schSet(p){setS({sch:{mode:'week',week:[],...(S().sch||{}),...p}});refit();render();renderSched();renderMeals()}
@@ -3882,15 +3974,16 @@ $('icsFile').addEventListener('change',async e=>{const f=e.target.files[0];e.tar
   saveLocal();refit();render();renderMeals();calMonth=days.find(d=>d>=t0)?.slice(0,7)||calMonth;renderSched();
   $('icsMsg').textContent=`Added ${plural(days.length,'work day')}, ${nice(days[0])} to ${nice(days[days.length-1])}.`});
 // first run: three short screens, then dinners are already there
-const setStep=n=>{[1,2,3].forEach(i=>$('setup'+i).style.display=i===n?'':'none');const two=!$('uMeals').checked;$('setN1').textContent='Step 1 of '+(two?2:3);$('setN2').textContent='Step 2 of '+(two?2:3);$('setNext2').textContent=two?'Done':'Next';
+const setStep=n=>{const fr=!full();$('uKitR').style.display=fr?'none':'';if(fr){$('uKit').checked=false;$('uMealsT').textContent='Plan your meals by hand, with recipes and a shopping list';$('setS2').textContent='Your work days show on your meal plan.'}[1,2,3].forEach(i=>$('setup'+i).style.display=i===n?'':'none');const two=!$('uMeals').checked||fr;$('setN1').textContent='Step 1 of '+(two?2:3);$('setN2').textContent='Step 2 of '+(two?2:3);$('setNext2').textContent=two?'Done':'Next';
   if(n===2&&!S().sch)schSet({mode:'week'});if(n===3&&!MP().n)setMP({n:2});scrollTo(0,0)};
 const setEnd=()=>{const m=$('uMeals').checked,k=$('uKit').checked;setS({setupDone:true,...(k?{kit:{on:true}}:{}),sec:{tasks:$('uTasks').checked,meals:m,home:$('uHome').checked,goals:$('uGoals').checked,notes:$('uGoals').checked}});
   if(!m){show('today');flash('All set. Turn on more any time in More, then Sections.');return}
+  if(!full()){show('meals');$('mMsg').textContent='All set. Tap a day to add a meal.';return}
   noDbl=true;try{fillPlan()}finally{noDbl=false}show('meals');$('mMsg').textContent='Your dinners are ready. Tap Swap on any night to change it.';askMeals(filled)};
 $('uMeals').addEventListener('change',()=>setStep(1));
 $('setNext').addEventListener('click',()=>setStep(2));
 $('setBk').addEventListener('click',()=>{$('setBkM').textContent='';if(AND&&AND.openBackup)AND.openBackup();else $('setBkF').click()});$('setBkF').addEventListener('change',async e=>{const f=e.target.files[0];if(f)restoreText(await f.text());e.target.value=''});
-const set3=()=>$('uMeals').checked?setStep(3):setEnd();
+const set3=()=>$('uMeals').checked&&full()?setStep(3):setEnd();
 $('setNext2').addEventListener('click',set3);
 $('setSkip').addEventListener('click',()=>{const c=S().sch;if(c&&c.mode==='week'&&!(c.week||[]).some(Boolean))setS({sch:null});set3()});
 $('setBack').addEventListener('click',()=>setStep(1));
@@ -3933,7 +4026,7 @@ function head(){
   const d=new Date(),doy=Math.floor((d-new Date(d.getFullYear(),0,0))/864e5);$('prompt2').textContent=PROMPTS[doy%PROMPTS.length];
 }
 try{localStorage.setItem(LS+'.t','1');localStorage.removeItem(LS+'.t')}catch(e){warnStore()}
-loadLocal();if(migrate())saveLocal();
+loadLocal();planRead();planMark();if(migrate())saveLocal();
 if(PERSONAL&&(!(S().plans&&S().plans.winter)||(S().plans.winter.rev||1)<WINTER_PLAN.rev)){items.set('settings',{...S(),plans:{...(S().plans||{}),winter:WINTER_PLAN}});saveLocal()}
 seasonOff();if(PERSONAL&&!S().bfw){const mp=S().mp;items.set('settings',{...S(),bfw:1,...(mp?.bl?{mp:{...mp,bl:mp.bl.map(x=>x.t==='Biscuits and gravy'&&x.w==='off'?{...x,w:'wknd'}:x)}}:{})})}
 // once: the lunch list. People who already had lunch planned keep the ideas they were getting, now where they can change them.
@@ -3954,7 +4047,7 @@ if(!S().seasSet){let K=new Map();try{K=new Map(JSON.parse($('seedRecipes').textC
 if(!S().kitD){let was=TODAY(),own=()=>'';foods().filter(f=>!f.frozen&&f.g!=='pantry'&&keepOf(f)[0]).forEach(f=>{const got=own(f)||f.got||was;if(got!==f.got)items.set(f.id,{...f,got})});items.set('settings',{...S(),kitD:TODAY()});saveLocal()}
 if(firstRun)items.set('settings',{...S(),nb:TODAY()}); // nothing saved yet: Life Manager offers to restore a backup
 if(!S().chkD||!S().bkD)items.set('settings',{...S(),chkD:S().chkD||TODAY(),bkD:S().bkD||TODAY()});
-if(kitOn()){takeMeals();guessMade()}autoUse();saveLocal();
+if(kitUse()){takeMeals();guessMade()}autoUse();saveLocal();
 if(settle())saveLocal();
 reTheme();loadCalendar();head();rtReset();cReset();render();renderMeals();syncSoon();setTimeout(()=>abRun(),4000);
 let lastDay=TODAY();
@@ -3962,6 +4055,7 @@ const busy=()=>document.activeElement&&/INPUT|TEXTAREA|SELECT/.test(document.act
 setInterval(()=>{head();takeMeals();if(TODAY()!==lastDay){if(viewDay===lastDay)viewDay=TODAY();lastDay=TODAY();guessMade();autoUse();saveLocal();if(settle())saveLocal();loadCalendar();renderMeals();syncSoon()}if(!busy())render()},60000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden){head();loadCalendar();if(!busy())render();setTimeout(()=>abRun(),4000)}});
 setInterval(()=>{if(!document.hidden){loadCalendar();if(!busy())render()}},15*60000);
+if(PAID_ON&&!PERSONAL&&AND&&AND.planStart)AND.planStart();
 try{if(AND&&AND.takeLaunch){const s=AND.takeLaunch();if(s)handleLaunch(JSON.parse(s))}}catch(e){}
 // up to 5.29 a tap on a habit's day saved a stray work day instead: take those out
 [...items].forEach(([id,x])=>{if(x.kind==='shift'&&!/^\d{4}-\d\d-\d\d$/.test(x.date||''))items.delete(id)});
