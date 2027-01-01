@@ -64,7 +64,7 @@ body.onToday #hdPage,body:not(.onToday) #hdToday{display:none}
 #mWks{flex-wrap:nowrap;gap:6px}#mWks .chip{flex:1 1 auto;padding:6px 4px;min-height:44px}
 .sheet .chips{flex-wrap:nowrap;gap:6px;margin:0 0 10px}.sheet .chip{flex:1 1 auto;padding:6px 4px;min-height:44px}
 .opt{display:flex;align-items:center;gap:14px;width:100%;text-align:left;background:none;border:1px solid var(--line);border-radius:16px;padding:14px;margin-top:12px;color:var(--ink)}
-.opt:disabled{opacity:.55}.opt .c{width:46px;height:46px;border-radius:14px;background:var(--lav);color:var(--acc);display:grid;place-items:center;flex:none}.opt .x{flex:1}.opt b{display:block;font-size:17px}.opt i{font-style:normal;color:var(--acc);font-size:22px}
+.opt:disabled,.opt.no .c,.opt.no .x b{opacity:.55}.opt .c{width:46px;height:46px;border-radius:14px;background:var(--lav);color:var(--acc);display:grid;place-items:center;flex:none}.opt .x{flex:1}.opt b{display:block;font-size:17px}.opt i{font-style:normal;color:var(--acc);font-size:22px}
 .pv{border:1px solid var(--line);border-radius:14px;padding:12px 14px;background:var(--bg);font-size:14px;overflow-wrap:anywhere}.pv ul,.pv ol{margin:6px 0;padding-left:20px}.heatPv{display:flex;gap:12px;align-items:center}.heatPv span{flex:1;min-width:0}
 .warn{background:var(--amb);color:var(--ambInk);border-radius:14px;padding:10px 14px;margin-top:10px;font-size:14px}.warn b{display:block;font-size:15px}
 .ck{display:flex;gap:10px;align-items:flex-start;font-size:14px;margin:14px 0}.ck input{width:24px;height:24px;flex:none;margin:0;accent-color:var(--acc)}
@@ -1024,7 +1024,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.33 (Dec 31)':'Test version 0.35 (Dec 31)';
+const VER=PERSONAL?'Version 5.34 (Dec 31)':'Test version 0.36 (Dec 31)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2395,7 +2395,8 @@ function buildReminders(){
   if(st.bk&&st.bkD)out.push({k:'bk',id:5950,at:at(bkDue()<t0?t0:bkDue(),'18:00'),title:'Time for a backup',body:"Your data is only on this phone. Save a backup file.",tab:'backup'});
   {const on=full(),end=paidEnd(),x=end?parse(end).getTime():Infinity;for(let i=out.length;i--;)if(PAIDK.includes(out[i].k)&&(!on||out[i].at>=x))out.splice(i,1)}
   const Q=st.quiet||{};out.forEach(r=>{if(Q[r.k])r.q=1;delete r.k});
-  return out.filter(r=>r.at>now+30000).sort((a,b)=>a.at-b.at).slice(0,240);
+  // the last hour too: Reminders.kt rings one that was set but still held back, and skips the ones that already rang
+  return out.filter(r=>r.at>now-36e5).sort((a,b)=>a.at-b.at).slice(0,240);
 }
 /* ---- web version: the same reminders as a calendar file, since a web app can't send alerts ----
    settings.ics lists what was already sent, so the next file holds only what's new, and old ones can be pointed out. */
@@ -2980,6 +2981,8 @@ let addToQueue=null,queueNote='',cookMenu=()=>[],sh=null,mailText='';
 // the steps added or fixed on the way to sharing, shown in full on the last screen (sh.fx: {t, low})
 function heatShown(r){sh.fx=(sh.fx||[]).filter((x,i,A)=>r.steps.includes(x.t)&&A.findIndex(y=>y.t===x.t)===i).sort((a,b)=>r.steps.indexOf(a.t)-r.steps.indexOf(b.t));return sh.fx.map(x=>x.t)}
 function closeShare(){sh=null;$('shareSheet').innerHTML=''}
+// the longer answer behind "Why?" on a greyed out Share to community
+function whyLong(r){return r.url||r.source==='tiktok'?"The steps were written by someone else, and the community list is public. You can still send it to a friend. Recipes you've typed in yourself can go to the community.":r.starter?'Starter recipes come with the app, so people already have them. You can still send it to a friend.':r.com?"It's already in the community list, where everyone can find it. You can still send it to a friend.":"Your friend may not want it made public. They can share it from their own app. You can still send it to a friend."}
 function whyNotCommunity(r){return r.url||r.source==='tiktok'?'Not for recipes saved from a website or video.':r.starter?'Not for starter recipes. Share one of your own.':r.com?'This one came from the community.':r.shared?'This one came from a friend.':''}
 const SH_ICON={send:'<path d="M21 3 10 14M21 3l-7 18-4-7-7-4z"/>',com:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-6 6.5-6s6.5 2.5 6.5 6M16 4.800a3.5 3.5 0 0 1 0 6.400M18 14.500c2 .8 3.5 2.8 3.5 5.5"/>'};
 const byLine=n=>`People will see "Shared by ${n.trim()||'a home cook'}"`;
@@ -2990,7 +2993,8 @@ function renderShare(){
   if(sh.step==='pick'){const no=whyNotCommunity(r);
     h=`<h3>Share recipe</h3><div class="meta" style="margin-top:4px">${esc(r.name)}</div>
     <button class="opt" data-sh="friend">${ic('send')}<span class="x"><b>Send to a friend</b><span class="meta">By text, email or any app on your phone</span></span><i>›</i></button>
-    <button class="opt" data-sh="com" ${no?'disabled':''}>${ic('com')}<span class="x"><b>Share to community</b><span class="meta">${esc(no||"For everyone who uses Off the Clock Kitchen, once it's approved")}</span></span><i>›</i></button>
+    ${no?`<div class="opt no">${ic('com')}<span class="x"><b>Share to community</b><span class="meta">${esc(no)}</span></span><button class="btn2" data-sh="why" aria-expanded="${!!sh.why}" aria-controls="shWhy">Why?</button></div>${sh.why?`<div class="pv" id="shWhy" role="status" style="margin-top:8px"><b>Why can't I share this one?</b><div style="margin-top:4px">${esc(whyLong(r))}</div></div>`:''}`
+      :`<button class="opt" data-sh="com">${ic('com')}<span class="x"><b>Share to community</b><span class="meta">For everyone who uses Off the Clock Kitchen, once it's approved</span></span><i>›</i></button>`}
     <button class="btn2 full" data-sh="close" style="margin-top:14px">Cancel</button>`}
   else if(sh.step==='fix'){const F=screenRecipe(r),blk=F.some(f=>f.lv==='block');
     h=`<h3>${blk?'Almost ready':'Worth a look'}</h3><div class="meta" style="margin-top:4px">${blk?'Please fix these before sharing.':'These could help people cook it safely.'}</div>${sh.said?`<p class="msg" role="status" style="margin:10px 0 0">${esc(sh.said)}</p>`:''}${F.map((f,i)=>`<div class="warn ${f.lv}"><b>${esc(f.t)}</b>${esc(f.why)}${f.heat?`<button class="btn full" data-sh="heat:${i}" style="margin-top:10px">${f.heat.low?'Fix the temperature':'Add the safe temperature'}</button>`:''}</div>`).join('')}
@@ -3015,6 +3019,7 @@ $('shareSheet').addEventListener('input',e=>{if(!sh)return;if(e.target.id==='shN
 $('shareSheet').addEventListener('click',async e=>{
   const b=e.target.closest('[data-sh]');if(!b||!sh||b.disabled)return;const k=b.dataset.sh,r=items.get(sh.id);
   if(k==='close'||!r){closeShare();return}
+  if(k==='why'){sh.why=!sh.why;renderShare();$('shareSheet').querySelector('[data-sh="why"]').focus();return}
   if(k==='edit'){closeShare();rLoad(r);return}
   if(k==='com'){sh.step=screenRecipe(r).length?'fix':'com';renderShare();return}
   if(k.startsWith('heat:')){const h=screenRecipe(r)[+k.slice(5)]?.heat;if(h){sh={...sh,step:'heat',heat:h,txt:h.low?h.to:h.add,at:h.at,said:''};renderShare()}return}
@@ -3196,7 +3201,7 @@ function restoreText(t){
 }
 $('bExport').addEventListener('click',()=>{
   const data=bkJson();
-  const fname='life-manager-backup-'+TODAY()+'.json';
+  const fname=(PERSONAL?'life-manager':'off-the-clock-kitchen')+'-backup-'+TODAY()+'.json';
   if(AND){saveKind='backup';AND.saveBackup(data,fname);return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/json'}));a.download=fname;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);bkSaved();say('Backup saved to your Downloads folder.');
 });
