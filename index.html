@@ -956,7 +956,7 @@ window.applyTheme=function(name,style,mode){
       <p>Everything you enter: tasks, habits, meals, recipes, notes and inventory. It's saved privately inside the app and excluded from Google's own phone backup. No account.<span class="andOnly"> It's copied somewhere else only if you save a backup file or turn on Automatic backup below, which keeps a copy in the place you pick, such as your own Google Drive.</span></p>
       <p><b>When the app uses the internet:</b> to download a recipe page you share to it, and to download the community recipe list if you open Community. That list is stored on GitHub, which can see your phone's internet address. Nothing else you've entered is sent. If you search for a recipe online, your search words go to Brave Search in your browser.</p>
       <p><b>Sharing a recipe:</b> nothing is shared unless you tap Share on a recipe. Send to a friend uses the app you pick. Share to community opens an email to us with the recipe and your nickname, if you add one, and we'll see your email address. An automatic helper in our Gmail reads recipe emails, and we may reply to tell you if yours was approved. If we approve it, the recipe and nickname become public. Your notes are never included.</p>
-      <p><b>Sending a meal plan or shopping list:</b> only when you tap Send. It goes as plain text through the app you pick. The meal plan shows your meals and which days you work.</p>
+      <p><b>Sending a meal plan or shopping list:</b> only when you tap Send. It goes through the app you pick. A meal plan can be a menu picture with your lunches and dinners, or plain text that also shows which days you work. A shopping list is plain text.</p>
       <p><b>Asking an AI:</b> only if you tap Ask an AI. You see the exact message first: food you have, how many you cook for and your basics. It goes to the app you pick, which has its own privacy rules. We never see it.</p>
       <p class="andOnly"><b>Home screen widget:</b> it shows what you pick on your home screen, where anyone looking at your phone can read it. Nothing is sent anywhere.</p>
       <p class="webOnly"><b>Reading screenshots:</b> the text reader runs in this web app, on your phone. Your pictures and their text never leave it. The first time, it downloads the reader from this app's own website.</p>
@@ -1002,6 +1002,7 @@ window.applyTheme=function(name,style,mode){
 
 <div id="planSheet"></div>
 <div id="shareSheet"></div>
+<div id="menuSheet"></div>
 <div id="kitSheet"></div>
 <div id="askSheet"></div>
 <input type="file" id="ocrIn" accept="image/*" multiple hidden aria-label="Choose screenshots">
@@ -1024,7 +1025,7 @@ window.applyTheme=function(name,style,mode){
 const EDITION='public';
 const PERSONAL=EDITION==='personal';
 const APP=PERSONAL?'Life Manager':'Off the Clock Kitchen';
-const VER=PERSONAL?'Version 5.34 (Dec 31)':'Test version 0.36 (Dec 31)';
+const VER=PERSONAL?'Version 5.35 (Jan 1)':'Test version 0.37 (Jan 1)';
 /* ================= helpers ================= */
 const $=i=>document.getElementById(i);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -2531,7 +2532,7 @@ function show(v){
   if(v==='jentry'&&S().jPin&&!jOpen){show('journal');return}
   scrollTo(0,back?back.y:0);if(back)requestAnimationFrame(()=>scrollTo(0,back.y));
 }
-window.goBack=()=>{if(plus){closePlus();return true}if(ask){closeAsk();return true}if(ks){closeKs();return true}if(pl){closePlan();return true}if(sh){closeShare();return true}if(ad){ad==='pick'?closeAdd():renderAdd('pick');return true}const c=document.querySelector('section[data-v].on')?.dataset.v;if(BACKTO[c]){show(BACKTO[c]);return true}if(PARENT[c]){show(PARENT[c]);return true}if(c==='today'&&viewDay!==TODAY()){viewDay=TODAY();loadCalendar();render();return true}if(c&&c!=='today'){show('today');return true}return false};
+window.goBack=()=>{if(plus){closePlus();return true}if(wm){closeMenu();return true}if(ask){closeAsk();return true}if(ks){closeKs();return true}if(pl){closePlan();return true}if(sh){closeShare();return true}if(ad){ad==='pick'?closeAdd():renderAdd('pick');return true}const c=document.querySelector('section[data-v].on')?.dataset.v;if(BACKTO[c]){show(BACKTO[c]);return true}if(PARENT[c]){show(PARENT[c]);return true}if(c==='today'&&viewDay!==TODAY()){viewDay=TODAY();loadCalendar();render();return true}if(c&&c!=='today'){show('today');return true}return false};
 function setView(d){viewDay=d;loadCalendar();render();scrollTo(0,0)}
 $('dPrev').addEventListener('click',()=>setView(addDays(viewDay,-7)));
 $('dNext').addEventListener('click',()=>setView(addDays(viewDay,7)));
@@ -2714,7 +2715,67 @@ async function sendText(t,name,msg){if(AND&&AND.shareText){AND.shareText(t,name)
 function weekText(){const s=mStart(),D=[...Array(7)].map((_,i)=>addDays(s,i)).filter(d=>mOff!==0||d>=TODAY()),P=D.map(d=>{const L=SLOTS.map(([k,l])=>{const t=mealText(d,k);return t?`${l}: ${k==='d'?dinnerShown(d)+(sideOf(d)?' with '+sideOf(d):''):t}`:''}).filter(Boolean);return L.length?`${parse(d).toLocaleDateString(undefined,{weekday:'long',month:'short',day:'numeric'})}${workOn(d)?' (work)':''}\n${L.join('\n')}`:''}).filter(Boolean);
   return P.length?`Meal plan, ${spanTxt([s,addDays(s,6)])}\n\n${P.join('\n\n')}`:''}
 function shopText(){const G=all('grocery').filter(g=>!g.done).sort((a,b)=>secIx(a.sec)-secIx(b.sec)||a.created-b.created);let last='',o='Shopping list';if(!G.length)return'';for(const g of G){const c=g.sec||'Grocery';if(c!==last)o+=`\n\n${secName(c)}`;last=c;o+=`\n- ${g.text}${g.qty>1?' x '+g.qty:''}`}return o}
-$('mSend').addEventListener('click',()=>{const t=weekText();dots(false);if(t)sendText(t,'Meal plan','mMsg');else $('mMsg').textContent='No meals planned this week.'});
+/* ---- the week as a pretty menu picture: lunches and dinners, in the theme color from Settings, always on a light page.
+   Drawn on this phone. Never shows work days, notes or breakfast. ---- */
+let wm=null;
+const wmRgb=x=>[1,3,5].map(i=>parseInt(x.substr(i,2),16)),wmMix=(a,b,t)=>'#'+wmRgb(a).map((v,i)=>Math.round(v*(1-t)+wmRgb(b)[i]*t).toString(16).padStart(2,'0')).join('');
+const wmLum=x=>wmRgb(x).map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0),wmCon=(a,b)=>{const [x,y]=[wmLum(a),wmLum(b)].sort((p,q)=>q-p);return(x+.05)/(y+.05)};
+// a theme color made dark enough to read on the light page
+const wmDark=(x,bg,min)=>{let t=0,c=x;while(wmCon(c,bg)<min&&t<1){t+=.05;c=wmMix(x,'#000000',Math.min(t,1))}return c};
+function wmColors(){const st=S(),t=THEMES[st.theme]||THEMES.pink,L=(t[st.style]||t.jewel).light,bg=wmMix(L.acc,'#ffffff',.945),ac=wmDark(L.acc,bg,4.6),hd=wmDark(wmCon(L.head,bg)>wmCon(L.acc,bg)?L.head:L.acc,bg,7);
+  return{bg,ac,hd,hi:wmMix(ac,'#ffffff',.4),ink:wmMix(hd,'#1c1a1d',.75),soft:wmDark('#6b636a',bg,4.6)}}
+function wmRows(){const s=mStart(),lf=t=>t.replace(/^Leftovers: /,'Leftover ');
+  return [...Array(7)].map((_,i)=>addDays(s,i)).filter(d=>mOff!==0||d>=TODAY()).map(d=>{const l=lf(mealText(d,'l')||''),n=dinnerShown(d)?lf(dinnerShown(d))+(sideOf(d)?' with '+sideOf(d):''):'';
+    return{d,main:n||l,sub:n?(l?l+' for lunch':''):'for lunch'}}).filter(r=>r.main)}
+// one scroll of the corner design: nearly straight, then winding up into a curl
+function wmScroll(x,y,ang,len,turn,w,dir){const N=90,L=[],R=[];let a=ang*Math.PI/180;for(let k=0;k<=N;k++){const t=k/N,h=w*Math.sin(Math.PI*Math.min(1,.12+t*.88))**.8/2+.7;L.push([x-Math.sin(a)*h,y+Math.cos(a)*h]);R.unshift([x+Math.sin(a)*h,y-Math.cos(a)*h]);a+=dir*turn*Math.PI/180*3.2*t**2.2/N;const st=len/N*(1-.62*t);x+=Math.cos(a)*st;y+=Math.sin(a)*st}
+  const P=new Path2D('M'+[...L,...R].map(p=>p[0].toFixed(1)+' '+p[1].toFixed(1)).join('L')+'Z'),c=new Path2D();c.arc(x,y,w*.62,0,7);return[P,c]}
+function wmDrop(x,y,r,l){const a=r*Math.PI/180,q=(u,v)=>(x+l*(u*Math.cos(a)-v*Math.sin(a))).toFixed(1)+' '+(y+l*(u*Math.sin(a)+v*Math.cos(a))).toFixed(1);return new Path2D(`M${q(0,0)}C${q(.25,-.2)} ${q(.65,-.16)} ${q(1,0)}C${q(.65,.16)} ${q(.25,.2)} ${q(0,0)}Z`)}
+// splits a name that is too long for one line; the second line ends in … only when it still doesn't fit
+function wmLines(x,t,max){if(x.measureText(t).width<=max)return[t];const w=t.split(' ');let a='';while(w.length&&x.measureText((a?a+' ':'')+w[0]).width<=max)a+=(a?' ':'')+w.shift();const cut=s=>{if(x.measureText(s).width<=max)return s;const c=[...s];while(c.length&&x.measureText(c.join('')+'…').width>max)c.pop();return c.join('').trim()+'…'};return a?[a,cut(w.join(' '))]:[cut(t)]}
+async function wmDraw(){
+  const rows=wmRows();if(!rows.length)return null;
+  try{await document.fonts.load('40px Marcellus')}catch(e){}
+  const C=wmColors(),cv=document.createElement('canvas'),x=cv.getContext('2d'),F=n=>n+'px Marcellus,Georgia,serif',W=1080,max=820;
+  const fit=(t,n,min)=>{while(n>min&&(x.font=F(n),x.measureText(t).width>max))n-=1;x.font=F(n);return n};
+  for(const r of rows){r.n=fit(r.main,42,34);r.L=wmLines(x,r.main,max);r.m=r.sub?fit(r.sub,28,24):0;r.S=r.sub?wmLines(x,r.sub,max):[];r.h=141+(r.L.length-1)*(r.n+6)+(r.S.length-1>0?r.m+5:0)}
+  const top=372,H=top+rows.reduce((s,r)=>s+r.h,0)+141;cv.width=W;cv.height=H;
+  const pg=x.createRadialGradient(W/2,H*.42,0,W/2,H*.42,Math.hypot(W,H)*.6);pg.addColorStop(0,'#ffffff');pg.addColorStop(1,C.bg);x.fillStyle=pg;x.fillRect(0,0,W,H);
+  const g=x.createLinearGradient(0,0,W,H);[[0,C.hd],[.22,C.ac],[.45,C.hi],[.7,C.ac],[1,C.hd]].forEach(s=>g.addColorStop(...s));x.fillStyle=x.strokeStyle=g;
+  x.lineWidth=5;x.strokeRect(34,34,W-68,H-68);x.lineWidth=1.6;x.strokeRect(48,48,W-96,H-96);
+  const line=(a,b,c,d)=>{x.beginPath();x.moveTo(a,b);x.lineTo(c,d);x.stroke()},dot=(a,b,r)=>{x.beginPath();x.arc(a,b,r,0,7);x.fill()};
+  line(330,78,750,78);line(330,H-78,750,H-78);if(H>1000){line(78,400,78,H-400);line(W-78,400,W-78,H-400)}
+  const half=[...wmScroll(84,84,4,330,330,8,1),...wmScroll(150,88,-6,150,330,5.5,-1),...wmScroll(214,92,24,120,340,5,1),wmDrop(150,90,40,34),wmDrop(196,92,-34,26),wmDrop(246,100,-30,24)],mid=[wmDrop(84,84,45,74),wmDrop(84,84,24,50),wmDrop(84,84,66,50)];
+  // the corners keep one flat color: a gradient drawn mirrored would differ from corner to corner
+  for(const [fx,fy] of [[0,0],[1,0],[0,1],[1,1]]){x.save();x.fillStyle=C.hd;x.translate(fx?W:0,fy?H:0);x.scale(fx?-1:1,fy?-1:1);x.translate(78,78);x.scale(.68,.68);x.translate(-84,-84);half.forEach(p=>x.fill(p));mid.forEach(p=>x.fill(p));dot(84,84,7);x.transform(0,1,1,0,0,0);half.forEach(p=>x.fill(p));x.restore()}
+  const hp=[...wmScroll(0,0,-8,190,330,6,1),...wmScroll(26,-4,-26,92,330,4.5,-1),wmDrop(40,-6,24,24),wmDrop(92,-14,20,20)];
+  for(const f of [1,-1]){x.save();x.fillStyle=C.hd;x.translate(540+f*16,342);x.scale(.72*f,.72);hp.forEach(p=>x.fill(p));x.restore()}
+  x.fillStyle=C.ac;x.fill(new Path2D('M540 326L548 342L540 358L532 342Z'));
+  x.textAlign='center';x.textBaseline='alphabetic';const say1=(t,y,c)=>{x.fillStyle=c;x.fillText(t,540,y)};
+  const ti=mOff===0?"This Week's Menu":mOff===1?"Next Week's Menu":'Weekly Menu';{let n=98;do{x.font=F(n)}while(x.measureText(ti).width>795&&n-->60)}say1(ti,220,C.hd);
+  const sp=[mStart(),addDays(mStart(),6)],md1=d=>parse(d).toLocaleDateString(undefined,{month:'long',day:'numeric'});x.font=F(34);say1(md1(sp[0])+' – '+(sp[0].slice(0,7)===sp[1].slice(0,7)?parse(sp[1]).getDate():md1(sp[1])),284,C.ac);
+  let y=top;rows.forEach((r,i)=>{if(i){x.fillStyle=x.strokeStyle=g;x.lineWidth=1.8;line(455,y,625,y);dot(540,y,4.5)}
+    let b=y+(r.sub?37:52);x.font=F(25);if('letterSpacing' in x)x.letterSpacing='2px';say1(parse(r.d).toLocaleDateString(undefined,{weekday:'long'})+'  '+parse(r.d).getDate(),b,C.ac);if('letterSpacing' in x)x.letterSpacing='0px';
+    b+=45;x.font=F(r.n);r.L.forEach((t,k)=>{if(k)b+=r.n+6;say1(t,b,C.ink)});if(r.S.length){b+=39;x.font=F(r.m);r.S.forEach((t,k)=>{if(k)b+=r.m+5;say1(t,b,C.soft)})}y+=r.h});
+  x.font=F(23);say1('Made with Off the Clock Kitchen',H-105,C.soft);
+  return cv}
+function closeMenu(){if(wm&&wm.url)URL.revokeObjectURL(wm.url);wm=null;$('menuSheet').innerHTML=''}
+function sendWeekText(){const t=weekText();closeMenu();if(t)sendText(t,'Meal plan','mMsg')}
+async function openMenu(){
+  if(!weekText()){$('mMsg').textContent='No meals planned this week.';return}
+  // toDataURL, not toBlob: toBlob waits for an idle moment that may not come
+  let b64='',blob=null;try{const cv=await wmDraw();if(cv){b64=cv.toDataURL('image/png').split(',')[1];blob=new Blob([Uint8Array.from(atob(b64),c=>c.charCodeAt(0))],{type:'image/png'})}}catch(e){}
+  if(!blob){sendWeekText();return} // only breakfasts planned, or this phone can't draw it
+  closeMenu();wm={b64,blob,url:URL.createObjectURL(blob),name:'weekly-menu-'+mStart()+'.png'};
+  $('menuSheet').innerHTML=`<div class="dim" data-wm="close"></div><div class="sheet" role="dialog" aria-modal="true" aria-label="Send this meal plan"><h3>Send this meal plan</h3><img src="${wm.url}" alt="Menu picture with your lunches and dinners" style="display:block;margin:14px auto;max-width:100%;max-height:52vh;border-radius:10px;box-shadow:0 0 0 1px var(--line)"><button class="btn full" data-wm="pic">Send picture</button><button class="btn2 full" data-wm="text" style="margin-top:10px">Send as text</button><p class="meta" style="margin:8px 0 0">The text also has breakfasts, snacks and which days you work.</p><button class="btn2 full" data-wm="close" style="margin-top:14px">Cancel</button></div>`}
+$('menuSheet').addEventListener('click',async e=>{const k=e.target.closest('[data-wm]')?.dataset.wm;if(!k||!wm)return;
+  if(k==='close'){closeMenu();return}if(k==='text'){sendWeekText();return}
+  const m=wm;
+  if(AND){if(AND.shareImage)AND.shareImage(m.b64,m.name);closeMenu();return}
+  const f=new File([m.blob],m.name,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[f]})){try{await navigator.share({files:[f]})}catch(x){if(x&&x.name==='AbortError')return}closeMenu();return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(m.blob);a.download=m.name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},2000);closeMenu();$('mMsg').textContent='Picture saved to your Downloads folder.'});
+$('mSend').addEventListener('click',()=>{dots(false);openMenu()});
 $('grSend').addEventListener('click',()=>{const t=shopText();if(t)sendText(t,'Shopping list','grMsg')});
 let mClearArm=0;
 const clearDays=()=>[...Array(7)].map((_,i)=>addDays(mStart(),i)).filter(d=>d>=TODAY());
